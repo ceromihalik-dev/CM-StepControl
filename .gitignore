@@ -1,0 +1,25 @@
+# Persönliche Daten und Flash-Sicherungen
+Flash.bin
+Flash.unvollstaendig
+**/Sicherungen/
+**/Backup/
+*.local
+.env
+.env.*
+*.pem
+*.key
+
+# Lokale Entwicklung und Testläufe
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.so
+*.elf
+*.map
+*.o
+.DS_Store
+Thumbs.db
+build/
+Quellcode/Tests/chrome-headless-shell-linux64/
+Quellcode/Weihnachtspyramide-Vorschau.html

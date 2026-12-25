@@ -1,0 +1,21 @@
+﻿Menge;Bauteil;Ausführung;Hinweis
+1;NodeMCU V3;ESP8266 mit 4 MB Flash;Micro-USB
+1;Getriebeschrittmotor;28BYJ-48 DC 5 V;Fünfpoliger Stecker
+1;Motortreiber;ULN2003AN;Platine mit passender Motorbuchse
+1;Netzteil;5 V DC geregelt, 2 A empfohlen;Gemeinsame Versorgung von Motor und NodeMCU im Sockel
+1;Motorschalter;Für die 5-V-Last geeignet;Plusleitung zur Motorplatine separat trennen
+1;USB-Datenkabel;Micro-USB;Für Installation und Wartung
+1 Satz;Kabel, Klemmen und Montagezubehör;Isolierte Montage und Zugentlastung;Schutz vor bewegten Teilen
+1;Q1;BC547;NPN-Transistor
+1;IR-Sendediode;Aus Fernbedienung oder TSAL6200;Polung prüfen
+1;R1;1 kΩ, 0,25 W;IR-Sender
+1;R2;10 kΩ, 0,25 W;IR-Sender
+1;R3;100 Ω, 0,25 W;IR-Sender
+1 Satz;Beleuchtung;RGB-Streifen, IR-Box mit 44-Tasten-Fernbedienung;Eigene 12-V-Versorgung passend zur Last
+1;IR-Empfänger;TSOP38238;Optional zum Anlernen
+1;R4;100 Ω, 0,25 W;Nur für optionalen Empfänger
+1;C1;100 nF;Nur für optionalen Empfänger
+1;Motorhalter;Revision C;Optional je nach Einbau
+1;Riemenscheibe;D28 oder D50;Je nach Übersetzung und Platz
+1;Rundriemen;Durchmesser 4,3 mm;Länge nach Einbausituation
+1 Satz;Befestigungsmaterial;Passend zum Aufbau;Siehe Mechanik und Handbuch Seite 7

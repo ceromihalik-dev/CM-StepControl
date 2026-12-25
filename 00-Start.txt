@@ -1,0 +1,71 @@
+﻿CM StepControl 1.4.0   |   Weihnachtspyramide   |   C. Mihalik
+NodeMCU V3 mit ESP8266 und 4 MB Flash   |   25. Dezember 2026
+
+Läuft schon Version 1.4.0 auf deiner Pyramide, ist keine Neuinstallation nötig.
+Beide Installer dieser GitHub-Fassung verwenden dieselbe Firmware.
+
+Bei Werkseinstellungen der GitHub-Fassung
+  WLAN CM-StepControl, Startkennwort Pyramide-Start, Browser-Benutzer cm.
+  Das Startkennwort ist öffentlich. Ändere es sofort unter „WLAN“, bevor
+  du eine Verbindung mit dem Heimnetz einrichtest. Bereits gespeicherte
+  Zugangsdaten bleiben bei einer gültigen Konfiguration erhalten.
+
+Zuerst das ZIP in Windows mit „Alle extrahieren“ vollständig entpacken.
+
+LESEN UND AUSPROBIEREN
+
+• CM-StepControl-1.4.0-Projekthandbuch.pdf öffnen. Die Übersicht auf Seite 2
+  führt direkt zu allen Kapiteln. Das Prüfblatt auf Seite 19 ist zum Ausdrucken.
+• Vorschau.html im entpackten Ordner per Rechtsklick und „Öffnen mit“ in
+  Firefox, Edge oder Chrome öffnen. Die Simulation läuft ohne Internet und
+  ohne NodeMCU. Keine echten Zugangsdaten eingeben. Die Dateivorschau in
+  einem Chat oder die Ansicht im ZIP kann die Bedienung blockieren.
+• Die echte Steuerung erreichst du am NodeMCU im Direktbetrieb unter
+  http://192.168.4.1/ oder im Heimnetz über die Adresse des Routers für
+  das Gerät. Werkszugang und QR-Codes stehen auf Seite 9 des Handbuchs.
+
+INSTALLIEREN UNTER WINDOWS X64
+
+1. Falls eingerichtet, beide Zeitpläne ausschalten und speichern.
+   Stopp drücken und „Gestoppt“ abwarten. Motorversorgung und Beleuchtung
+   ausschalten, externe 5 V an VIN abtrennen. Nur USB für den NodeMCU nutzen.
+2. USB-Datenkabel anschließen. Den passenden COM-Port im Geräte-Manager
+   prüfen. Serielle Monitore und weitere Setup-Fenster schließen.
+3. CM-StepControl-1.4.0-Setup.exe starten. Das Programm enthält die Firmware
+   und esptool. Python und Arduino IDE brauchst du für die Installation
+   nicht. Der USB-Treiber für dein Board muss installiert sein.
+4. Den passenden COM-Port wählen. Sicherung aktiviert lassen. „Installieren“
+   anklicken und die Rückfrage prüfen. Das Schreiben ersetzt die Firmware.
+   Beim Schreiben und Prüfen das USB-Kabel angeschlossen lassen.
+5. Die Erfolgsmeldung abwarten und im Browser die Version kontrollieren.
+   Das Prüfblatt auf Seite 19 mit freier Welle durchgehen. Vor dem Wechsel
+   auf die externe Versorgung den USB-Stecker abziehen.
+
+Sicherungen findest du unter
+%LOCALAPPDATA%\CM-StepControl\Sicherungen
+
+Die fertige Flash.bin hat genau 4.194.304 Byte. Bewahre sie vertraulich auf.
+Sie kann Kennwörter enthalten. Flash.unvollstaendig ist keine Sicherung.
+Zur Wiederherstellung siehe Seite 15. Eine komplette Sicherung kann auch
+einen früheren automatischen Motorstart wiederherstellen.
+
+WEITERE DATEIEN
+
+• CM_Setup.exe ist das alternative Setup R2 mit den Begleitdateien
+  CM_StepControl.bin und tools/esptool.exe. Für diese Alternative und beim
+  Zurückspielen einer Sicherung zuerst esptool.exe nach der Anleitung in
+  tools/Herkunft.txt herunterladen und prüfen. Nur eine Variante verwenden.
+• Die Datei CM-StepControl-1.4.0.cmu ist für die Updatefunktion ab 1.4.0.
+  Der Wechsel von 1.3.1 auf 1.4.0 erfolgt einmalig über USB.
+• Dokumentation enthält die Kurzanleitung, Anschlusspläne, Prüfnachweis,
+  Stückliste, IR-Tabelle sowie Entwicklerreferenz in HTML und Markdown.
+• Quellcode enthält den Sketch mit Bedienoberfläche, beide Windows-Setups,
+  Bauanleitungen, Tests und Lizenztexte. Einstieg über Quellcode/Bauen.txt.
+• Mechanik enthält das CadQuery-Modell, STEP, STL und die Bohrschablone.
+  Die Schablone mit 100 % drucken und das Referenzmaß prüfen.
+• SHA256.txt enthält die Vergleichswerte aller übrigen Paketdateien.
+
+Das Setup ist nicht digital signiert. Firmware und Einzelsetup wurden
+erneut gebaut und mit den Referenzdateien verglichen. Die Tests verwenden
+simulierte Hardware. Eine Prüfung am Windows-USB-Port und an deiner
+konkreten Pyramide steht aus.

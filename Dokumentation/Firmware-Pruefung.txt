@@ -1,0 +1,70 @@
+﻿CM StepControl 1.4.0  |  Weihnachtspyramide  |  Firmware-Prüfung für GitHub
+
+Ergebnis
+Die öffentliche Fassung hat ein eigenes, öffentlich bekanntes
+Startpasswort. Vor dem Betrieb im Gerätemenü ändern.
+Zwei getrennte Builds der Quellen in leeren Build-Verzeichnissen
+lieferten bytegleiche Firmware, CMU und beide Windows-Setups.
+Die Steuerseite und alle vier eingebetteten Symboldateien sind in der
+BIN vorhanden. Die CMU enthält dieselbe BIN hinter einem 48-Byte-Kopf.
+Projektkennung, Länge und SHA-256 im Kopf stimmen. Die Prüfsumme kann
+Übertragungsfehler erkennen. Die Herkunft der Datei bestätigt sie nicht.
+
+Referenzdateien und SHA-256
+CM_StepControl.bin           470.944 Byte
+db51813675241c7f51458f7dfdc263c5bcb2efea4995419e061244cb1e8fb614
+CM-StepControl-1.4.0.cmu     470.992 Byte
+9ae32cbdf68446d0676a943815c86a9dc1d42d34e1637db8b0216b7bb4de8121
+
+Nachbau unter Linux x86-64
+Arduino CLI 1.6.1, ESP8266 Arduino Core 3.1.2, NodeMCU 1.0 (ESP-12E).
+Boardprofil esp8266:esp8266:nodemcuv2 mit den Vorgaben dieses Cores.
+CPU 80 MHz, 4 MB Flash, 2 MB FS, DIO, 40 MHz, 32 KiB Cache.
+Für das Projekt den Dateisystembereich nicht beschreiben.
+Jeweils im Verzeichnis Quellcode ausführen. Für jeden neuen Vergleich
+ein leeres Unterverzeichnis verwenden. Diese Befehle schreiben nur in
+den lokalen Build-Ordner und übertragen nichts an den NodeMCU.
+
+  mkdir pruefbau
+  arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --jobs 6 --warnings all --build-path "$PWD/pruefbau" "$PWD/CM_StepControl"
+  python3 make_update.py pruefbau/CM_StepControl.ino.bin pruefbau/vergleich.cmu
+  sha256sum pruefbau/CM_StepControl.ino.bin pruefbau/vergleich.cmu
+
+Die Hashwerte mit den beiden Referenzen oben vergleichen. Bei geänderten
+Quellen oder anderen Versionen der Werkzeuge können sie abweichen.
+
+Speicherangaben des Compilers
+Globaler RAM      34.800 von    80.192 Byte
+IRAM mit Cache    62.555 von    65.536 Byte
+  davon Cache     32.768 Byte
+  davon IRAM      29.787 Byte, somit 2.981 Byte IRAM frei
+Code im Flash    431.812 von 1.048.576 Byte
+Die Linkerwerte sagen nichts über die freie Heap-Größe zur Laufzeit aus.
+Das mitgelieferte Core-Werkzeug elf2bin.py meldete unter Python 3.12
+zwei Syntaxwarnungen zu einer Escape-Sequenz. Der Build lief erfolgreich
+durch. Beide Ausgabedateien bestanden den Binärvergleich.
+
+Simulationstests in einer separaten Kopie der Quellen
+Voraussetzungen sind Bash, g++ mit C++17, Python 3 und für den
+Update-Test die OpenSSL-Entwicklungsdateien. Im Ordner Quellcode
+ausführen. Die Tests erzeugen lokale Programme und teils Protokolle.
+
+  bash Tests/test.sh
+  bash netqa/test.sh
+  bash irqa/test.sh
+  bash storeqa/test.sh
+  bash updateqa/test.sh pruefbau/vergleich.cmu
+
+Alle fünf Gruppen bestanden. Geprüft wurden unter anderem 1 bis 8 U/min
+in beiden Drehrichtungen, Stopp und kurze Störimpulse, Wochenpläne über
+Mitternacht, beide Zeitumstellungen, WLAN-Rückfall, alle 44 IR-Tasten,
+Speichermigration, unterbrochene Schreibvorgänge sowie abgebrochene
+und beschädigte Updates. Der Update-Test lief sowohl mit einer
+Testdatei als auch mit der oben genannten CMU.
+
+Grenzen
+Die Programme ersetzen Board, Funk, Speicher, Uhr und Motor durch
+Testmodelle. Der Prüflauf umfasst keine USB- oder WLAN-Updates am
+echten Gerät und keine Messungen an Mechanik, Versorgung oder IR-Sender.
+Dauerbetrieb unter Last und Stoppfunktion am Gerät bei der ersten
+Inbetriebnahme unter Aufsicht prüfen.

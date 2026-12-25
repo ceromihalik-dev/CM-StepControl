@@ -1,0 +1,56 @@
+=== RUN   TestExternalProcess
+--- PASS: TestExternalProcess (0.04s)
+=== RUN   TestSequence
+=== RUN   TestSequence/default
+=== RUN   TestSequence/slow
+=== RUN   TestSequence/no_backup
+=== RUN   TestSequence/no_serial_port
+=== RUN   TestSequence/not_connected
+=== RUN   TestSequence/wrong_chip
+=== RUN   TestSequence/wrong_size
+=== RUN   TestSequence/missing_destination
+=== RUN   TestSequence/backup_failed
+=== RUN   TestSequence/short_backup
+=== RUN   TestSequence/write_error
+=== RUN   TestSequence/verification_error
+=== RUN   TestSequence/verification_inconclusive
+--- PASS: TestSequence (0.01s)
+    --- PASS: TestSequence/default (0.00s)
+    --- PASS: TestSequence/slow (0.00s)
+    --- PASS: TestSequence/no_backup (0.00s)
+    --- PASS: TestSequence/no_serial_port (0.00s)
+    --- PASS: TestSequence/not_connected (0.00s)
+    --- PASS: TestSequence/wrong_chip (0.00s)
+    --- PASS: TestSequence/wrong_size (0.00s)
+    --- PASS: TestSequence/missing_destination (0.00s)
+    --- PASS: TestSequence/backup_failed (0.00s)
+    --- PASS: TestSequence/short_backup (0.00s)
+    --- PASS: TestSequence/write_error (0.00s)
+    --- PASS: TestSequence/verification_error (0.00s)
+    --- PASS: TestSequence/verification_inconclusive (0.00s)
+=== RUN   TestParseProgress
+--- PASS: TestParseProgress (0.00s)
+=== RUN   TestLocalFiles
+--- PASS: TestLocalFiles (0.00s)
+=== RUN   TestUSBInterruption
+=== RUN   TestUSBInterruption/silent
+=== RUN   TestUSBInterruption/repeated
+=== RUN   TestUSBInterruption/abort
+=== RUN   TestUSBInterruption/late
+=== RUN   TestUSBInterruption/timeout
+=== RUN   TestUSBInterruption/healthy
+=== RUN   TestUSBInterruption/locked
+=== RUN   TestUSBInterruption/full
+--- PASS: TestUSBInterruption (3.95s)
+    --- PASS: TestUSBInterruption/silent (0.63s)
+    --- PASS: TestUSBInterruption/repeated (0.62s)
+    --- PASS: TestUSBInterruption/abort (0.02s)
+    --- PASS: TestUSBInterruption/late (0.80s)
+    --- PASS: TestUSBInterruption/timeout (0.51s)
+    --- PASS: TestUSBInterruption/healthy (1.05s)
+    --- PASS: TestUSBInterruption/locked (0.00s)
+    --- PASS: TestUSBInterruption/full (0.31s)
+=== RUN   TestAbortHandoff
+--- PASS: TestAbortHandoff (0.05s)
+PASS
+ok  	example.local/cmsetup	5.098s

@@ -1,0 +1,98 @@
+﻿CM StepControl 1.4.0    |    Setup R2    |    Weihnachtspyramide
+
+Firmware
+  Arduino IDE mit ESP8266 Arduino Core 3.1.2, NodeMCU 1.0 (ESP-12E Module),
+  80 MHz, 4 MB, DIO, 40 MHz. Der Ordner CM_StepControl enthält den vollständigen
+  Sketch, die Pinlogik und die lokal ausgelieferte Webseite. Keine zusätzliche
+  Motorbibliothek und kein separater Dateisystem-Upload. Config.h enthält das
+  WLAN-Werkskennwort, die Datei Page.h die Oberfläche der Weihnachtspyramide.
+  Bei geändertem WLAN-Namen oder Gerätepasswort gilt der werkseitige WLAN-QR-Code
+  nicht mehr. Die Firmware enthält das Werkskennwort im Klartext.
+  Nach einem Neubau muss der Installer auf die neue Prüfsumme gebunden werden.
+
+  Arduino CLI im Ordner Quellcode mit installiertem ESP8266-Core
+  arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --output-dir build CM_StepControl
+
+  Die resultierende CM_StepControl.ino.bin wird im Hauptordner unter dem
+  Namen CM_StepControl.bin abgelegt. Das Originalpaket getrennt aufbewahren.
+  Arduino-Boardverwalter
+  https://arduino.esp8266.com/stable/package_esp8266com_index.json
+  Quellpaket des unveränderten ESP8266 Arduino Core einschließlich Bibliotheken
+  https://github.com/esp8266/Arduino/releases/download/3.1.2/esp8266-3.1.2.zip
+  https://github.com/esp8266/Arduino/tree/3.1.2
+  Lizenztexte im Quellpaket und ESP8266-LICENSE.txt beachten.
+
+Installation
+  Setup enthält die Go-Quellen für Windows x64, die Tests und Bauskripte.
+  Genutzt wurde Go 1.27.5. Die beiden Skripte Bauen.ps1 und build.sh erwarten
+  die Firmware im Hauptverzeichnis und erzeugen dort CM_Setup.exe.
+  Die EXE arbeitet mit der unveränderten Datei tools\esptool.exe von Espressif
+  aus v4.8.1. Zu beidem werden SHA-256-Prüfsummen ins Setup eingebunden.
+  Lade für den Selbstbau und die Variante CM_Setup.exe die externe Datei
+  esptool.exe wie in tools/Herkunft.txt beschrieben herunter und prüfe sie.
+  Quellcode/esptool-4.8.1-programmquellen.zip enthält die Programmquellen.
+  Das fertige Einzelsetup enthält bereits das geprüfte Werkzeug. Werkzeuge und Lizenzen
+  Dritter verbleiben unter ihren jeweiligen Bedingungen.
+
+Tests
+  Unter Linux im Unterordner Tests mit g++ und Bash test.sh aufrufen. Die Tests
+  ersetzen Hardware, Uhr und Webserver durch Testobjekte. phone.py lädt die
+  erzeugte motion.so für Chromium mit Python und Playwright. Den Chromium-Pfad
+  in chrome.py an die eigene Installation anpassen. Die Logdateien stammen
+  aus der Entwicklung. Die Webtests prüfen keine reale Funkverbindung.
+  dauerlauf.py prüft die Bedienung bei 5 U/min mit kurzen LOW-Signalen
+  und einem echten Stopp im Hardwaremodell. impulse.py ./motion.so zeigt
+  den direkten Vergleich zu den Messwerten der Vorversion in Impulstest.txt.
+  Im Ordner Setup prüfen go test ./... und go test -race ./... unter
+  Linux die Logik mit einem simulierten USB-Programm. Die Zeitgrenzen sind
+  im Test verkürzt. watch_test.go prüft Stillstand bei 16 %, wiederholte
+  Daten, Abbruch, Zeitlimit, COM-Port-Belegung und vollständigen Ablauf.
+  Die Ausführung auf Windows nutzt isolierte Windows-Jobs für esptool.
+  GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./... und der Build
+  prüfen den Windows-Code. Kein Lauf an echter Windows-USB-Hardware.
+  https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects
+  Die Skripte test.sh in netqa und storeqa prüfen die Verbindung und die Speicherung.
+  Unter irqa prüft test.sh das 38-kHz-Signal und die NEC-Decodierung im Modell.
+  D8 ist der IR-Ausgang, D7 der optionale Eingang. Kein Zusatzpaket nötig.
+  Die WLAN-Anmeldung und die Serienschnittstelle werden nur simuliert.
+
+Speicheraufteilung
+  Flash 4 MB mit 2 MB FS verwenden. Keine SPIFFS- oder LittleFS-Daten laden
+  und kein Dateisystem mounten. 0x3F8000 und 0x3F9000 sind für die Einstellungen
+  reserviert. Alternierende Datensätze mit CRC und Abschlussmarke. Die
+  Firmware schreibt bei Statuswechseln und bestätigten Drehzahländerungen.
+  Firmware 1.4.0 schreibt Datensatzversion 3 mit zwei Zeitplänen und liest
+  Version 1 und 2 ein. Dabei wird der alte Startauftrag verworfen. Vorher
+  den Motor stoppen, Motorversorgung ausschalten und den gesamten Flash
+  sichern. Zur Rückkehr zum vorherigen Stand die Vollsicherung aufbewahren.
+  Individuelle Fernbedienungscodes werden beim Speichern der Taste abgelegt.
+  Kein periodischer Schreibvorgang pro Schritt oder WLAN-Abfrage.
+
+Zeitpläne, Symbol und WLAN-Update
+  TimeControl.h übernimmt Uhrzeit und Terminprüfung. Program.h definiert die
+  Zeitfenster. Tests/time_test.cpp prüft Zeitwechsel und automatischen Betrieb.
+  python3 Tests/zeitplan.py nach bash Tests/test.sh prüft das Browsermodell.
+  python3 icon_header.py bindet die vier Symbole aus icons in ChristmasIcon.h
+  ein. Nur bei Änderungen an den Grafiken vor dem Kompilieren ausführen.
+  Im Ordner Quellcode nach dem Kompilieren und Kopieren der BIN ausführen
+  python3 make_update.py ../CM_StepControl.bin ../CM-StepControl-1.4.0.cmu
+  bash updateqa/test.sh ../CM-StepControl-1.4.0.cmu
+  Der zweite Befehl benötigt unter Linux g++, Python 3, OpenSSL-Entwickler-
+  dateien und Bash. LocalUpdate.h prüft den CMU-Kopf, die Projektkennung,
+  das Zielgerät und die SHA-256-Prüfsumme. Die Datei ist nicht signiert.
+  Der Ablauf ist für den ESP8266 mit 4 MB und obiger Flashaufteilung bestimmt.
+  https://arduino-esp8266.readthedocs.io/en/3.1.2/ota_updates/readme.html
+
+Vorschau
+  Im Ordner Quellcode erzeugt python3 demogen.py eine lokale Kopie der
+  Vorschau. python3 demotest.py und python3 Tests/gestaltung.py prüfen sie
+  mit Chromium und Playwright. Den Browserpfad in Tests/chrome.py anpassen.
+
+Windows-Einzelsetup
+  Um die einzelne EXE mit eingebetteter Firmware und esptool zu erstellen,
+  siehe Einzelsetup/README.md. Die Ordnerstruktur ab CM-StepControl
+  beibehalten. Das Bauskript ersetzt die Einzeldatei im Hauptordner.
+  Bei einer Änderung der Firmware zuerst die neue CM_StepControl.bin
+  in den Hauptordner legen und die zugehörige CMU neu erstellen.
+  In einer Kopie arbeiten und nach eigenen Änderungen die Prüfsummen
+  neu erzeugen. Das Testprotokoll liegt in Einzelsetup-Test.txt.

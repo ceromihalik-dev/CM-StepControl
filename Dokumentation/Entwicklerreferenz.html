@@ -1,0 +1,161 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CM StepControl 1.4.0 · Entwicklerreferenz</title><style>
+*{box-sizing:border-box}html{background:#f4f4ee;border-top:9px solid #12453a}body{max-width:1060px;background:white;color:#1c3833;margin:auto;padding:clamp(16px,5vw,65px);font:16px/1.53 system-ui,sans-serif}
+h1,h2,h3{line-height:1.2;color:#103e34}h1{font-size:clamp(28px,4vw,40px);margin-top:0}h2{border-top:1px solid #d5b070;padding-top:1.3em;margin-top:2em}h3{margin-top:1.8em}a{color:#982839;text-decoration-thickness:1px;text-underline-offset:3px}nav{background:#f9f5ed;padding:18px 22px;display:grid;gap:6px;border-radius:6px}code{font:0.91em/1.3 Consolas,monospace;color:#713124;background:#f7f1e8;border-radius:3px;padding:.05em .24em;overflow-wrap:anywhere}
+section{overflow:auto}table{border-collapse:collapse;min-width:540px;width:100%;font-size:.928em}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d8e3dd}th{background:#103e34;color:white}th code{color:white;background:transparent}tr:nth-child(even){background:#f1f6f3}td:first-child{min-width:112px}li{margin:8px 0}
+@media print{html{border:0}body{font-size:10pt;padding:0}section{overflow:visible}table{min-width:0}tr{break-inside:avoid}h2,h3{break-after:avoid}th,th code{color:#163d34;background:white}nav{display:none}} </style></head><body><h1>CM StepControl 1.4.0 · Entwicklerreferenz</h1>
+<p>Weihnachtspyramide von C. Mihalik · NodeMCU V3 · ESP8266 · Arduino Core 3.1.2 · 4 MiB Flash</p>
+<p>Diese Referenz beschreibt den ausgelieferten Sketch. Die Oberfläche im Gerät verwendet dieselben HTTP-Routen. Die getrennte HTML-Vorschau simuliert die Antworten lokal. Bei Arbeiten am Code zuerst die Motorversorgung abschalten. Der ESP8266 kann auch dann Schritte zählen, wenn die Motorplatine stromlos ist. Vor dem Wiedereinschalten den Motor in der Bedienoberfläche stoppen und die Welle freihalten.</p>
+<nav><a href="#kap1">1. Einstieg in den Quellcode</a><a href="#kap2">2. Lokales HTTP-Protokoll</a><a href="#kap3">3. Zeitsteuerung und Wiederanlauf</a><a href="#kap4">4. Infrarotprotokoll und Tastenbelegung</a><a href="#kap5">5. Speicher und Wiederherstellung</a><a href="#kap6">6. Update über das Motor-WLAN</a><a href="#kap7">7. Prüfung bei Änderungen</a></nav>
+<h2 id="kap1">1. Einstieg in den Quellcode</h2>
+<p>Alle Firmwaredateien liegen unter <code>Quellcode/CM_StepControl/</code>. Den vollständigen Ordner zusammenhalten. Die Versionsnummer der Firmware, das Datenformat im Flash und die Kennung der Update-Datei ändern sich unabhängig voneinander.</p>
+<section><table><thead><tr><th>Datei</th><th>Aufgabe und wichtigste Einstiegspunkte</th></tr></thead><tbody>
+<tr><td><code>CM_StepControl.ino</code></td><td><code>setup()</code> initialisiert Ausgänge, Zeit, Speicher, WLAN und Webserver. <code>loop()</code> bedient Taster, Fahrt, IR-Empfang, Netzwerk, Uhr, Licht und Webserver. <code>command()</code> und <code>irRequest()</code> prüfen die HTTP-Anfragen.</td></tr>
+<tr><td><code>Motion.h</code></td><td><code>Step::Motor</code> zählt Halbschritte und steuert das Zeitintervall. <code>timerStep()</code> im Sketch setzt die vier Ausgänge.</td></tr>
+<tr><td><code>Program.h</code>, <code>TimeControl.h</code></td><td><code>Program</code> definiert zwei Wochenpläne. <code>DeviceClock</code> liefert die UTC-Zeit und <code>TimerPlan::poll()</code> die fälligen Schaltvorgänge.</td></tr>
+<tr><td><code>Infrared.h</code></td><td><code>StepIR</code> sendet NEC32 und dekodiert fallende Flanken des optionalen Empfängers.</td></tr>
+<tr><td><code>Config.h</code>, <code>Settings.h</code></td><td>Werkszugang, Standardwerte, Werteprüfung, Migration und abwechselnde Speicherung in zwei Flash-Sektoren.</td></tr>
+<tr><td><code>Network.h</code></td><td><code>StepNetwork</code> verwaltet Access Point, Routerverbindung, Rückfall, Adresskonflikt und mDNS.</td></tr>
+<tr><td><code>Page.h</code>, <code>ChristmasIcon.h</code></td><td>Eingebettetes HTML mit CSS, JavaScript und SVG sowie vier Symbole. Die Oberfläche erfordert kein externes Dateisystem.</td></tr>
+<tr><td><code>LocalUpdate.h</code></td><td><code>LocalUpdate</code> prüft das Update abschnittsweise und schließt erst nach der letzten Freigabe den Schreibvorgang ab.</td></tr>
+</tbody></table></section>
+<p>Unter <code>Quellcode/</code> liegen außerdem die Bauhinweise in <code>Bauen.txt</code>, die Quellen des Windows-Setups, <code>make_update.py</code> für die CMU-Datei und die Prüfprogramme. Nach Änderungen an der BIN das Updatepaket und die Bindung der Installationsprogramme an die Firmware neu erzeugen.</p>
+<h3>Motor und Taster</h3>
+<ul>
+<li>A bis D entsprechen IN1 bis IN4 am ULN2003AN. Die Reihenfolge am NodeMCU ist D1/GPIO5, D2/GPIO4, D5/GPIO14, D6/GPIO12. Die acht Phasen sind A, A+B, B, B+C, C, C+D, D, D+A. Die Richtung legt die Reihenfolge fest.</li>
+<li>Die Firmware rechnet mit 4.096 Halbschritten je Motorabtriebsumdrehung. Sie rundet <code>4096 × Grad / 360</code> auf ganze Schritte. 90° ergeben 1.024 Schritte. Das Zeitintervall in µs ist der ganzzahlige Anteil von <code>60000000 / (4096 × U/min)</code>. Bei 5 U/min sind das 2.929 µs. Die erste Phase liegt 45 ms an. Danach nähert sich das Intervall dem Sollwert.</li>
+<li>Timer 1 arbeitet unabhängig vom Browser. Seine Routine und unmittelbaren Aufrufe müssen aus dem RAM ausführbar bleiben. Gemeinsame Motorwerte im Hauptprogramm nur kurz unter <code>InterruptLock</code> ändern. Kein Flash-Zugriff aus dem Interrupt.</li>
+<li>FLASH an D3/GPIO0 liegt im Ruhezustand auf HIGH. Die Abfragen müssen LOW über mindestens 25 ms bestätigen. Bei mehr als 20 ms Abstand beginnt die Prüfung erneut. Ein direkt gemessenes LOW kann einen Start bereits während der Prüfung sperren.</li>
+<li>Beim Stopp fallen alle vier Motorausgänge auf LOW. Das Getriebe kann mechanisch nachlaufen. Die Steuerung besitzt weder Positionsrückmeldung noch ein aktives Haltemoment nach Fahrtende. Riemenübersetzung und Schlupf gehen nicht in die Anzeige ein.</li>
+</ul>
+<h2 id="kap2">2. Lokales HTTP-Protokoll</h2>
+<p>Der Webserver hört auf Port 80. Im Motor-WLAN gilt <code>http://192.168.4.1/</code>. Im Heimnetz die vergebene IP-Adresse oder, bei funktionierender Namensauflösung, <code>http://cm-stepcontrol.local/</code> verwenden. Der normale Host-Filter akzeptiert die passende IP, <code>cm-stepcontrol</code> und <code>cm-stepcontrol.local</code>, jeweils auch mit Port 80. Für Updates gilt ausschließlich die direkte IP.</p>
+<section><table><thead><tr><th>Verbindung</th><th>Bedienung</th><th>Zeitplan, Uhr, Lichtstatus</th><th>WLAN ändern und IR anlernen</th></tr></thead><tbody>
+<tr><td>Geschütztes Motor-WLAN</td><td>Nach WLAN-Anmeldung</td><td>Ja</td><td>Ja</td></tr>
+<tr><td>Heimnetz</td><td>HTTP Digest mit Benutzer <code>cm</code> und Gerätepasswort</td><td>Ja</td><td>Nein</td></tr>
+<tr><td>Offenes Motor-WLAN mit Anmeldung</td><td>HTTP Digest wie im Heimnetz</td><td>Nein</td><td>Nein</td></tr>
+<tr><td>Offenes Motor-WLAN mit Gastbedienung</td><td>Ohne Anmeldung, kein neuer Wiederanlaufauftrag</td><td>Nein</td><td>Nein</td></tr>
+</tbody></table></section>
+<p>HTTP überträgt die Nutzdaten unverschlüsselt. Die Zugangseinstellungen gelten ebenso im Rückfallbetrieb. Wer die Gastbedienung einschaltet, erlaubt Personen in Funkreichweite, den Motor zu starten und IR-Befehle zu senden. Das Gerät gehört in ein vertrauenswürdiges Netz. Keine Portweiterleitung ins Internet einrichten.</p>
+<section><table><thead><tr><th>Methode und Pfad</th><th>Eingabe</th><th>Antwort bei Erfolg</th></tr></thead><tbody>
+<tr><td><code>GET /</code></td><td>Keine</td><td>HTML der Bedienseite</td></tr>
+<tr><td><code>GET /api</code></td><td>Keine</td><td>JSON mit vollständigem Betriebszustand</td></tr>
+<tr><td><code>POST /api</code></td><td>Formular mit <code>op</code> und zugehörigen Feldern</td><td>JSON wie bei <code>GET /api</code></td></tr>
+<tr><td><code>GET /ir?id=N</code></td><td>Tasten-ID 0 bis 43</td><td>JSON zur Taste und gegebenenfalls zum Empfang</td></tr>
+<tr><td><code>POST /ir</code></td><td>Formular mit <code>op</code>, meist mit <code>id</code></td><td>JSON zur Taste</td></tr>
+<tr><td><code>POST /update</code></td><td>Ein Dateifeld <code>firmware</code> in <code>multipart/form-data</code></td><td>Text. Bei Erfolg folgt ein Neustart.</td></tr>
+<tr><td><code>GET /favicon.ico</code>, <code>GET /favicon-32.png</code>, <code>GET /favicon-192.png</code>, <code>GET /apple-touch-icon.png</code></td><td>Keine</td><td>Eingebettetes Symbol, separat vom Host- und Anmeldefilter ausgeliefert</td></tr>
+</tbody></table></section>
+<p>Alle POST-Anfragen benötigen das Headerfeld <code>X-Step</code> mit Wert <code>1</code>. Das Feld dient der Anfrageprüfung, es ist kein Kennwort. Die normalen Formulare verwenden <code>application/x-www-form-urlencoded</code>. Status und IR-Antworten haben den Typ <code>application/json</code> und werden nicht zwischengespeichert.</p>
+<p><strong>Fehler zuordnen.</strong> 400 steht für ungültige Eingaben oder ein abgelehntes Update, 401 für die Digest-Anmeldung, 403 für gesperrten Zugang, falschen Host oder fehlende Freigabe, 404 für unbekannte Routen, 409 für einen Zustandskonflikt. Ein abgelehnter Befehl kann trotzdem gültiges Status-JSON enthalten. HTTP-Status und Inhaltstyp prüfen. Bei unklarer Rückmeldung den aktuellen Zustand lesen. Einen Start oder eine IR-Umschaltung nie automatisch wiederholen.</p>
+<h3>Zustandsfelder von <code>GET /api</code></h3>
+<p>Die Felder sind Zahlen, soweit kein Text angegeben ist. Die Firmware kodiert boolesche Werte als 0 oder 1. Die Antwort enthält keine Passwörter.</p>
+<section><table><thead><tr><th>Felder</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>k</code>, <code>time</code></td><td>Aktuelle Auftragskennung und Gerätezeit seit Systemstart in Millisekunden. Beide sind vorzeichenlose 32-Bit-Werte.</td></tr>
+<tr><td><code>reason</code></td><td>0 bereit, 1 Fahrt, 2 Winkel erreicht, 3 gestoppt, 4 Steuersignal verloren, 5 Countdown, 6 lokal gestoppt. Auch das Ende einer Zeitfahrt führt zu 3.</td></tr>
+<tr><td><code>dir</code>, <code>rpm</code>, <code>deg</code></td><td>Richtung −1 links oder 1 rechts, Sollwert 1 bis 8 U/min, Winkel 1 bis 3.600° oder 0 für Dauerlauf.</td></tr>
+<tr><td><code>done</code>, <code>total</code></td><td>Ausgegebene und geplante Halbschritte der Fahrt. Im Dauerlauf ist <code>total=0</code>.</td></tr>
+<tr><td><code>free</code>, <code>restart</code>, <code>armed</code>, <code>wait</code></td><td>Unabhängig vom Browser fahren, Wiederanlauf gewählt, Startauftrag tatsächlich gespeichert, verbleibende Countdown-Sekunden. <code>restart=1</code> allein löst keinen Start aus.</td></tr>
+<tr><td><code>autoRun</code>, <code>fault</code>, <code>flash</code>, <code>glitches</code></td><td>Zeitfahrt aktiv, Speicherfehler, bestätigter FLASH-Tastendruck, Anzahl verworfener LOW-Impulse seit dem Einschalten.</td></tr>
+<tr><td><code>net</code></td><td>0 Direktbetrieb, 1 Verbindungsaufbau, 2 Heimnetz verbunden, 3 Rückfall, 4 Subnetzkonflikt, 5 WLAN-Umstellung.</td></tr>
+<tr><td><code>lan</code>, <code>ssid</code>, <code>sta</code></td><td>Heimnetz-IP und Routername als Text, Routerbetrieb konfiguriert. Ohne Verbindung ist die IP leer. Für Gäste bleibt die SSID leer.</td></tr>
+<tr><td><code>ap</code>, <code>direct</code>, <code>setup</code>, <code>maintain</code></td><td>Motor-WLAN aktiv, Anfrage direkt darüber, geschützter Direktzugang bereit, Sondernetz nach zuvor offenem WLAN aktiv.</td></tr>
+<tr><td><code>apname</code>, <code>apcurrent</code>, <code>open</code>, <code>public</code></td><td>Konfigurierter und aktuell verwendeter AP-Name als Text, offenes Netz konfiguriert, Gastbedienung konfiguriert. Ob der AP sendet, zeigt <code>ap</code>.</td></tr>
+<tr><td><code>utc</code>, <code>clock</code></td><td>Unix-Zeit in Sekunden oder 0, Zeitquelle 0 unbekannt, 1 manuell, 2 Netzwerk.</td></tr>
+<tr><td><code>light</code>, <code>ota</code></td><td>Geschätztes Licht −1 unbekannt, 0 aus oder 1 an. Verbleibende Updatefreigabe in Sekunden, nur am geschützten Direktzugang sichtbar.</td></tr>
+<tr><td><code>me ms mt md pr pd le ls lt ld pc</code></td><td>Beide gespeicherten Zeitfenster und zugehörige Optionen, wie beim Befehl <code>program</code>.</td></tr>
+</tbody></table></section>
+<h3>Befehle von <code>POST /api</code></h3>
+<p>Außer bei <code>stop</code> gehören <code>k</code> und <code>at</code> aus demselben aktuellen Status dazu. Für <code>at</code> den Wert von <code>time</code> verwenden. Die zulässige Altersgrenze von 2.500 ms bezieht sich auf die Uhr des Controllers. Die Auftragskennung ändert sich unter anderem bei Start und Stopp. Während WLAN-Umstellung, bestätigtem Tastendruck oder Countdown bleiben die übrigen Befehle gesperrt. <code>/ir</code> und <code>/update</code> besitzen eigene Prüfungen.</p>
+<section><table><thead><tr><th><code>op</code></th><th>Weitere Formularfelder</th><th>Wirkung</th></tr></thead><tbody>
+<tr><td><code>stop</code></td><td>Keine, auch kein <code>k</code> oder <code>at</code></td><td>Fahrt oder Countdown stoppen. Zeitpläne bleiben gespeichert. Das Licht bleibt unverändert.</td></tr>
+<tr><td><code>start</code></td><td><code>dir</code>, <code>rpm</code>, <code>deg</code>, <code>free</code>, <code>restart</code></td><td>Start aus dem Stillstand. Werte wie in der Statustabelle. <code>restart=1</code> erfordert <code>free=1</code> und gesperrte Gastbedienung oder einen angemeldeten Zugriff außerhalb des Gastzugangs.</td></tr>
+<tr><td><code>keep</code></td><td><code>rpm</code></td><td>Bestätigung einer überwachten Fahrt mit <code>free=0</code>. Ohne rechtzeitige Bestätigung stoppt die Fahrt nach etwa 1,6 s. Eine reine Statusabfrage verlängert die Frist nicht.</td></tr>
+<tr><td><code>speed</code></td><td><code>rpm</code></td><td>Drehzahl einer laufenden, manuell gestarteten freien Fahrt ändern. Änderungen werden gespeichert. Während einer Zeitfahrt ist der Befehl gesperrt.</td></tr>
+<tr><td><code>wifi</code></td><td>Siehe WLAN-Felder</td><td>Netzkonfiguration im geschützten Direktzugang bei stehendem Motor speichern. Die Umstellung beginnt nach etwa 1,5 s.</td></tr>
+<tr><td><code>clock</code></td><td><code>utc</code></td><td>Uhr mit Unix-Sekunden stellen. Der Plausibilitätsbereich reicht von 1.704.067.200 einschließlich bis 4.102.444.800 ausschließlich.</td></tr>
+<tr><td><code>lamp</code></td><td><code>light</code> mit 0 oder 1</td><td>Tatsächlichen Lichtzustand bestätigen. Dieser Befehl sendet kein IR-Signal.</td></tr>
+<tr><td><code>program</code></td><td>Alle elf Zeitplanfelder</td><td>Beide Pläne zusammen speichern. Die Zeitbasis beginnt ab dem nächsten Schaltpunkt.</td></tr>
+</tbody></table></section>
+<p>Die letzten drei Befehle erfordern Stillstand, fehlerfreien Speicher und freien Taster. Zahlen bestehen aus höchstens zehn Dezimalziffern im Bereich von <code>uint32_t</code>. Richtungen sind die Zeichenfolgen <code>-1</code> oder <code>1</code>. Die Flags akzeptieren exakt <code>0</code> oder <code>1</code>.</p>
+<p><strong>WLAN-Felder.</strong> <code>apname</code> umfasst 1 bis 32 Byte gültiges UTF-8 ohne Steuerzeichen. <code>apkey</code> ist leer zum Beibehalten oder enthält 8 bis 63 druckbare ASCII-Zeichen. Die Flags <code>open</code>, <code>public</code> und <code>sta</code> sind Pflicht. <code>public=1</code> setzt <code>open=1</code> voraus. Bei <code>sta=1</code> sind <code>ssid</code> mit 1 bis 32 Byte und <code>psk</code> mit 8 bis 63 Byte vorgesehen. Nur bei unveränderter, bereits aktivierter SSID darf <code>psk</code> leer bleiben. <code>sta=0</code> entfernt die gespeicherten Routerdaten.</p>
+<p>Der Access Point erlaubt einen Client. Nach rund 20 s ohne Router öffnet sich das Motor-WLAN. Der nächste Verbindungsversuch beginnt rund 60 s nach Beginn des vorherigen Versuchs. Bei erfolgreicher Routerverbindung schließt sich der normale AP nach 60 s ohne Direktnutzer. Bei einer Überschneidung mit <code>192.168.4.0/24</code> bleibt der Controller im Direktbetrieb, bis die Verbindung neu eingerichtet oder das Gerät neu gestartet wird.</p>
+<h2 id="kap3">3. Zeitsteuerung und Wiederanlauf</h2>
+<section><table><thead><tr><th>Planfeld</th><th>Motor</th><th>Licht</th><th>Werte</th></tr></thead><tbody>
+<tr><td>Aktiv</td><td><code>me</code></td><td><code>le</code></td><td>0 oder 1</td></tr>
+<tr><td>Beginn</td><td><code>ms</code></td><td><code>ls</code></td><td>0 bis 1.439 Minuten seit Mitternacht</td></tr>
+<tr><td>Ende</td><td><code>mt</code></td><td><code>lt</code></td><td>Gleicher Bereich, jeweils verschieden vom Beginn</td></tr>
+<tr><td>Starttage</td><td><code>md</code></td><td><code>ld</code></td><td>Bitmaske 1 bis 127. Montag 1, Dienstag 2, Mittwoch 4, Donnerstag 8, Freitag 16, Samstag 32, Sonntag 64.</td></tr>
+<tr><td>Drehzahl</td><td><code>pr</code></td><td>entfällt</td><td>1 bis 8 U/min</td></tr>
+<tr><td>Drehrichtung</td><td><code>pd</code></td><td>entfällt</td><td>1 rechts oder −1 links</td></tr>
+<tr><td>Startfarbe</td><td>entfällt</td><td><code>pc</code></td><td>4 bis 23 gemäß IR-Tabelle, 255 behält die Farbe bei</td></tr>
+</tbody></table></section>
+<p>Auch deaktivierte Pläne benötigen gültige Felder. Bei Auslieferung sind beide aus, täglich von 16:00 bis 22:00 vorbelegt, mit 5 U/min rechts und unveränderter Farbe. Die manuelle Voreinstellung beträgt 3 U/min rechts und 90°.</p>
+<p><strong>Beispiel.</strong> Freitag von 20:00 bis Samstag 00:30 entspricht Starttag 16, Beginn 1.200 und Ende 30. Für Montag bis Freitag gilt 31, für Samstag und Sonntag 96, für jeden Tag 127. Der jeweilige Starttag entscheidet über das Ende am Folgetag.</p>
+<ul>
+<li>Die Firmware prüft Zeitereignisse im Hauptprogramm frühestens alle 100 ms. Die Schaltzeiten gelten in <code>Europe/Berlin</code>. Nach einem Neustart benötigt der Controller eine gültige Uhrzeit. Bei LAN-Verbindung versucht er die Synchronisierung per NTP. Alternativ kann die Bedienseite die Zeit übertragen.</li>
+<li>Verpasste Starts werden nicht nachgeholt. Im Frühjahr berücksichtigt der Algorithmus übersprungene Endzeiten. Im Herbst löst die wiederholte Stunde im ununterbrochenen Betrieb keine doppelten Starts aus.</li>
+<li>Eine Zeitfahrt ist ein autonomer Dauerlauf mit eigenen Sollwerten. Ein aktiver Motor, ein Countdown oder ein laufendes IR-Lernfenster verhindert den Start. Das planmäßige Ende stoppt ausschließlich eine Zeitfahrt. Die Firmware beendet sie auch bei fehlender gültiger Zeit, Speicherfehler, erkanntem UTC-Rücksprung über die Minutengrenze, UTC-Sprung über eine Stunde oder nach 25 Stunden. Diese Schutzlogik läuft im Hauptprogramm.</li>
+<li>Eine manuelle Fahrt mit Wiederanlauf setzt beim Start <code>armed=1</code>. Ein regulärer Stopp oder das Erreichen des Zielwinkels löscht den Auftrag. Beim nächsten erkannten Kaltstart mit gültigem Auftrag und freiem Taster wartet der Controller zehn Sekunden. Er fährt den gesamten Winkel erneut. Software-, Watchdog- und externe Resets verwerfen den Auftrag. Der Wegfall nur der separaten Motorspannung ist kein Neustart des Controllers.</li>
+<li>Der Lichtplan verwendet die geschätzte Stellung der IR-Box. Solange <code>light=-1</code> gilt, ruht er. Nach jeder Nutzung der Originalfernbedienung und nach einem Neustart den Zustand bestätigen. Ein geplanter Endtermin kann auch ein von Hand eingeschaltetes Licht ausschalten, wenn die Schätzung „an“ lautet.</li>
+</ul>
+<h2 id="kap4">4. Infrarotprotokoll und Tastenbelegung</h2>
+<p>D8/GPIO15 treibt den externen Transistor für die IR-Diode. D7/GPIO13 dient dem optionalen Empfänger. Ein Befehl erzeugt einen vollständigen 32-Bit-Rahmen bei 38 kHz mit etwa einem Drittel Tastgrad. Zwischen zwei Sendestarts liegen mindestens 110 ms. Eine geplante Startfarbe folgt frühestens 400 ms nach der Umschaltung. Die Box sendet keine Empfangsbestätigung.</p>
+<section><table><thead><tr><th>Zugriff</th><th>Felder und Ergebnis</th></tr></thead><tbody>
+<tr><td><code>GET /ir?id=N</code></td><td>Wirksamen Code für ID N lesen. Während des Anlernens dieselbe ID abfragen.</td></tr>
+<tr><td><code>POST /ir</code>, <code>op=send</code></td><td><code>id</code> senden. Auch bei Motorlauf möglich. Während eines aktiven Lernfensters, bei zu kurzem Abstand oder ungültigem Code folgt 409. ID 3 kehrt einen bekannten Lichtzustand um.</td></tr>
+<tr><td><code>POST /ir</code>, <code>op=learn</code></td><td><code>id</code> wählen. Lernfenster für bis zu 15 s starten. Ein erkannter Wert wird erst mit <code>save</code> dauerhaft übernommen.</td></tr>
+<tr><td><code>POST /ir</code>, <code>op=save</code></td><td><code>id</code> und <code>code</code> mit acht Hexadezimalstellen ohne Präfix. <code>00000000</code> löscht nur die eigene Belegung dieser Taste.</td></tr>
+<tr><td><code>POST /ir</code>, <code>op=cancel</code></td><td>Lernen abbrechen, <code>id</code> optional.</td></tr>
+</tbody></table></section>
+<p>Lernen, Speichern und Abbrechen erfordern den geschützten Direktzugang. Beim Lernen und Speichern muss der Motor stehen und der Speicher fehlerfrei sein. Die Lernlogik wertet vollständige NEC32-Rahmen aus. Ein bloßer Wiederholungsrahmen reicht nicht.</p>
+<p>Die Antwort enthält <code>ok</code> für den Anfrageerfolg, <code>id</code> für die Taste oder 255 ohne gültige Zuordnung, <code>code</code> als wirksamen achtstelligen Hex-Text, <code>custom</code> für eine eigene Belegung, <code>listen</code> für ein laufendes Lernfenster, <code>rx</code> für den empfangenen Wert oder leeren Text und <code>profile</code> für das IR-Profil. Der Empfangswert ist nur am geschützten Direktzugang für die gerade angelernte Taste sichtbar.</p>
+<h3>Standardprofil 0 für die 44-Tasten-Fernbedienung</h3>
+<p>Die Tabelle folgt der Reihenfolge von links oben nach rechts unten. Die Zahlen vor den Namen sind die IDs. Jedes Feld enthält den vollständigen Hex-Code in der vom Sketch verwendeten Sendereihenfolge. Das erste Bit steht links. Bei Werten aus einer anderen IR-Bibliothek zuerst die Bitreihenfolge prüfen. Das letzte Byte muss das bitweise Komplement des vorletzten sein. Eigene Belegungen haben Vorrang. Die Speicherplätze 44 bis 47 sind reserviert.</p>
+<section><table><thead><tr><th>Reihe</th><th>Links</th><th>Mitte links</th><th>Mitte rechts</th><th>Rechts</th></tr></thead><tbody>
+<tr><td>1</td><td>0 Heller <code>00FF3AC5</code></td><td>1 Dunkler <code>00FFBA45</code></td><td>2 Wiedergabe / Pause <code>00FF827D</code></td><td>3 Ein / Aus <code>00FF02FD</code></td></tr>
+<tr><td>2</td><td>4 Rot <code>00FF1AE5</code></td><td>5 Grün <code>00FF9A65</code></td><td>6 Blau <code>00FFA25D</code></td><td>7 Weiß <code>00FF22DD</code></td></tr>
+<tr><td>3</td><td>8 Zinnober <code>00FF2AD5</code></td><td>9 Hellgrün <code>00FFAA55</code></td><td>10 Königsblau <code>00FF926D</code></td><td>11 Rosa <code>00FF12ED</code></td></tr>
+<tr><td>4</td><td>12 Orange <code>00FF0AF5</code></td><td>13 Mintgrün <code>00FF8A75</code></td><td>14 Indigo <code>00FFB24D</code></td><td>15 Altrosa <code>00FF32CD</code></td></tr>
+<tr><td>5</td><td>16 Goldorange <code>00FF38C7</code></td><td>17 Türkis <code>00FFB847</code></td><td>18 Violett <code>00FF7887</code></td><td>19 Eisblau <code>00FFF807</code></td></tr>
+<tr><td>6</td><td>20 Gelb <code>00FF18E7</code></td><td>21 Petrol <code>00FF9867</code></td><td>22 Pink <code>00FF58A7</code></td><td>23 Aqua <code>00FFD827</code></td></tr>
+<tr><td>7</td><td>24 Rot erhöhen <code>00FF28D7</code></td><td>25 Grün erhöhen <code>00FFA857</code></td><td>26 Blau erhöhen <code>00FF6897</code></td><td>27 Schneller <code>00FFE817</code></td></tr>
+<tr><td>8</td><td>28 Rot verringern <code>00FF08F7</code></td><td>29 Grün verringern <code>00FF8877</code></td><td>30 Blau verringern <code>00FF48B7</code></td><td>31 Langsamer <code>00FFC837</code></td></tr>
+<tr><td>9</td><td>32 DIY 1 <code>00FF30CF</code></td><td>33 DIY 2 <code>00FFB04F</code></td><td>34 DIY 3 <code>00FF708F</code></td><td>35 Auto <code>00FFF00F</code></td></tr>
+<tr><td>10</td><td>36 DIY 4 <code>00FF10EF</code></td><td>37 DIY 5 <code>00FF906F</code></td><td>38 DIY 6 <code>00FF50AF</code></td><td>39 Blitz <code>00FFD02F</code></td></tr>
+<tr><td>11</td><td>40 Jump 3 <code>00FF20DF</code></td><td>41 Jump 7 <code>00FFA05F</code></td><td>42 Fade 3 <code>00FF609F</code></td><td>43 Fade 7 <code>00FFE01F</code></td></tr>
+</tbody></table></section>
+<p>Die Belegung stammt aus <code>StepIR::code()</code> und <code>irNames</code>. Sie ist eine Voreinstellung. Bei abweichenden realen Codes jeweils die betroffene Taste anlernen und testen. Die Fotoanordnung allein bestätigt die Codes nicht.</p>
+<h2 id="kap5">5. Speicher und Wiederherstellung</h2>
+<p>Der Sketch setzt den 4-MiB-Flash mit dem Linkerskript <code>eagle.flash.4m2m.ld</code> voraus. Zwei 4-KiB-Sektoren im reservierten Bereich dienen als Speicher. Slot A beginnt bei <code>0x3F8000</code>, Slot B bei <code>0x3F9000</code>. Kein LittleFS oder SPIFFS einbinden oder hochladen. Passwörter und Vollsicherungen liegen unverschlüsselt vor.</p>
+<section><table><thead><tr><th>Byteposition im Datensatz V3</th><th>Inhalt</th></tr></thead><tbody>
+<tr><td>0 bis 175</td><td>Kennung <code>0x434D5331</code>, laufende Nummer, Gerätepasswort, Routerdaten, Flags, Richtung, Drehzahl, Winkel, Formatnummer</td></tr>
+<tr><td>176 bis 211</td><td>Name des Motor-WLANs, IR-Profil und zwei reservierte Bytes</td></tr>
+<tr><td>212 bis 403</td><td>48 eigene IR-Codes zu je vier Byte</td></tr>
+<tr><td>404 bis 419</td><td>Beide Wochenpläne einschließlich Motorwerten und Lichtfarbe</td></tr>
+<tr><td>420 bis 431</td><td>CRC32 über Byte 0 bis 419, Abschlussmarke <code>0x5CA0C33C</code>, Gültigkeitsfeld <code>0xFFFFFFFF</code> für aktiv oder 0 für ausgemustert</td></tr>
+</tbody></table></section>
+<p>Die Firmware prüft Größe, Speicherlayout, Werte, Prüfsumme, Abschlussmarke und Reihenfolge der Kopien. Sie markiert den alten Datensatz <strong>vor</strong> dem Schreiben des neuen als ausgemustert. So führt ein unterbrochener Speichervorgang nicht unbemerkt einen alten Startauftrag aus. Beim unklaren Zustand sperrt sie den Start, deaktiviert die Zeitpläne und schließt offene Zugänge. Zwei leere Slots führen zu Werkseinstellungen. Ein identischer, gesunder V3-Datensatz löst keinen weiteren Schreibvorgang aus.</p>
+<p>V1 wird beim ersten erfolgreichen Laden umgestellt, V2 beim ersten erfolgreichen Speichern. Ein älterer Startauftrag wird bei der Übernahme verworfen. Ein erkannter Speicherfehler erscheint als <code>fault=1</code>. Bei getrennter Motorversorgung kann „Stopp“ den Datensatz erneut speichern. Bleibt der Fehler, Flashgröße und Speicheraufteilung prüfen und den Aufbau außer Betrieb lassen.</p>
+<p><strong>Rückkehr zur Vorversion.</strong> Die Datei <code>Flash.bin</code> aus der USB-Sicherung enthält 4.194.304 Byte des gesamten Flashs. Die BIN der Firmware enthält nur das Programm. Ein alter Sketch allein stellt die alten Daten nicht wieder her. Die USB-Installation bietet keine Schaltfläche für die vollständige Rücksicherung. Nur ein geprüftes vollständiges Abbild des zugehörigen Boards für die Wiederherstellung verwenden. Dabei werden auch die damaligen WLAN-Daten, Zeitpläne und gegebenenfalls Startaufträge wiederhergestellt. Die Motorversorgung bis zur Prüfung getrennt lassen. Ein Werksreset löscht die Konfiguration, behält aber die installierte Firmware bei.</p>
+<h2 id="kap6">6. Update über das Motor-WLAN</h2>
+<p>Das Web-Update ist ab Firmware 1.4.0 eingebaut. Vor einem Update den Motor stoppen, beide Zeitpläne abschalten und speichern, das IR-Lernen beenden und die Motorversorgung ausschalten. Der Controller bleibt eingeschaltet. FLASH gut drei Sekunden drücken und loslassen. <strong>Zwölf Sekunden lösen einen Werksreset aus.</strong> Bei offenem Motor-WLAN öffnet sich ein geschütztes Netz mit dem Zusatz <code>-Setup</code>. Für den Namen vor dem Zusatz bleiben höchstens 26 UTF-8-Byte.</p>
+<p>Die Freigabe läuft fünf Minuten ab dem Erkennen des langen Tastendrucks. Sie gilt nur im geschützten Motor-WLAN unter <code>http://192.168.4.1/</code>. Die Firmware kontrolliert die Freigabe während der Übertragung und vor dem endgültigen Abschluss. Die Bedienseite übermittelt genau eine Datei mit der Endung <code>.cmu</code> ohne weitere Formularfelder und wartet bis zu 120 Sekunden auf die Antwort.</p>
+<section><table><thead><tr><th>Position in der CMU-Datei</th><th>Format und Wert</th></tr></thead><tbody>
+<tr><td>0 bis 7</td><td>Die sieben ASCII-Zeichen <code>CM4OTA1</code> und ein Nullbyte</td></tr>
+<tr><td>8 bis 11</td><td>Länge des Firmwarebilds in Byte, 32 Bit Little Endian</td></tr>
+<tr><td>12 bis 15</td><td>Position der ASCII-Projektkennung <code>CM-StepControl:NodeMCU:4M:OTA1</code> relativ zum Anfang der BIN, 32 Bit Little Endian</td></tr>
+<tr><td>16 bis 47</td><td>SHA-256 der vollständigen BIN, 32 Binärbytes</td></tr>
+<tr><td>Ab 48</td><td>Unveränderte Firmwaredatei, 8.192 bis 1.048.576 Byte, durch 16 teilbar</td></tr>
+</tbody></table></section>
+<p><code>make_update.py</code> prüft zusätzlich die ESP8266-Bildstruktur, CRC und Segmentprüfsummen. Der Controller kontrolliert unter anderem Boardaufteilung, freien Platz, Bildköpfe, Länge, Projektkennung und SHA-256. Er hält die letzten 16 Byte zurück, bis die vollständige Anfrage geprüft ist. Erst dann schließt er das Update ab. Nach einem Neustart Version und Uhr prüfen, Lichtzustand bestätigen und Zeitpläne bewusst wieder einschalten. Ein Übertragungsabbruch ist kein Nachweis über den tatsächlich gestarteten Stand.</p>
+<p>SHA-256 erkennt Übertragungsfehler. Eine digitale Signatur oder eine Prüfung auf eine höhere Versionsnummer enthält das Format nicht. Nur bekannte, zum Gerät passende Pakete laden.</p>
+<h2 id="kap7">7. Prüfung bei Änderungen</h2>
+<section><table><thead><tr><th>Geänderte Funktion</th><th>Relevante Prüfungen unter <code>Quellcode/</code></th></tr></thead><tbody>
+<tr><td>Taster, Fahrt, HTTP und Zeitfenster</td><td><code>Tests/test.sh</code>, <code>Tests/dauerlauf.py</code>, <code>Tests/zeitplan.py</code></td></tr>
+<tr><td>Einstellungen und Übernahme alter Daten</td><td><code>storeqa/test.sh</code></td></tr>
+<tr><td>WLAN und Rückfall</td><td><code>netqa/test.sh</code></td></tr>
+<tr><td>IR-Rahmen und Lernfenster</td><td><code>irqa/test.sh</code></td></tr>
+<tr><td>Updateformat, Abbruch, Speicherfehler</td><td><code>updateqa/test.sh</code> mit der erzeugten CMU-Datei als Argument</td></tr>
+<tr><td>USB-Sicherung und Installationsablauf</td><td>Go-Tests in <code>Setup/</code> und <code>Einzelsetup/</code></td></tr>
+</tbody></table></section>
+<p>Die Modelle prüfen die Programmlogik. Den Aufbau anschließend kontrolliert mit dem realen Motor und seiner Last, dem eigenen Router, der IR-Box und dem verwendeten USB-Adapter prüfen. Besonders aussagekräftig sind eine überwachte Fahrt mit unterbrochener Browserverbindung, ein autonomer Dauerlauf mit geschlossenem Browser und ein eigener Zeitplan über Mitternacht.</p></body></html>

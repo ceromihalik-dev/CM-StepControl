@@ -1,0 +1,10 @@
+PASS V1 migration for armed/disarmed, 1 or 2 slots, both orders, sequence wrap, one-time disarm
+PASS 4532 V1 migration interruption scenarios with no stale motor restart
+PASS V2 read-only migration, mixed V1/V2, 48 code slots, network credentials, no legacy restart, sequence wrap
+PASS 4532 V2 migration interruptions with no accidental start or enabled timer
+PASS V3 schedule defaults, enabled flags, overnight periods, weekdays, speed, direction and all 256 color values
+PASS open access policy, UTF-8 byte limit and malformed names, 48 independent NEC code updates
+PASS defaults, no-op, alternating copies, validation, maximum string lengths
+PASS 6912 single-bit faults and recovery
+PASS 4531 interrupted writes and recovery
+PASS read failure, wrong chip, dirty FS, 200 simulated power cycles

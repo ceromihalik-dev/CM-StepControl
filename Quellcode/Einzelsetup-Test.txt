@@ -1,0 +1,84 @@
+=== RUN   TestExternalProcess
+--- PASS: TestExternalProcess (0.02s)
+=== RUN   TestSequence
+=== RUN   TestSequence/default
+=== RUN   TestSequence/slow
+=== RUN   TestSequence/no_backup
+=== RUN   TestSequence/no_serial_port
+=== RUN   TestSequence/not_connected
+=== RUN   TestSequence/wrong_chip
+=== RUN   TestSequence/wrong_size
+=== RUN   TestSequence/missing_destination
+=== RUN   TestSequence/backup_failed
+=== RUN   TestSequence/short_backup
+=== RUN   TestSequence/write_error
+=== RUN   TestSequence/verification_error
+=== RUN   TestSequence/verification_inconclusive
+--- PASS: TestSequence (0.01s)
+    --- PASS: TestSequence/default (0.00s)
+    --- PASS: TestSequence/slow (0.00s)
+    --- PASS: TestSequence/no_backup (0.00s)
+    --- PASS: TestSequence/no_serial_port (0.00s)
+    --- PASS: TestSequence/not_connected (0.00s)
+    --- PASS: TestSequence/wrong_chip (0.00s)
+    --- PASS: TestSequence/wrong_size (0.00s)
+    --- PASS: TestSequence/missing_destination (0.00s)
+    --- PASS: TestSequence/backup_failed (0.00s)
+    --- PASS: TestSequence/short_backup (0.00s)
+    --- PASS: TestSequence/write_error (0.00s)
+    --- PASS: TestSequence/verification_error (0.00s)
+    --- PASS: TestSequence/verification_inconclusive (0.00s)
+=== RUN   TestParseProgress
+--- PASS: TestParseProgress (0.00s)
+=== RUN   TestLocalFiles
+--- PASS: TestLocalFiles (0.00s)
+=== RUN   TestOneFileInstaller
+=== RUN   TestOneFileInstaller/success
+=== RUN   TestOneFileInstaller/repeated
+=== RUN   TestOneFileInstaller/damaged_firmware
+=== RUN   TestOneFileInstaller/damaged_tool
+=== RUN   TestOneFileInstaller/tool_fails_before_writing
+=== RUN   TestOneFileInstaller/existing_destination_protected
+--- PASS: TestOneFileInstaller (0.03s)
+    --- PASS: TestOneFileInstaller/success (0.01s)
+    --- PASS: TestOneFileInstaller/repeated (0.01s)
+    --- PASS: TestOneFileInstaller/damaged_firmware (0.00s)
+    --- PASS: TestOneFileInstaller/damaged_tool (0.00s)
+    --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.00s)
+    --- PASS: TestOneFileInstaller/existing_destination_protected (0.00s)
+=== RUN   TestUSBInterruption
+=== RUN   TestUSBInterruption/silent
+=== RUN   TestUSBInterruption/repeated
+=== RUN   TestUSBInterruption/abort
+=== RUN   TestUSBInterruption/late
+=== RUN   TestUSBInterruption/timeout
+=== RUN   TestUSBInterruption/healthy
+=== RUN   TestUSBInterruption/locked
+=== RUN   TestUSBInterruption/full
+--- PASS: TestUSBInterruption (3.94s)
+    --- PASS: TestUSBInterruption/silent (0.62s)
+    --- PASS: TestUSBInterruption/repeated (0.62s)
+    --- PASS: TestUSBInterruption/abort (0.01s)
+    --- PASS: TestUSBInterruption/late (0.80s)
+    --- PASS: TestUSBInterruption/timeout (0.51s)
+    --- PASS: TestUSBInterruption/healthy (1.06s)
+    --- PASS: TestUSBInterruption/locked (0.00s)
+    --- PASS: TestUSBInterruption/full (0.30s)
+=== RUN   TestAbortHandoff
+--- PASS: TestAbortHandoff (0.02s)
+PASS
+ok  	example.local/cmsetup	5.058s
+?   	example.local/cmsetup/internal/bauen	[no test files]
+
+Zusatzprüfung • CM StepControl 1.4.0 • Einzelsetup R2 • GitHub
+Go 1.27.5 unter Linux/amd64, Ausgabe Windows x64, CGO aus.
+PASS  Windows-Crossbuild und GOOS=windows GOARCH=amd64 go vet ./...
+PASS  Zwei unabhängige Builds liefern dieselbe EXE.
+PASS  PE32+ x64 mit GUI, Manifest für asInvoker, Icon-Gruppe mit 16 px und 32 px.
+PASS  Öffentliche Firmware und unverändertes esptool je einmal vollständig eingebettet.
+PASS  SHA-256-Werte beider Eingabedateien in EXE enthalten.
+Grenzen: Kein Start auf echtem Windows. Der Prozessablauf wurde unter Linux
+mit Testdaten geprüft. Keine USB-Verbindung mit echter Hardware.
+Firmware SHA-256 db51813675241c7f51458f7dfdc263c5bcb2efea4995419e061244cb1e8fb614
+Werkzeug SHA-256 069db0f1e4d8f929f36d0f60243499eb670626c03a686376728998aaaad2f664
+Setup SHA-256 06c09728fd9a0c1399035d49da9928b172527cd009b6a01ba2edea6e1f1ba76a

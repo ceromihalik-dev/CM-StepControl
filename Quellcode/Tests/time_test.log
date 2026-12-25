@@ -1,0 +1,5 @@
+PASS update locked outside physical window, during motion, at untrusted address, without X-Step, after five minutes and with active schedules
+PASS Monday autonomous motor and light, delayed color after IR toggle, independent stop times, manual settings preserved, no periodic writes
+PASS weekday filter, unknown IR state after reboot, manual IR toggle, physical stop, no missed starts, manual operation independent
+PASS overnight from day of start, guest restrictions and reset
+PASS Europe/Berlin spring gap ends timed run, repeated autumn hour triggers exactly once

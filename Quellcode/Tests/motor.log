@@ -1,0 +1,12 @@
+PASS boot, stale/invalid requests, host and control header
+PASS 1024 half steps in both directions, release, no double start
+PASS 40 angle/speed combinations
+PASS 1..8 rpm in both directions, 10 minutes each, 96 short pulses rejected, 16 physical stops via ISR during blocked loop
+PASS 5 rpm at 101 degrees, single timer sample ignored, raw start lockout, countdown stop, micros rollover and interrupted sampling
+PASS supervised run, manual stop, heartbeat loss, timer wraparound and power on
+PASS independent continuous operation, no periodic writes, speed restore, countdown, disarming
+PASS interrupted relative angle, completed angle, countdown cancelled, reset causes
+PASS STA, fallback, idle AP close, LAN login gate, cold boot offline, physical stop and reset
+PASS corrupted flash blocks restart, deliberate recovery through Stop
+PASS open with/without web login, protected setup, no guest reconfiguration, saved Unicode SSID
+PASS all 44 keys while running, LED learning, reset single key, timeout and validation

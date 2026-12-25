@@ -1,0 +1,47 @@
+CM StepControl / 28BYJ-48 / Revision C
+Einteiliger Halter mit zwei seitlichen Schraubfüßen
+
+Zum Nachdrucken des Halters genügt die Datei im Ordner STL mit dem Namen
+CM-Motorhalter-28BYJ-48-RevC.stl. Die beiden Riemenscheiben D28 und D50
+mit der bestätigten Passung Z0 sowie die Lehre sind gegenüber Revision B
+unverändert. Wenn du sie bereits gedruckt hast, verwende sie weiter.
+
+Montage
+• Abmessungen mit Füßen 82 × 38 × 36 mm. Die Scheibenmitte bleibt auf 42 mm.
+• Die Füße stehen je 15 mm über die Seitenwand vor. Beide sind 4 mm dick.
+• Abstand der Langlöcher 66 mm. Vorhandene Bohrungen von Revision B passen.
+  Beide Langlöcher haben 4,6 mm Breite und 24,6 mm Gesamtlänge.
+• Je Fuß eine für den Sockel geeignete Schraube bis Ø 4 mm mit flacher
+  Unterlegscheibe Ø 9 mm verwenden. Die Schraubenlänge richtet sich nach
+  der Bodenstärke. Bei gleicher Einschraubtiefe und gleicher Unterlegscheibe
+  müssen die Schrauben gegenüber Revision B um 32 mm kürzer sein.
+• Den Motor mit zwei 90°-Senkkopfschrauben M3 × 10 und Muttern montieren.
+  Die Mutter mit der flachen Seite zum Motor drehen und beim Anziehen halten.
+• Maßangaben, Bohrschablone und Montagefolge stehen in der PDF.
+
+Druck
+Der Halter liegt auf der offenen Stirnseite. Das ist beabsichtigt.
+Im Slicer ist das Bauteil dadurch 82 mm breit, 36 mm tief und 38 mm hoch.
+Drucke die STL in dieser Ausrichtung im Maßstab 100 %. Als Ausgangspunkt
+für PETG mit 0,4-mm-Düse eignen sich 0,20 mm Schichten, vier Wandlinien
+und 35 % Füllung. Die quer liegenden Bohrungen und die Enden der Langlöcher
+nach dem Druck prüfen. Bei Bedarf Grate entfernen.
+
+Riemenscheiben
+Die Nut ist für Rundriemen Ø 4,3 mm ausgelegt. Z0 hat Ø 5,00 mm mit 3,00 mm
+zwischen den parallelen Flächen. Nur eine der beiden Scheiben verwenden.
+D28 hat Ø 28 mm außen und Ø 22 mm am Nutgrund. D50 hat Ø 50 mm außen und
+Ø 44 mm am Nutgrund. Die größere Scheibe benötigt bei identischem Abstand
+mehr Riemenlänge und dreht die Pyramide bei gleicher Motordrehzahl schneller.
+Den zulässigen Mindestdurchmesser des eingesetzten Riemens beachten.
+
+CAD
+Alle Einzelteile sind auch als STEP enthalten. Die Baugruppe mit D28 zeigt
+den Einbau mit vereinfachtem Motor. modell.py erzeugt unter CadQuery 2.7.0
+die Einzelteile. In einer Kopie ausführen. Die PDF und die Baugruppe werden
+bei Änderungen nicht automatisch angepasst.
+
+Prüfung
+Die Drucknetze sind geschlossen. Für beide Scheibengrößen wurden die
+Freigängigkeit, der Zugang zu den Schrauben und die Riemenhöhe im CAD
+geprüft. Ein Probedruck des Halters oder ein Dauerlauf ist nicht erfolgt.

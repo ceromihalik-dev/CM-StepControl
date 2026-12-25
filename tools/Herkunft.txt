@@ -1,0 +1,50 @@
+Espressif esptool 4.8.1 für Windows x64
+
+GitHub-Fassung
+Das fertige Einzelsetup CM-StepControl-1.4.0-Setup.exe enthält das Werkzeug.
+Die folgenden Schritte sind nur für das alternative CM_Setup.exe, den
+Neubau des Einzelsetups und die manuelle Wiederherstellung erforderlich.
+
+1. Das unten verlinkte Windows-Archiv direkt von Espressif herunterladen.
+2. Die SHA-256-Prüfsumme des ZIPs mit dem unten genannten Wert vergleichen.
+3. esptool.exe aus dem ZIP in diesen Ordner tools kopieren.
+4. In PowerShell im Projektordner den folgenden Befehl ausführen und
+   das Ergebnis mit der EXE-Prüfsumme weiter unten vergleichen.
+
+   Get-FileHash -Algorithm SHA256 .\tools\esptool.exe
+
+   Bei einer Abweichung die Datei nicht verwenden.
+
+Quellcode
+Quellcode/esptool-4.8.1-programmquellen.zip enthält die unveränderten
+Programmquellen von Espressif einschließlich der Paketdefinitionen und
+Lizenztexte. Testdaten, Schlüsseldateien, CI-Konfiguration und separate
+Dokumentationsverzeichnisse gehören nicht zu diesem Auszug. Die Angaben
+zum vollständigen Upstream-Stand einschließlich Commit stehen unten.
+
+Die unveränderte Datei esptool.exe kommuniziert über USB und die serielle
+Schnittstelle mit dem Bootloader des ESP8266. Python und der ESP8266-Helfer
+sind in dieser Programmdatei enthalten. Die übrigen Werkzeuge des
+Originalarchivs sind für den hier verwendeten Ablauf nicht erforderlich.
+
+Hersteller und Freigabe
+https://github.com/espressif/esptool/releases/tag/v4.8.1
+
+Originalarchiv
+https://github.com/espressif/esptool/releases/download/v4.8.1/esptool-v4.8.1-win64.zip
+
+SHA-256 des Originalarchivs, mit dem Hash im VirusTotal-Link der
+Herstellerfreigabe abgeglichen
+2483d409e241d8826ae0ff023eecf31a7d4de6c10ca5ee855b1420cdfd53aaf6
+
+SHA-256 der enthaltenen Datei esptool.exe
+069db0f1e4d8f929f36d0f60243499eb670626c03a686376728998aaaad2f664
+
+GNU General Public License, Version 2 oder später. Der Lizenztext steht
+in LICENSE. README.md enthält die Angaben zum Projekt und den Autoren.
+
+Quellcode zu v4.8.1
+https://codeload.github.com/espressif/esptool/zip/refs/tags/v4.8.1
+
+Git-Commit
+1e9df296ce5e97e17fd0a178ff6b96ae222dae95

@@ -1,0 +1,186 @@
+﻿Weihnachtspyramide    |    Firmware 1.4.0    |    Windows x64    |    Setup R2
+CM StepControl    |    Ersteller © 2026 C. Mihalik
+
+Diese Hinweise beschreiben das Setup mit Begleitdateien. Für die
+Einzeldatei siehe 00-Start.txt und Seite 8 des Projekthandbuchs.
+Die hier genannte Kurzanleitung liegt im Ordner Dokumentation.
+Für CM_Setup.exe zuerst esptool.exe gemäß tools/Herkunft.txt herunterladen,
+in tools ablegen und prüfen. Das fertige Einzelsetup benötigt diesen Schritt
+nicht. Bei Werkseinstellungen der GitHub-Fassung das öffentliche Passwort
+Pyramide-Start sofort unter „WLAN“ ändern, bevor du das Heimnetz einrichtest.
+
+Neu in dieser Version
+  Getrennte Wochenpläne für Motor und Licht, Startfarbe, Ortszeit für Berlin,
+  weihnachtliches Favoritensymbol, Erstellerangabe und lokale WLAN-Updates.
+  Der Tasterfilter aus 1.3.1 bleibt aktiv. Beide Zeitpläne sind anfangs aus.
+
+Von 1.3.1 auf 1.4.0
+  Für diese Installation ist USB erforderlich. Bewahre die vollständige
+  Sicherung auf. WLAN, Motorprofil und gelernte IR-Tasten bleiben bei gültigen
+  Daten erhalten. Das Speichern unter 1.4.0 führt das neue Datenformat V3 ein.
+  Für die Rückkehr zum vorherigen Stand benötigst du die 4-MiB-Sicherung.
+  Die PDF-Anleitung enthält den Anschlussplan, die Werksdaten und die
+  Kurzanleitung zu den Zeitplänen und den künftigen WLAN-Updates auf S. 5/6.
+
+Installation
+1. Beide Zeitpläne deaktivieren und speichern. Stopp drücken und auf
+   „Gestoppt“ warten. Externe Versorgung von VIN trennen. Die 5-V-Versorgung des Motors
+   vor dem Update ausschalten. Die Verkabelung des Motors an D1, D2,
+   D5 und D6 und des IR-Senders an D8 kann bleiben.
+2. ZIP vollständig entpacken und den NodeMCU per USB-Datenkabel verbinden.
+3. CM_Setup.exe öffnen, COM-Port wählen und Sicherung eingeschaltet lassen.
+   Die Installation überschreibt die Firmware. Warte auf die Erfolgsmeldung.
+   Die Sicherung liegt unter %LOCALAPPDATA%\CM-StepControl\Sicherungen im
+   Ordner des jeweiligen Laufs. Sie kann Zugangsdaten enthalten.
+4. Über das Motor-WLAN http://192.168.4.1 oder die bisherige Adresse im
+   Heimnetz öffnen. Seite neu laden und Version 1.4.0 prüfen. Wenn das
+   Symbol noch fehlt, den Favoriten oder die Verknüpfung auf dem Handy
+   löschen und neu anlegen. Die Werksdaten gelten nur bei Werkseinstellungen.
+5. Die Motorversorgung erst bei freier Welle und stehendem Motor einschalten.
+   Dauerlauf und lokalen Stopp mit der FLASH-Taste unter Aufsicht testen.
+   Den automatischen Wiederanlauf einer manuellen Fahrt bei Bedarf neu wählen.
+
+Zeitplan
+  Motor stoppen. Im geschützten Motor-WLAN oder nach Anmeldung im Heimnetz
+  den Reiter „Zeitplan“ öffnen. Bei Internetzugang bezieht der NodeMCU im
+  Heimnetz die Zeit von einem Zeitserver. Sonst „Uhrzeit vom Handy übernehmen“
+  antippen. Es gilt die Zeit in Berlin mit Sommer- und Winterzeit.
+  Je einen Start- und Stoppzeitpunkt pro Funktion festlegen. Wochentage
+  markieren und „Zeitplan speichern“ wählen. Für Fahrten bis nach Mitternacht
+  den Starttag wählen. Der Motor nutzt 1 bis 8 U/min und die geplante
+  Drehrichtung. Manuelle Fahrten bleiben unabhängig. Stopp beendet eine
+  Zeitfahrt bis zum nächsten Start. Das planmäßige Ende gilt nur für die
+  vom Plan gestartete Fahrt. Das Handy kann ausgeschaltet bleiben.
+  Die IR-Box hat nur eine Umschalttaste. Nach jedem Neustart wartet der
+  Lichtplan auf die Eingabe „Licht ist an“ oder „Licht ist aus“. Die Eingabe
+  sendet kein Signal. Nach Nutzung der Fernbedienung oder verpassten
+  IR-Befehlen den tatsächlichen Zustand bei stehendem Motor erneut angeben.
+  Nach Stromausfall bleiben die Zeitpläne gespeichert. Die Uhrzeit muss neu
+  synchronisiert werden. Verpasste Starts werden nicht nachgeholt.
+  Zum Test heute in zwei Minuten starten und in vier Minuten stoppen.
+  Speichern und die Seite schließen. Den ersten Lauf vor Ort beobachten.
+
+Künftige WLAN-Updates ab 1.4.0
+  Nur zur Steuerung passende .cmu-Dateien aus vertrauenswürdiger Quelle
+  verwenden. SHA-256 erkennt Übertragungsfehler. Eine digitale Signatur fehlt.
+  Die hier beiliegende .cmu enthält denselben Stand wie das USB-Setup.
+  Motor stoppen, beide Zeitpläne ausschalten und speichern. 5-V-Versorgung
+  des Motors ausschalten, NodeMCU weiter versorgen. FLASH im laufenden
+  Betrieb gut 3 Sekunden halten und dann loslassen. 12 Sekunden löschen
+  die Einstellungen. Das geschützte Motor-WLAN wählen, bei bisher offenem
+  Zugang mit dem Namenszusatz „-Setup“. http://192.168.4.1 öffnen und im
+  Reiter WLAN unter „Firmware-Update“ die Datei innerhalb von 5 Minuten
+  hochladen. Bei Bedarf neu freigeben. Die Verbindung bis zum Abschluss
+  offen lassen, Stromversorgung während des Updates nicht unterbrechen.
+  Nach Neustart Version, Uhrzeit und Lichtzustand prüfen. Erst dann bei
+  freier Welle die Motorversorgung einschalten und die Zeitpläne aktivieren.
+
+Bedienung
+  Auf dem NodeMCU liegen die gesamte Winterlandschaft, Tannenzweige, Kerzen,
+  der Schriftzug und die Bedienung. Die Flügel folgen den gemeldeten Schritten.
+  Es gibt keinen Positionssensor. Die Anzeige ersetzt keine Sichtprüfung.
+  Die LEDs benötigen den bisherigen Sender. Keine Leitung von
+  der 12-V-Box zum NodeMCU anschließen.
+  Die Datei Vorschau.html ist eine lokale Simulation.
+  Doppelklick öffnet sie im Browser. Sie steuert keine Hardware und speichert
+  keine Daten. Für den echten Betrieb die Seite auf dem NodeMCU öffnen.
+  Schriftzug als Kurven aus Cormorant Garamond Bold Italic. Lizenz und
+  Urhebervermerk liegen unter Quellcode/Cormorant-Garamond-OFL.txt.
+
+WLAN
+  Für Änderungen den Motor stoppen und direkt mit dem geschützten Motor-WLAN
+  verbinden. Im Reiter WLAN ist der Name frei wählbar (1 bis 32 Byte UTF-8).
+  WLAN ohne Passwort öffnet das Funknetz. Beim Aufruf im Browser melde dich
+  mit cm und dem Gerätepasswort an. Lasse die Passwortfelder auf der
+  Einstellungsseite leer, wenn dieses Passwort erhalten bleiben soll.
+  „Bedienung ohne Anmeldung“ erlaubt zusätzlich jedem in Reichweite, Motor und
+  Licht zu bedienen. Auch im Rückfallbetrieb. Unangemeldete Nutzer können
+  keinen automatischen Wiederanlauf einrichten. Ein offenes WLAN ist
+  unverschlüsselt. Wähle möglichst ein geschütztes WLAN und ein eigenes,
+  langes Gerätepasswort. Vermeide die Weiterleitung ins Internet.
+  FLASH am laufenden Board kurz drücken stoppt den Motor. Drei Sekunden
+  halten und loslassen öffnet den geschützten Direktzugang. Wenn das
+  Motor-WLAN offen war, trägt der geschützte Zugang den Zusatz „-Setup“.
+  Nutze das bisherige Gerätepasswort. Bei langen Namen wird der vordere
+  Teil auf höchstens 26 Byte gekürzt, bevor „-Setup“ angefügt wird.
+  Mit „WLAN speichern“ oder einem Neustart beendest du das Sondernetz.
+  FLASH 12 Sekunden halten setzt alle Einstellungen und IR-Codes zurück.
+  Beim Einschalten FLASH freilassen. Im Motor-WLAN ist ein Gerät gleichzeitig
+  zugelassen. Bei Problemen das alte WLAN-Profil am Smartphone entfernen.
+  Im Heimnetz ist die Anmeldung mit cm und dem Gerätepasswort immer nötig.
+  Gib fürs Heimnetz das 2,4-GHz-WLAN und das Routerpasswort an. Die Adresse
+  im Heimnetz ist die angezeigte IP oder, falls vom Gerät unterstützt,
+  http://cm-stepcontrol.local. Die lokale Seite verwendet HTTP.
+  Falls der Router nicht erreichbar ist, erscheint nach rund 20 Sekunden das
+  konfigurierte Motor-WLAN. Der NodeMCU versucht es etwa jede Minute erneut.
+  Bei der Netzsuche kann der Direktzugang kurz unterbrochen werden.
+  Gespeicherte Daten im Flash und in Sicherungen sind nicht verschlüsselt.
+
+RGB-Licht
+  Der Sender ist nur für die LED-Funktion erforderlich. Schaltplan auf Seite 4.
+  A    1 x IR-LED (z. B. TSAL6200), 1 x BC547, je 1 x 1 kΩ, 10 kΩ, 100 Ω (0,25 W).
+  B    Optional zum Anlernen 1 x TSOP38238, 1 x 100 Ω (0,25 W), 1 x 100 nF.
+  Ausschließlich den 3V3-Anschluss am NodeMCU für diese Schaltung verwenden.
+  Den IR-Sender an D8 auf den vorhandenen Empfänger der Box richten. Die
+  12-V-Box bleibt elektrisch getrennt. Niemals 12 V auf den NodeMCU geben.
+  D7 ist der optionale Eingang des separaten Lernempfängers. Der Aufbau
+  arbeitet mit NEC32 und 38 kHz. Die Tasten entsprechen dem Foto, die Codes
+  sind eine Voreinstellung. Der Empfänger kann einzelne abweichende NEC-
+  Befehle mit invertiertem Befehlsbyte lernen. Andere Protokolle werden
+  nicht unterstützt. Die Ein/Aus-Taste schaltet um, der Controller gibt
+  keine Rückmeldung. Nach dem Einschalten sendet der NodeMCU kein Lichtsignal.
+  Referenz   https://github.com/oculus42/rgb-strip-remote
+
+Wiederanlauf
+  Nach einem erkannten Kaltstart mit aktivem Startauftrag läuft ein Countdown
+  von 10 Sekunden. Ein vollständiger Stromausfall des NodeMCU ist von einer
+  reinen Unterbrechung der separaten Motorspannung zu unterscheiden.
+  Ist der NodeMCU noch versorgt, zählt er während des Spannungsausfalls am
+  Motor weiter. Der Aufbau hat keine Rückmeldung vom Motor. Bei Wiederkehr
+  der Motorspannung kann sich die Welle dann sofort bewegen.
+  Ein erkannter Software-, Watchdog-, Fehler- oder externer Reset verwirft
+  einen zuvor aktiven Startauftrag. Der Controller startet nach WLAN-Ausfall
+  keine neue Fahrt. Eine schon laufende freie Fahrt bleibt in Betrieb.
+  Winkel sind relativ, nominell 4096 Halbschritte pro Umdrehung. Bei einem
+  Wiederanlauf nach Stromausfall wird der gesamte Winkel nochmals gefahren.
+  Kein Positionssensor, keine Endschalter, kein Haltemoment nach Fahrtende.
+  Nur für ungefährliche Bewegungen ohne erreichbare Quetsch- oder Einzugsstellen.
+  Keine hängenden Lasten. Stopp und FLASH sind keine Sicherheitsabschaltung.
+  Die Motorversorgung muss unabhängig abschaltbar bleiben.
+
+Übertragung beobachten
+  Der Balken zeigt den Gesamtfortschritt. Beim Sichern stehen darüber die
+  gelesenen KiB, der Fortschritt der Sicherung, die Laufzeit und die Zeit
+  seit dem letzten Datenblock. Bei 115200 Baud dauert das Auslesen der
+  4096 KiB mindestens sechs Minuten. Die fertige Datei Flash.bin erscheint
+  erst am Ende der Sicherung. Flash.unvollstaendig ist keine Sicherung.
+  Nach 60 Sekunden ohne neue Sicherungsdaten stoppt das Setup den Leseversuch.
+  „Sicherung abbrechen“ beendet nur die laufende Sicherung. Das Setup schreibt
+  bei einem solchen Abbruch keine neue Firmware. Die Schaltfläche ist beim
+  Schreiben und Prüfen gesperrt. Die bisherige Obergrenze von 15 Minuten
+  je Arbeitsschritt bleibt bestehen.
+  Wenn sich der Fehler wiederholt, prüfe Datenkabel, USB-Buchse sowie
+  Treiber des USB-Seriell-Adapters. Keine weiteren seriellen Monitore öffnen.
+  Quelle und Hinweise zur Verbindung
+  https://docs.espressif.com/projects/esptool/en/latest/esp8266/troubleshooting.html
+
+Fehlersuche
+  Kein COM-Port  |  Datenkabel, USB-Treiber und Geräte-Manager prüfen.
+  Keine Verbindung  |  Andere serielle Programme schließen, USB-Port wechseln,
+  langsamere Übertragung im Setup wählen. Der Installer erwartet ESP8266
+  und 4 MB Flash. Der Windows-Installer ist nicht digital signiert.
+  Speicherfehler  |  Motorversorgung abschalten. Bei alten Fremddaten oder
+  unterbrochenem Speichern initialisiert Stopp den Speicher mit deaktiviertem
+  Startauftrag neu. Bleibt die Meldung, nicht weiterbetreiben.
+  Router nicht gefunden  |  WLAN-Name, Passwort und 2,4-GHz-Band prüfen.
+  Überschneidet sich das Heimnetz mit 192.168.4.0/24, bleibt der NodeMCU
+  im Direktbetrieb. Nach Korrektur neu konfigurieren oder neu starten.
+
+Teststand
+  Firmware mit ESP8266 Arduino Core 3.1.2 kompiliert. Binärformat, Prüfsummen,
+  Updatepaket, eingebettete Bedienseite und Zuordnung im Windows-Setup geprüft.
+  Simuliert wurden Motor, Tasterfilter, IR-Sender, IR-Empfänger, WLAN-Rückfall,
+  Speicherübernahme, Stromunterbrechungen, Wochenpläne, Zeitumstellungen,
+  beschädigte Dateien und abgebrochene Übertragungen. Die Browserprüfungen
+  nutzen Chromium mit simuliertem NodeMCU. Testprotokolle unter Quellcode.
+  Kein Test an einem echten ESP8266, Windows-USB-Port oder der eigenen IR-Box.

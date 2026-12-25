@@ -1,0 +1,6 @@
+ESP8266 simulation at 80000000 Hz
+PASS all 44 keys, unique command pairs, carrier timing, loopback and simulated interrupts
+PASS invalid, incomplete and repeat frames, extended NEC, timeout, cancel and rollover
+ESP8266 simulation at 160000000 Hz
+PASS all 44 keys, unique command pairs, carrier timing, loopback and simulated interrupts
+PASS invalid, incomplete and repeat frames, extended NEC, timeout, cancel and rollover

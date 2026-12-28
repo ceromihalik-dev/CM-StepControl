@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "version": "1.10.2",
+  "version": "1.10.3",
   "target": "CM-StepControl-ESP8266-4M-D7",
-  "notes": "Für TMC2209 lässt sich die maximale Motordrehzahl unter Einstellungen im Bereich Riemenantrieb als Zahl eingeben. Übersetzung direkt oder über beide Wirkdurchmesser festlegen. Drehzahlregler, Motoranzeige und Zeitplan übernehmen die Werte. Die bisherige Grenze von 8 U/min bleibt voreingestellt. Nur bei stehendem Antrieb ändern. Danach Wiederanlauf und Motorzeitplan prüfen.",
+  "notes": "Wiederanlauf nach Stromausfall korrigiert. Kurze Störungen an FLASH beim Einschalten und am Ende des Countdowns löschen den Startauftrag nicht mehr sofort. Unter Einstellungen zeigt „Letzter Gerätestart“ den Startgrund, den Startauftrag und das Ergebnis. Nach dem Update den Wiederanlauf beim Start mit Links oder Rechts erneut bestätigen. Stopp hebt den Auftrag auf.",
   "cmu": {
-    "file": "CM-StepControl-1.10.2.cmu",
-    "size": 548192,
-    "sha256": "6ed72e7f2b703e8361dc56a3e3c6f62733f798bbc68bc31c4607c35842bdd2fa"
+    "file": "CM-StepControl-1.10.3.cmu",
+    "size": 550736,
+    "sha256": "242086861cace2e3a588b6be822303828d3634af42feed3f9e5162f477221b19"
   },
   "setup": {
-    "file": "CM-StepControl-1.10.2-Setup.exe",
-    "size": 14849024,
-    "sha256": "cc7b2b4651f41a915794c221af1db78f322143916994b57a1f4207dc1e992f86"
+    "file": "CM-StepControl-1.10.3-Setup.exe",
+    "size": 14851584,
+    "sha256": "562abd3c1141d4ac946679e8377eb89b7dbde4b025a4647e0358f0d9868c4c7b"
   }
 }

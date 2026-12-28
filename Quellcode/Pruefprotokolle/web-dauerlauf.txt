@@ -1,5 +1,5 @@
 PASS initial motor controls disabled until first response
 PASS Dauerlauf, 1,25 U/min, free=1, restart=0 retained through idle Stop
-PASS closed browser, short GPIO0 inputs, still running after 8953 STEP edges, rejected 5
+PASS closed browser, short GPIO0 inputs, still running after 8891 STEP edges, rejected 5
 PASS FLASH press for 120 ms stops and shows reason 6
 PASS 90 degrees still stop at 800 STEP edges, reason 2. No browser errors.

@@ -1,4 +1,20 @@
-﻿CM StepControl 1.10.2  |  28.12.2026
+﻿CM StepControl 1.10.3  |  28.12.2026
+
+• Der gespeicherte Wiederanlauf bleibt bei kurzen Signalen an FLASH
+  während des Einschaltens und am Ende des Countdowns erhalten. Nach
+  einem LOW müssen 30 ms stabiler HIGH-Pegel vorliegen. Ein bestätigter
+  Tastendruck oder ein instabiles Signal über das zusätzliche Zeitfenster
+  von 500 ms hinaus bricht den Wiederanlauf ab.
+• Unter Einstellungen → Letzter Gerätestart werden Startgrund, gespeicherter
+  Startauftrag und Ergebnis angezeigt. Diese Diagnose gilt bis zum nächsten
+  Gerätestart. Die Steuerung misst keine tatsächliche Motorbewegung.
+• Der Wechsel zwischen Winkel und Dauerlauf behält die Vorauswahl bei.
+  Der Start erfordert weiterhin eine Bestätigung. Nach Stopp ist der
+  Schalter aus. Ein externer Reset bleibt für den Wiederanlauf gesperrt.
+• Einstellungsformat 7, Übersetzung, Motorgrenzen und Pinbelegung sind
+  gegenüber 1.10.2 unverändert. Kein Werksreset erforderlich.
+
+CM StepControl 1.10.2  |  28.12.2026
 
 • Unter Einstellungen → Riemenantrieb ist die maximale Motordrehzahl für
   beide TMC2209-Profile frei als ganze Zahl von 1 bis 120 U/min einstellbar.

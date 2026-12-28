@@ -2,16 +2,16 @@ esp8266/hardware/esp8266/3.1.2/tools/elf2bin.py:54: SyntaxWarning: invalid escap
   words = re.split('\s+', line)
 esp8266/hardware/esp8266/3.1.2/tools/elf2bin.py:73: SyntaxWarning: invalid escape sequence '\s'
   words = re.split('\s+', line)
-. Variables and constants in RAM (global, static), used 38268 / 80192 bytes (47%)
+. Variables and constants in RAM (global, static), used 38352 / 80192 bytes (47%)
 ║   SEGMENT  BYTES    DESCRIPTION
 ╠══ DATA     3916     initialized variables
-╠══ RODATA   3992     constants       
-╚══ BSS      30360    zeroed variables
+╠══ RODATA   4052     constants       
+╚══ BSS      30384    zeroed variables
 . Instruction RAM (IRAM_ATTR, ICACHE_RAM_ATTR), used 62987 / 65536 bytes (96%)
 ║   SEGMENT  BYTES    DESCRIPTION
 ╠══ ICACHE   32768    reserved space for flash instruction cache
 ╚══ IRAM     30219    code in IRAM    
-. Code in flash (default, ICACHE_FLASH_ATTR), used 505860 / 1048576 bytes (48%)
+. Code in flash (default, ICACHE_FLASH_ATTR), used 508356 / 1048576 bytes (48%)
 ║   SEGMENT  BYTES    DESCRIPTION
-╚══ IROM     505860   code in flash   
-60e8feff146c4d9ee18cfec03c6b0c67206dd6d0c7f6c53b2ce86afe6fe2e6cb  CM_StepControl.ino.bin
+╚══ IROM     508356   code in flash   
+624cb946a7a66466d60f5e6675bac54aa6a6ef73050d3ad151cd8484ab8fb57b  CM_StepControl.ino.bin

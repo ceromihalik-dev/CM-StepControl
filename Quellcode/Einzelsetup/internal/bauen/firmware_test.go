@@ -11,7 +11,7 @@ func TestImageBinding(t *testing.T) {
 	copy(fixture, []byte{0xe9, 2, 2, 0x40})
 	copy(fixture[4096:], []byte{0xe9, 5, 2, 0x40})
 	copy(fixture[0x1020:], []byte(project+"\x00"+release+"\x00"))
-	copy(fixture[0x1100:], []byte("CM StepControl 1.10.2 28BYJ-48 ULN2003\x00"))
+	copy(fixture[0x1100:], []byte("CM StepControl 1.10.3 28BYJ-48 ULN2003\x00"))
 	copy(fixture[0x1200:], []byte("CMSTEP180USB"))
 	copy(fixture[0x1300:], []byte("BIGTREETECH"))
 	copy(fixture[0x1400:], []byte("Watterott"))
@@ -46,12 +46,12 @@ func TestImageBinding(t *testing.T) {
 }
 
 func TestPlansBinding(t *testing.T) {
-	const html = `<!DOCTYPE html><html lang="de">Anschlusspläne 1.10.2 <script>const profiles=['ULN2003','BIGTREETECH','Watterott']</script></html>`
+	const html = `<!DOCTYPE html><html lang="de">Anschlusspläne 1.10.3 <script>const profiles=['ULN2003','BIGTREETECH','Watterott']</script></html>`
 	if err := validPlans([]byte(html)); err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct{ label, from, to string }{
-		{"version", "1.10.2", "1.9.0"},
+		{"version", "1.10.3", "1.9.0"},
 		{"ULN", "ULN2003", ""},
 		{"BTT", "BIGTREETECH", ""},
 		{"Watterott", "Watterott", ""},

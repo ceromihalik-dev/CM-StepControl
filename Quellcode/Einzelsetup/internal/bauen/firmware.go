@@ -8,7 +8,7 @@ import (
 
 const project = "CM-StepControl:NodeMCU:4M:OTA1:TMC2209\x00D7-PROFILES"
 
-const release = "CM StepControl 1.10.2 NEMA 17 TMC2209"
+const release = "CM StepControl 1.10.3 NEMA 17 TMC2209"
 
 // Vor dem Einbetten die Build-Variante und den CRC des ESP8266-Core prüfen.
 // Das schützt vor Verwechslungen und Dateifehlern und ist keine Signatur.
@@ -18,9 +18,9 @@ func validFirmware(data []byte) error {
 	}
 	// Ein Zwischenstand ohne eines der im Setup sichtbaren Profile darf
 	// auch bei gleicher Versionsnummer nicht ausgeliefert werden.
-	for _, marker := range []string{project + "\x00", release + "\x00", "CM StepControl 1.10.2 28BYJ-48 ULN2003\x00", "CMSTEP180USB", "BIGTREETECH", "Watterott"} {
+	for _, marker := range []string{project + "\x00", release + "\x00", "CM StepControl 1.10.3 28BYJ-48 ULN2003\x00", "CMSTEP180USB", "BIGTREETECH", "Watterott"} {
 		if !bytes.Contains(data[0x1018:], []byte(marker)) {
-			return errors.New("CM StepControl 1.10.2 mit drei Treiberprofilen erwartet. Kennung fehlt: " + marker)
+			return errors.New("CM StepControl 1.10.3 mit drei Treiberprofilen erwartet. Kennung fehlt: " + marker)
 		}
 	}
 	if int(binary.LittleEndian.Uint32(data[0x1010:])) != len(data) || crc8266(data) != binary.LittleEndian.Uint32(data[0x1014:]) {

@@ -36,21 +36,21 @@ func fixtureImage() []byte {
 	return d
 }
 func fixtureManifest(raw []byte) manifest {
-	return manifest{Schema: 1, Version: "1.10.3", Target: updateTarget, Notes: "Änderungen für die Pyramide",
-		Setup: artifact{File: "CM-StepControl-1.10.3-Setup.exe", Size: int64(len(raw)), SHA256: fmt.Sprintf("%x", sha256.Sum256(raw))},
-		CMU:   artifact{File: "CM-StepControl-1.10.3.cmu", Size: 500000, SHA256: strings.Repeat("a", 64)},
+	return manifest{Schema: 1, Version: "1.10.4", Target: updateTarget, Notes: "Änderungen für die Pyramide",
+		Setup: artifact{File: "CM-StepControl-1.10.4-Setup.exe", Size: int64(len(raw)), SHA256: fmt.Sprintf("%x", sha256.Sum256(raw))},
+		CMU:   artifact{File: "CM-StepControl-1.10.4.cmu", Size: 500000, SHA256: strings.Repeat("a", 64)},
 	}
 }
 func TestStableVersions(t *testing.T) {
-	for _, v := range []string{setupVersion, "1.10.1", "1.9.0", "1.8.99", "0.250.3", "1.10.3", "1.9.1", "1.11.0", "2.0.0", "10.0.0"} {
+	for _, v := range []string{setupVersion, "1.10.2", "1.10.1", "1.9.0", "1.8.99", "0.250.3", "1.10.4", "1.9.1", "1.11.0", "2.0.0", "10.0.0"} {
 		_, ok := stableVersion(v)
 		got := manifest{Version: v}.newer()
-		want := v == "1.10.3" || v == "1.11.0" || v == "2.0.0" || v == "10.0.0"
+		want := v == "1.10.4" || v == "1.11.0" || v == "2.0.0" || v == "10.0.0"
 		if !ok || got != want {
 			t.Fatalf("%s ok=%v newer=%v", v, ok, got)
 		}
 	}
-	for _, s := range []string{"", "1.9", "1.9.0.0", "v1.9.1", "2.0.0-beta.3", "2.0.1+build", "1. 9.0", "1.10.3\n", "+2.3.4", "2.-1.4", "02.0.0", "1.9.01", "999999999.0.1", "4294967296.0.1", "1.2/../3.4"} {
+	for _, s := range []string{"", "1.9", "1.9.0.0", "v1.9.1", "2.0.0-beta.3", "2.0.1+build", "1. 9.0", "1.10.4\n", "+2.3.4", "2.-1.4", "02.0.0", "1.9.01", "999999999.0.1", "4294967296.0.1", "1.2/../3.4"} {
 		if _, ok := stableVersion(s); ok || (manifest{Version: s}).newer() {
 			t.Fatalf("invalid version %q accepted", s)
 		}
@@ -74,7 +74,7 @@ func TestStrictManifest(t *testing.T) {
 		{"bad_utf8", "Änderungen", string([]byte{0xff})},
 		{"bidi", "Änderungen", "\\u202e"},
 		{"missing_quote", "\"notes\"", "notes"},
-		{"numeric_version", "\"1.10.3\"", "1100"},
+		{"numeric_version", "\"1.10.4\"", "1100"},
 		{"string_length", "\"size\":500000", "\"size\":\"500000\""},
 		{"bad_schema", "\"schema\":1", "\"schema\":99"},
 		{"other_board", updateTarget, "other"},
@@ -134,7 +134,7 @@ func TestCheckThenDownload(t *testing.T) {
 				t.Fatal("index timeout")
 			}
 			return httpResult(200, raw), nil
-		case "https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.3-Setup.exe":
+		case "https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.4-Setup.exe":
 			resp := httpResult(200, blob)
 			resp.ContentLength = -1
 			return resp, nil
@@ -291,7 +291,7 @@ func TestRefuseBeforeNetwork(t *testing.T) {
 	if _, err := s.download(context.Background(), m, "relative", nil); err == nil {
 		t.Fatal("relative path accepted")
 	}
-	for _, v := range []string{setupVersion, "1.10.1", "1.9.0", "1.8.0", "9.0.0-beta", "9.0.0/.."} {
+	for _, v := range []string{setupVersion, "1.10.2", "1.10.1", "1.9.0", "1.8.0", "9.0.0-beta", "9.0.0/.."} {
 		m.Version = v
 		m.Setup.File = "CM-StepControl-" + v + "-Setup.exe"
 		m.CMU.File = "CM-StepControl-" + v + ".cmu"

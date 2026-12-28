@@ -1,2 +1,2 @@
-PASS 1.10.1 Web UI, 1.10.2 CMU, local 548192 bytes exact, single transfer after FLASH and confirmation, simulated upload
-PASS 1.10.1 Web UI, 1.10.2 CMU, mockfeed 548192 bytes exact, single transfer after FLASH and confirmation, simulated upload
+PASS 1.10.2 Web UI, 1.10.3 CMU, local 550736 bytes exact, single transfer after FLASH and confirmation, simulated upload
+PASS 1.10.2 Web UI, 1.10.3 CMU, mockfeed 550736 bytes exact, single transfer after FLASH and confirmation, simulated upload

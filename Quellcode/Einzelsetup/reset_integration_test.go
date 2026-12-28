@@ -113,9 +113,9 @@ func TestEsptoolFactoryReset(t *testing.T) {
 	}
 
 	// Older CMUs need not be shipped in the source package. Supplying the
-	// optional directory explicitly requires all four historical releases.
+	// optional directory explicitly requires all five historical releases.
 	root := os.Getenv("CM_STEP_RESET_CMUS")
-	for _, version := range []string{setupVersion, "1.10.1", "1.10.0", "1.9.0", "1.8.0"} {
+	for _, version := range []string{setupVersion, "1.10.2", "1.10.1", "1.10.0", "1.9.0", "1.8.0"} {
 		t.Run(version, func(t *testing.T) {
 			code := bundle
 			if version != setupVersion {

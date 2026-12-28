@@ -1,0 +1,10 @@
+PASS CMU generator, board/marker, CRC and segment checks, identical payload
+PASS missing TMC2209 marker rejected even with matching transfer hash
+PASS 9 chunk sizes incl. 1 byte, exact BIN, commit once after final POST
+PASS damaged fields, hash mismatch, size limits, truncated/extra/duplicate, abort after last block, cleanup and retry
+PASS authorization loss at start/mid/end, board mismatch, short space, simulated flash failures
+Prüfe Paket CM-StepControl-1.10.3.cmu
+PASS missing TMC2209 marker rejected even with matching transfer hash
+PASS 9 chunk sizes incl. 1 byte, exact BIN, commit once after final POST
+PASS damaged fields, hash mismatch, size limits, truncated/extra/duplicate, abort after last block, cleanup and retry
+PASS authorization loss at start/mid/end, board mismatch, short space, simulated flash failures

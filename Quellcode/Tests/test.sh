@@ -20,3 +20,9 @@ g++ -Imock -std=c++17 -Wall -O2 factory.cpp -o factory-test
 
 g++ -Imock -std=c++17 -Wall -O2 transmission.cpp -o transmission-test
 ./transmission-test | tee transmission.log
+
+g++ -Imock -std=c++17 -Wall -O2 restart_guard.cpp -o restart-test
+./restart-test | tee restart_guard.log
+
+g++ -Imock -std=c++17 -Wall -O2 restart_matrix.cpp -o restart-matrix
+./restart-matrix | tee restart_matrix.log

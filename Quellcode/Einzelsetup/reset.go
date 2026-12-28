@@ -39,6 +39,8 @@ func resetImage(path string, expectedSize int) ([]byte, string, error) {
 			version = "1.10.0"
 		case "087ef83f02a43c602dee660575e526af0237c9ac227d8d1c3329669ba9533f09":
 			version = "1.10.1"
+		case "60e8feff146c4d9ee18cfec03c6b0c67206dd6d0c7f6c53b2ce86afe6fe2e6cb":
+			version = "1.10.2"
 		case firmwareSHA:
 			version = setupVersion
 		}
@@ -46,7 +48,7 @@ func resetImage(path string, expectedSize int) ([]byte, string, error) {
 			return data[:n], version, nil
 		}
 	}
-	return nil, "", fmt.Errorf("Keine unterstützte CM-StepControl-Originalfirmware (1.8.0, 1.9.0, 1.10.0, 1.10.1 oder %s) erkannt. Es wurde nichts gelöscht. Gerät und COM-Port prüfen.", setupVersion)
+	return nil, "", fmt.Errorf("Keine unterstützte CM-StepControl-Originalfirmware (1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2 oder %s) erkannt. Es wurde nichts gelöscht. Gerät und COM-Port prüfen.", setupVersion)
 }
 
 type flashStep func(string, int, int, string, ...string) (string, error)

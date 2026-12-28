@@ -1,4 +1,22 @@
-﻿CM StepControl 1.10.2  |  Prüfbericht  |  28.12.2026
+﻿CM StepControl 1.10.3  |  Prüfbericht  |  28.12.2026
+
+Wiederanlauf nach Stromausfall
+• Unter 1.10.2 in der Simulation reproduziert. Ein kurzes LOW-Signal an
+  D3 beim Booten oder zum Startzeitpunkt konnte den gespeicherten
+  Startauftrag löschen. Die Ursache an einem konkreten Gerät ist offen.
+• 18 Prüfungen bestanden, darunter wiederholter Kaltstart, Stopp vor und
+  während der Nachprüfung, Start ohne Freigabe, andere Resetgründe,
+  gedrückte Taste, kurze Störungen, Abtastlücken, dauerndes Flattern und
+  verspätete Freigabe während einer HTTP-Anfrage.
+• 474 Konfigurationen mit je drei simulierten Kaltstarts und einem
+  weiteren Kaltstart nach Stopp. Alle 1.422 Wiederanläufe mit passender
+  Richtung und Drehzahl. Bei allen 474 Stopps blieb der Motor danach aus.
+• 54 Speicherabbilder mit den Quellen von 1.10.2 geschrieben und mit
+  1.10.3 geladen. Alle Treiberprofile, beide Richtungen, drei Varianten
+  der Übersetzung, Stopp, Kaltstart mit Freigabe und Software-Neustart.
+• Browser mit simuliertem NodeMCU. Wechsel der Betriebsart, Rückfrage,
+  Start ohne Browser nach Stromrückkehr, Anzeige unter Einstellungen,
+  gesperrter externer Reset und Rücknahme der Freigabe nach Stopp.
 
 Drehzahl und Übersetzung
 • Alle 120 ganzzahligen TMC-Motorgrenzen simuliert. Impulse über eine
@@ -23,22 +41,23 @@ Datenübernahme und Bedienung
   zusätzlich ältere Datenformate, Fehler- und Stromausfallsimulationen.
   Neue Einstellungsblöcke werden mit CRC geprüft. WLAN-Daten bleiben
   erhalten. 12.305 simulierte Abbrüche beim Reset und 100 Lesefehler.
-• Neun Chromium-Prüfreihen mit 49 bestandenen Gruppen. Vorschau und
+• Zehn Chromium-Prüfreihen mit 53 bestandenen Gruppen. Vorschau und
   Weboberfläche mit simuliertem ESP, Smartphonebreiten ab 320 Pixel.
   Neues Zahlenfeld, Fehlermeldungen, Antriebsgrenzen, Motoranzeige,
   Zeitplan und Anwendung nach Neustart. Zusätzlich IR, Licht, WLAN,
   Treiberwechsel, Update und Anschlusspläne.
-• Geprüftes Firmwarebild 548.144 Byte. CMU mit 48 Byte Kopf und identischer
+• Geprüftes Firmwarebild 550.688 Byte. CMU mit 48 Byte Kopf und identischer
   BIN. Interruptfunktionen im IRAM. Der Arduino-Core gibt zwei bekannte
   Python-Syntaxwarnungen in elf2bin.py aus. Die Kompilierung war erfolgreich.
-• Lokaler Upload der neuen CMU aus der 1.10.1-Weboberfläche und Suche
-  mit simulierten GitHub-Antworten. Die übertragenen 548.192 Byte stimmen
-  mit der Datei überein. Beide Updater 1.10.1 und 1.10.2 haben die neue
-  CMU im Softwaretest akzeptiert. Beschädigte Daten abgewiesen.
-• Windows x64, Go 1.27.5. 32 Tests mit 156 Untertests, Wiederholung mit
+• Lokaler Upload der neuen CMU aus der 1.10.2-Weboberfläche und Suche
+  mit simulierten GitHub-Antworten. Die übertragenen 550.736 Byte stimmen
+  mit der Datei überein. Die Updater der Versionen 1.10.1, 1.10.2 und
+  1.10.3 haben die neue CMU im Softwaretest akzeptiert und beschädigte
+  Daten abgewiesen.
+• Windows x64, Go 1.27.5. 32 Tests mit 159 Untertests, Wiederholung mit
   Race-Erkennung, go vet und zwei bytegleiche EXE-Builds. USB-Transport
   und vollständiger Speicher mit esptool 4.8.1 simuliert. Werksreset mit
-  und ohne Sicherung für 1.8.0, 1.9.0, 1.10.0, 1.10.1 und 1.10.2.
+  und ohne Sicherung für 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2 und 1.10.3.
 
 Grenzen
 Die EXE ist unsigniert. Die Windows-Oberfläche wurde nicht interaktiv

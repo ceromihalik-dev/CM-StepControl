@@ -1,11 +1,11 @@
-﻿CM StepControl 1.10.2  |  Nachbau und Tests
+﻿CM StepControl 1.10.3  |  Nachbau und Tests
 
 Aus dem Verzeichnis Quellcode, Arduino CLI 1.6.1 mit ESP8266-Core 3.1.2,
 NodeMCU 1.0, ESP-12E, 4 MB / 2 MB FS, DIO 40 MHz, CPU 80 MHz.
 
 python3 -B embed_plans.py --check
 arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --output-dir build CM_StepControl
-python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.10.2.cmu
+python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.10.3.cmu
 
 Die BIN im Hauptverzeichnis entspricht der kompilierten Datei. Für das
 Einzelsetup die neue BIN als ../CM_StepControl.bin ablegen. Danach mit
@@ -24,7 +24,7 @@ und den Wiederanlauf. Siehe InstallProfile.h und Settings.h.
 Das Web-Update übernimmt ein vorhandenes Profil. Bei alten Daten ohne
 Profil ist in der Bedienoberfläche eine ausdrückliche Auswahl erforderlich.
 Neue CMU-Kennung mit „D7-PROFILES“ hinter dem alten Zielpräfix. Der
-Web-Updater 1.10.2 weist die alte D4-Firmware zurück.
+Web-Updater 1.10.3 weist die alte D4-Firmware zurück.
 
 Hosttests mit Bash, Python 3, g++ (C++17) und OpenSSL-Headern
 
@@ -34,10 +34,10 @@ python3 -B Tests/pyramid.py
 bash storeqa/test.sh
 bash netqa/test.sh
 bash irqa/test.sh
-bash updateqa/test.sh ../CM-StepControl-1.10.2.cmu
+bash updateqa/test.sh ../CM-StepControl-1.10.3.cmu
 
-Die Gegenprobe mit 1.10.1 verwendet die unveränderte updateqa-Suite dieser
-Version und die neue CMU. Der zweite Parameter von updateqa/test.sh ist
+Die Gegenproben mit 1.10.1 und 1.10.2 nutzen jeweils die ursprüngliche
+updateqa-Suite und die neue CMU. Der zweite Parameter von updateqa/test.sh ist
 optional. Er kann auf ein abzulehnendes Archiv im früheren D4-Format zeigen.
 Mit dem Originalverzeichnis der Vorgängerversion lassen sich zusätzlich
 216 Flash-Abbilder aus 1.10.1 gegen das neue Format testen.
@@ -51,6 +51,7 @@ python3 -B Tests/hardware.py
 python3 -B Tests/gear.py
 python3 -B Tests/licht.py
 python3 -B Tests/phone.py
+python3 -B Tests/restart.py
 python3 -B Tests/dauerlauf.py
 python3 -B Tests/zeitplan.py
 python3 -B Tests/gestaltung.py
@@ -74,6 +75,14 @@ Hundertstel der Pyramidendrehzahl, beim ULN2003 die 25-fache Motordrehzahl.
 Die gültigen Werte liegen zwischen 25 und max100 auf einem Fünferraster.
 Der Winkel deg bezieht sich auf die Motorwelle.
 
+Beim Gerätestart hält die Firmware bootReason (ESP-Resetgrund), bootArmed
+(gespeicherte Freigabe), resumeResult (siehe ResumeStatus.h) und bootLow
+(LOW bei der Startprüfung) im RAM fest. Die Diagnose wird bei jedem Start
+neu initialisiert. Für die laufende Fahrt zählt das Feld armed. Der
+Wiederanlauf ist nur bei REASON_DEFAULT_RST mit gültigem Auftrag zulässig.
+Tests/restart_guard.cpp prüft 18 Startfälle. Tests/restart_matrix.cpp
+prüft drei Wiederanläufe sowie den Kaltstart nach Stopp je Konfiguration.
+
 Die optionale Gruppe gearMode, motor10, wheel10, ratio1000, motorLimit muss
 vollständig vorliegen. gearMode 0 steht für 1183/296 wie in 1.10.1, 1 für
 ratio1000/1000 und 2 für wheel10/motor10. Die Durchmesser sind in Zehntel
@@ -82,7 +91,7 @@ Die Steuerung prüft die Grenze auch bei Start, Live-Änderung und Zeitplan.
 Format 7 behält die ersten 420 Bytes der V6-Datensätze bei. Die zusätzlichen
 12 Bytes enthalten Antriebsdaten und die oberen Bytes der beiden Sollwerte.
 Die CRC beginnt an Offset 432. Datensätze der Formate 1 bis 6 sind lesbar.
-Ältere Firmware kann nach dem ersten Speichern das neue Format nicht lesen.
+Firmware vor 1.10.2 kann nach dem ersten Speichern das neue Format nicht lesen.
 
 Anschlusspläne
 
@@ -105,8 +114,8 @@ Die Version in Firmware, Weboberfläche, Vorschau, Plänen, Setup und den
 Tests gemeinsam erhöhen. Firmware, CMU und Setup neu bauen. esptool.exe für
 den Selbstbau wie in ../tools/Herkunft.txt beschrieben bereitstellen.
 
-python3 -B make_release.py --version 1.10.2 --notes "Kurzer Hinweis zur Version"
-python3 -B make_release.py --check --version 1.10.2
+python3 -B make_release.py --version 1.10.3 --notes "Kurzer Hinweis zur Version"
+python3 -B make_release.py --check --version 1.10.3
 
 Zum reinen Prüfen der bestehenden Dateien nur den zweiten Befehl ausführen.
 Die Prüfung vergleicht Firmware, CMU, Setup und die exakten Manifestdaten.

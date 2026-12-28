@@ -616,6 +616,13 @@ body:has(#wireDialog[open]){overflow:hidden}
 <p id="hwChanging" class="warn" hidden>Beim Profilwechsel werden der automatische Wiederanlauf und der Motorzeitplan ausgeschaltet.</p>
 <button id="saveHardware" disabled>Einstellungen speichern</button>
 <p id="hwMsg" role="status"></p>
+<div class="formBlock" id="bootInfo">
+<h3>Letzter Gerätestart</h3>
+<dl><dt>Startgrund</dt><dd id="bootReason"></dd>
+<dt>Startauftrag</dt><dd id="bootArmed"></dd>
+<dt>Ergebnis</dt><dd id="resumeResult"></dd></dl>
+<p id="bootHint"></p>
+</div>
 <p class="wiring"><span id="pcaHint"><strong>Optionales Lichtmodul PCA9685</strong><br>Falls vorhanden, SCL von D4 auf D7 umstecken. SDA an D6 und /OE an D0 lassen. </span><span id="ulnWiring" hidden><strong>ULN2003 mit 28BYJ-48</strong><br>IN1 bis IN4 an D1, D2, D5 und D6. D7 bleibt frei. </span>D4 ist für die interne LED reserviert. Den IR-Sender an D8 lassen und einen eventuell vorhandenen IR-Empfänger an D7 entfernen. Verdrahtung nur im spannungsfreien Zustand ändern.</p>
 </section>
 <section id="network" hidden>
@@ -629,7 +636,7 @@ body:has(#wireDialog[open]){overflow:hidden}
 </div>
 <p id="netLock" class="warn"></p>
 <div id="updater" class="formBlock">
-<div class="updateHead"><h3>Firmware-Update</h3><span id="currentFw">1.10.2</span></div>
+<div class="updateHead"><h3>Firmware-Update</h3><span id="currentFw">1.10.3</span></div>
 <p id="driverVersion"></p>
 <div id="ghPanel" hidden>
 <button id="ghCheck" disabled>Auf GitHub nach Updates suchen</button>
@@ -694,13 +701,13 @@ body:has(#wireDialog[open]){overflow:hidden}
 </section>
 <button id="stop">Stopp</button>
 <div id="notice" role="status">Die Seite während der Fahrt geöffnet lassen.</div>
-<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.10.2<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
+<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.10.3<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
 </main>
 <dialog id="wireDialog" aria-labelledby="wireTitle">
 <!--BEGIN_WIRE_BODY-->
 <div id="wireRoot">
 <div class="wireTop">
- <div><div class="wireBrand">CM STEPCONTROL · 1.10.2</div><h2 id="wireTitle">Anschlusspläne</h2></div>
+ <div><div class="wireBrand">CM STEPCONTROL · 1.10.3</div><h2 id="wireTitle">Anschlusspläne</h2></div>
  <div class="wireActions">
   <button type="button" id="wirePrint" aria-label="Plan drucken oder als PDF speichern" title="Plan drucken oder als PDF speichern"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 10.5h1"/></svg><span>Drucken</span></button>
   <button type="button" id="wireClose" hidden aria-label="Anschlusspläne schließen" title="Schließen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
@@ -860,7 +867,7 @@ function render(){
  }
  const angle=Math.round(s.done*360/stepCount(s));
  showRotor(s,moving);
- const name=s.rebootNeeded?'Neustart nötig':!s.configured?'Profil fehlt':moving?(s.dir===1?'Rechtslauf':'Linkslauf'):awaiting?'Start in '+s.wait+' s':
+ const name=s.rebootNeeded?'Neustart nötig':!s.configured?'Profil fehlt':moving?(s.dir===1?'Rechtslauf':'Linkslauf'):awaiting?(s.wait?'Start in '+s.wait+' s':'Prüfe FLASH'):
   ['Bereit','','Fahrt beendet','Gestoppt','Signal verloren','','Lokal gestoppt'][s.reason]||'Bereit';
  if($('mode').textContent!==name){$('mode').textContent=name;$('mode').classList.toggle('long',name.length>11)}
  $('progress').textContent=awaiting?((s.dir===1?'Rechts':'Links')+' · '+(s.deg?'Motor '+s.deg+'°':'Dauerlauf')):
@@ -871,7 +878,7 @@ function render(){
  else if(s.fault)info('Speicherfehler. Motorversorgung ausschalten. Mit Stopp die Einstellungen prüfen und den Speicher neu initialisieren.',true);
  else if(s.rebootNeeded)info('Neu starten, damit die Steuerung die neue Pinbelegung übernimmt.',true);
  else if(!s.configured)info('Bestätige vor dem ersten Start das Treiberprofil in den Einstellungen.',true);
- else if(awaiting)info('Automatischer Start in '+s.wait+' s. Tippe auf Stopp, um den Wiederanlauf abzubrechen.',true);
+ else if(awaiting)info((s.wait?'Automatischer Start in '+s.wait+' s.':'Prüfe die FLASH-Taste.')+' Tippe auf Stopp, um den Wiederanlauf abzubrechen.',true);
  else if(s.reason===6)info('Stopp über FLASH (D3/GPIO0)'+(s.done?' nach etwa '+angle+'°':'')+'. Ab etwa 25 ms gilt ein LOW-Signal als Tastendruck. '+(s.flash?'Lass die Taste los.':'Bei unerwartetem Stopp prüfe die Taste und die Verdrahtung an D3.'),true);
  else if(Date.now()<noteUntil)info(note,true);
  else if(!valid())info('Gib einen ganzen Winkel von 1 bis 3600 Grad ein.',true);
@@ -881,7 +888,8 @@ function render(){
  else if(moving)info('Lass die Seite geöffnet und den Bildschirm eingeschaltet. Stoppe vor einem Richtungswechsel.');
  else if(s.reason===4)info('Das Steuersignal fehlte. Die Fahrt wurde angehalten.',true);
  else if(untrusted)info('Offene Bedienung. Jeder in Reichweite kann den Motor steuern. Für den Wiederanlauf ist ein geschützter Zugang nötig.',true);
- else if(restart.checked)info('Wiederanlauf erst nach dem nächsten Start aktiv. '+(continuous?'Stopp hebt ihn auf.':'Bei Stromrückkehr beginnt der volle Drehwinkel erneut.'),true);
+ else if(restart.checked)info('Wiederanlauf vorgewählt. Starte mit Links oder Rechts und bestätige den Wiederanlauf.'+(continuous?'':' Bei Stromrückkehr beginnt der volle Drehwinkel erneut.'),true);
+ else if(s.resumeResult===3&&s.reason===3&&!s.done)info('Wiederanlauf gesperrt. Der NodeMCU hat keinen Kaltstart gemeldet. Details unter Einstellungen › Letzter Gerätestart.',true);
  else if(free.checked)info('Nach dem Start darfst du die Seite schließen. Bei Stromausfall bleibt der Motor anschließend aus.');
  else info('Für diese Fahrt muss die Seite offen bleiben. Der Winkel gilt am Motor. '+(isUln(s)?'Die Drehzahl gilt an der Getriebewelle.':'Die Pyramidendrehzahl ist ein Sollwert.'));
 }
@@ -900,7 +908,7 @@ function sync(s,force=false){
   continuous=s.deg===0;
   if(s.deg)deg.value=s.deg;
   free.checked=!!s.free;
-  restart.checked=!!s.free&&!!s.restart;
+  restart.checked=!!s.free&&!!s.armed;
   editingSpeed=false;
  }
  if(!motorDirty&&!editingSpeed&&(familyChanged||changed||force||starting||(busy(s)&&!mine))){
@@ -1069,7 +1077,7 @@ for(const [id,d] of [['rpmDown',-1],['rpmUp',1]])$(id).onclick=()=>{
 function editMotor(){motorDirty=true;render()}
 deg.oninput=editMotor;deg.onfocus=()=>deg.select();
 for(let b of presets)b.onclick=()=>{deg.value=b.dataset.angle;editMotor()};
-function setMode(mode){if(continuous!==mode)restart.checked=false;continuous=mode;editMotor()}
+function setMode(mode){continuous=mode;editMotor()}
 $('relative').onclick=()=>setMode(false);
 $('endless').onclick=()=>setMode(true);
 free.onchange=()=>{if(!free.checked)restart.checked=false;editMotor()};
@@ -1407,7 +1415,24 @@ function hardwareFields(){
  const selectedDriver=driverChoices.find(el=>el.checked);
  return {driver:selectedDriver?+selectedDriver.value:-1,ledOn:Number(statusOn.checked),ledPct:+statusPct.value};
 }
+function bootView(s){
+ const known=online&&s&&Number.isInteger(s.bootReason);
+ const reason=['Kaltstart','Hardware-Watchdog','Ausnahmefehler','Software-Watchdog','Software-Neustart','Aufwachen aus Tiefschlaf','Externer Reset'];
+ const result=['Kein Wiederanlauf angefordert','Countdown läuft','Motor angesteuert','Gesperrt, kein Kaltstart','Mit Stopp abgebrochen','Mit FLASH abgebrochen','FLASH-Signal instabil','Speicherfehler','Start gesperrt'];
+ $('bootReason').textContent=known?(reason[s.bootReason]||'Unbekannt ('+s.bootReason+')'):'–';
+ $('bootArmed').textContent=known?(s.resumeResult===7?'Unbekannt':s.bootArmed?'Vorhanden':'Keiner'):'–';
+ $('resumeResult').textContent=known?(result[s.resumeResult]||'Unbekannt'):'–';
+ $('bootHint').textContent=!known?(!online?'Keine Verbindung zum Gerät.':'Die Vorschau zeigt keine echten Startdaten.'):
+  s.resumeResult===7?'Der Speicher konnte nicht zuverlässig gelesen werden.':
+  s.resumeResult===3?'Nur nach einem Kaltstart ist ein automatischer Wiederanlauf möglich.':
+  s.resumeResult===6?'Prüfe die FLASH-Taste und die Leitung an D3.':
+  s.resumeResult===5?'Die FLASH-Taste wurde beim Start als gedrückt erkannt.':
+  s.resumeResult===1?'Du kannst den Wiederanlauf mit Stopp abbrechen.':
+  s.resumeResult===2?'Die Steuerung hat den Motor gestartet. Die Drehung wird nicht gemessen.'+(s.bootLow?' Ein kurzes Signal an FLASH wurde ignoriert.':''):
+  'Der Startauftrag zeigt den gespeicherten Stand beim Einschalten.';
+}
 function hardwareView(s){
+ bootView(s);
  const ready=planReady(s),f=hardwareFields(),on=!!f.ledOn;
  $('hwFirst').hidden=!online||!s||!!s.configured;
  $('hwLock').textContent=!online?'Keine Verbindung zur Pyramide.':busy(s)?'Stoppe den Motor, um die Einstellungen zu ändern.':
@@ -1631,7 +1656,7 @@ function githubView(s){
  const access=!!releaseAccess(s);
  if(!access||checkedFor&&s.fw!==checkedFor)dropRelease();
  const canRead=ghReady(s),canUse=!!checkedFile&&!!release&&access&&s.fw===checkedFor;
- $('currentFw').textContent=s&&updateVersion(s.fw)?s.fw:'1.10.2';
+ $('currentFw').textContent=s&&updateVersion(s.fw)?s.fw:'1.10.3';
  $('ghPanel').hidden=!access;
  $('ghCheck').disabled=!canRead;
  $('ghRelease').hidden=!release;

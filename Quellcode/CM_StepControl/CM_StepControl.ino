@@ -1,4 +1,4 @@
-// CM StepControl 1.10.2, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
+// CM StepControl 1.10.3, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
 // Kein Dateisystem mounten. Drei Sektoren im freien FS-Bereich sind reserviert.
 // NEMA 17 mit TMC2209. D1 STEP, D2 DIR, D5 ENN (extern 4,7 kΩ an 3,3 V).
 // ULN2003 statt TMC: D1/D2/D5/D6 an IN1..IN4. Keine I²C-Initialisierung.
@@ -41,7 +41,7 @@ StepNetwork net;
 StepIR ir;
 static char replyBuffer[1700]; // nur aus den synchronen HTTP-Handlern verwenden
 ESP8266WebServer server(80);
-constexpr uint32_t countdownMs=10000;
+constexpr uint32_t countdownMs=10000, flashDeadlineMs=countdownMs+500U;
 bool waiting=false, reconfig=false, fault=false, resetFault=false, needFinish=false;
 bool pressed=false, apOpened=false, restored=false;
 uint32_t waitStart=0, applyStart=0, pressedAt=0;
@@ -71,6 +71,9 @@ struct FlashInput {
     return down;
   }
 } flashInput;
+
+#include "ResumeStatus.h"
+ResumeStatus bootStatus;
 
 void IRAM_ATTR releaseDriver() {
   if(!outputsReady)return;
@@ -158,6 +161,8 @@ void finishRun(){
   saveSettings(s);
 }
 void stopMotor(uint8_t why){
+  if(waiting && bootStatus.result==ResumeStatus::PENDING)
+    bootStatus.result=why==Step::BUTTON ? ResumeStatus::FLASH_STOP : ResumeStatus::STOPPED;
   waiting=false;
   {
     esp8266::InterruptLock lock;
@@ -174,7 +179,15 @@ bool runMotor(bool timed){
   bool started=false;
   {
     esp8266::InterruptLock lock;
-    if(!fault && !pressed && !flashInput.down && (GPI&1U)){
+    const bool low=!(GPI&1U);
+    // Ein Impuls zwischen serviceButton() und der letzten Prüfung unter
+    // InterruptLock darf weder starten noch den Auftrag sofort löschen.
+    if(waiting && low && !fault && !pressed && !flashInput.down){
+      const uint32_t now=micros();
+      bootStatus.sample(now,true);
+      if(!flashInput.sample(now,true))return false;
+    }
+    if(!fault && !pressed && !flashInput.down && !low){
       started=timed ? motor.start(motor.key,s.plan.dir,s.plan.wheel100,0,micros(),true)
                     : motor.start(motor.key,s.dir,s.wheel100,s.deg,micros(),s.freeRun);
       if(started){
@@ -207,7 +220,13 @@ void serviceButton(){
   bool confirmed;
   {
     esp8266::InterruptLock lock;
-    confirmed=flashInput.sample(micros(),!(GPI&1U));
+    const uint32_t sampleTime=micros();
+    const bool low=!(GPI&1U);
+    confirmed=flashInput.sample(sampleTime,low);
+    // Auch ein POST kann serviceButton() aufrufen. Nach Ablauf des
+    // Zeitfensters darf kein Aufrufer die Freigabe nachträglich erteilen.
+    if(waiting && (low || uint32_t(millis()-waitStart)<=flashDeadlineMs))
+      bootStatus.sample(sampleTime,low);
   }
   if(!confirmed){pressed=false;return;}
   if(!pressed){
@@ -238,9 +257,22 @@ void serviceMotor(){
   if(waiting){
     uint32_t elapsed=millis()-waitStart;
     if(elapsed>=countdownMs){
-      waiting=false;
-      if(store.cfg.armed && store.cfg.restart && store.cfg.freeRun && !fault)runMotor(false);
-      else stopMotor(Step::MANUAL);
+      if(!store.cfg.armed || !store.cfg.restart || !store.cfg.freeRun || fault){
+        bootStatus.result=fault ? ResumeStatus::STORAGE : ResumeStatus::BLOCKED;
+        stopMotor(Step::MANUAL);
+      }else if(!bootStatus.checking){
+        if(runMotor(false)){
+          bootStatus.result=ResumeStatus::STARTED;
+          waiting=false;
+        }else if(waiting && !bootStatus.checking){
+          bootStatus.result=ResumeStatus::BLOCKED;
+          stopMotor(Step::MANUAL);
+        }
+      }
+      if(waiting && elapsed>=flashDeadlineMs){
+        bootStatus.result=ResumeStatus::UNSTABLE;
+        stopMotor(Step::BUTTON);
+      }
     }
   }
   finishRun();
@@ -355,8 +387,9 @@ void state(int code){
   const Program& p=s.plan;
   unsigned left=(waiting&&elapsed<countdownMs)?(countdownMs-elapsed+999)/1000:0;
   snprintf(replyBuffer,sizeof(replyBuffer),
-    "{\"fw\":\"1.10.2\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
+    "{\"fw\":\"1.10.3\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
     "\"free\":%d,\"restart\":%d,\"armed\":%d,\"wait\":%u,\"deg\":%u,\"fault\":%d,\"resetFault\":%d,"
+    "\"bootReason\":%lu,\"bootArmed\":%d,\"resumeResult\":%d,\"bootLow\":%d,"
     "\"lan\":\"%s\",\"sta\":%d,\"ap\":%d,\"direct\":%d,\"ssid\":\"%s\",\"net\":%d,"
     "\"apname\":\"%s\",\"apcurrent\":\"%s\",\"open\":%d,\"public\":%d,\"setup\":%d,\"maintain\":%d,"
     "\"glitches\":%lu,\"flash\":%d,\"utc\":%lu,\"clock\":%d,\"light\":%d,\"autoRun\":%d,\"ota\":%lu,"
@@ -367,6 +400,7 @@ void state(int code){
     "\"le\":%d,\"ls\":%u,\"lt\":%u,\"ld\":%u,\"pc\":%u}",
     (unsigned long)k,(unsigned long)stamp,why,dir,int(PyramidSpeed::legacyLevel(speed)),speed,(unsigned long)steps,(unsigned long)total,
     int(autoRun||s.freeRun),int(!autoRun&&s.restart),int(s.armed),left,unsigned(autoRun?0:s.deg),int(fault),int(resetFault),
+    (unsigned long)bootStatus.reason,int(bootStatus.requested),int(bootStatus.result),int(bootStatus.seenLow),
     net.lan().c_str(),int(s.sta),int(net.ap()),int(directConnection()),ssid,reconfig?5:net.status(),
     apname,current,int(s.openAP),int(s.openControls),int(secureSetup()),int(net.maintenance()),
     (unsigned long)glitches,flashDown,(unsigned long)deviceClock.utc(),deviceClock.source(),int(lightState),
@@ -676,7 +710,13 @@ void setup(){
   Serial.begin(115200);
   ir.begin();
   timer1_isr_init();timer1_attachInterrupt(timerStep);
+  waiting=false;
+  bootStatus=ResumeStatus{};
+  bootStatus.reason=ESP.getResetInfoPtr()->reason;
   fault=!InstallProfile::boot(store,resetFault);
+  bootStatus.requested=store.cfg.armed;
+  if(fault)bootStatus.result=ResumeStatus::STORAGE;
+  else if(!store.cfg.configured && bootStatus.requested)bootStatus.result=ResumeStatus::BLOCKED;
   if(fault || !store.cfg.configured){
     InstallProfile::disarm(store.cfg);
     store.cfg.configured=false;
@@ -684,10 +724,15 @@ void setup(){
   const Settings& s=store.cfg;
   motor.speed=s.wheel100;motor.dir=s.dir;
   if(s.armed){
-    if(!fault && s.freeRun && s.restart && ESP.getResetInfoPtr()->reason==REASON_DEFAULT_RST && (GPI&1U)){
+    if(!fault && outputsReady && s.freeRun && s.restart && bootStatus.reason==REASON_DEFAULT_RST){
       waiting=true;
+      bootStatus.result=ResumeStatus::PENDING;
+      bootStatus.sample(micros(),!(GPI&1U));
       motor.why=Step::COUNTDOWN;
-    }else stopMotor(Step::MANUAL);
+    }else{
+      bootStatus.result=bootStatus.reason!=REASON_DEFAULT_RST ? ResumeStatus::RESET_BLOCK : ResumeStatus::BLOCKED;
+      stopMotor(Step::MANUAL);
+    }
   }
   applyNetwork(false);
   motor.key=os_random()|1U;
@@ -728,9 +773,9 @@ void setup(){
   server.onNotFound([](){server.send(404,"text/plain","CM StepControl");});
   server.begin();
   waitStart=millis();
-  if(!s.configured)Serial.println(F("CM StepControl 1.10.2 Profil auswaehlen"));
-  else if(motor.uln)Serial.println(F("CM StepControl 1.10.2 28BYJ-48 ULN2003"));
-  else Serial.println(F("CM StepControl 1.10.2 NEMA 17 TMC2209"));
+  if(!s.configured)Serial.println(F("CM StepControl 1.10.3 Profil auswaehlen"));
+  else if(motor.uln)Serial.println(F("CM StepControl 1.10.3 28BYJ-48 ULN2003"));
+  else Serial.println(F("CM StepControl 1.10.3 NEMA 17 TMC2209"));
 }
 void loop(){
   serviceMotor();

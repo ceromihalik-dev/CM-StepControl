@@ -1,0 +1,4 @@
+PASS restart selection survives mode change, confirmation required, pagehide keeps autonomous operation
+PASS cold boot countdown, no early STEP, autonomous restart without another browser command
+PASS deliberate Stop clears restart selection and persists through power cycle
+PASS external reset blocks automatic operation, visible diagnostic, no stale restart on next cold boot

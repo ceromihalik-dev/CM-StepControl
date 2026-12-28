@@ -1,0 +1,1 @@
+PASS 54 settings images created by 1.10.2, loaded by 1.10.3: all profiles, both directions, 3 gear modes, stopped, active on cold boot, software reset lockout.

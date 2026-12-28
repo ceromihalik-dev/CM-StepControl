@@ -24,7 +24,7 @@ func resetRequest(running bool, port string, backup, slow bool, ask func(string)
 	}
 	prompt := "Werkseinstellungen für CM StepControl an " + port + "\r\n\r\n" +
 		"Alle persönlichen Einstellungen auf dem Gerät werden gelöscht, einschließlich WLAN-Zugangsdaten, Treiberprofil, Übersetzung, Zeitplänen, Lichtwerten und eigenen IR-Codes.\r\n\r\n" +
-		"Die installierte Firmware bleibt erhalten. Der Reset unterstützt die Originalversionen 1.8.0, 1.9.0, 1.10.0, 1.10.1 und " + setupVersion + ". Danach musst du das Treiberprofil neu wählen.\r\n\r\n"
+		"Die installierte Firmware bleibt erhalten. Der Reset unterstützt die Originalversionen 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2 und " + setupVersion + ". Danach musst du das Treiberprofil neu wählen.\r\n\r\n"
 	if backup {
 		prompt += "Zuvor wird eine vollständige Sicherung (4 MB) auf diesem PC gespeichert. Sie kann Passwörter enthalten. Bitte vertraulich aufbewahren."
 		if slow {

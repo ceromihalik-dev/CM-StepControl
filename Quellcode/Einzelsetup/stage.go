@@ -13,9 +13,17 @@ func (j job) fromBundle(parent string, fw, tool []byte) error {
 	if !comName.MatchString(j.port) {
 		return fmt.Errorf("Bitte einen gültigen COM-Anschluss auswählen.")
 	}
-	marker, err := j.profile.marker()
-	if err != nil {
-		return err
+	var marker []byte
+	if j.reset {
+		if j.profile != unselected {
+			return fmt.Errorf("Werksreset und Profilinstallation dürfen nicht kombiniert werden.")
+		}
+	} else {
+		var err error
+		marker, err = j.profile.marker()
+		if err != nil {
+			return err
+		}
 	}
 	if !filepath.IsAbs(parent) {
 		return fmt.Errorf("Der temporäre Benutzerordner ist nicht verfügbar.")
@@ -36,11 +44,13 @@ func (j job) fromBundle(parent string, fw, tool []byte) error {
 	if err := os.Mkdir(filepath.Join(d, "tools"), 0700); err != nil {
 		return fmt.Errorf("Temporärer Werkzeugordner: %w", err)
 	}
-	if err := writeNew(filepath.Join(d, profileName), marker, 0600); err != nil {
-		return fmt.Errorf("Treiberprofil vorbereiten: %w", err)
-	}
-	if err := writeNew(filepath.Join(d, fwName), fw, 0600); err != nil {
-		return fmt.Errorf("Firmware vorbereiten: %w", err)
+	if !j.reset {
+		if err := writeNew(filepath.Join(d, profileName), marker, 0600); err != nil {
+			return fmt.Errorf("Treiberprofil vorbereiten: %w", err)
+		}
+		if err := writeNew(filepath.Join(d, fwName), fw, 0600); err != nil {
+			return fmt.Errorf("Firmware vorbereiten: %w", err)
+		}
 	}
 	if err := writeNew(filepath.Join(d, "tools", "esptool.exe"), tool, 0700); err != nil {
 		return fmt.Errorf("esptool vorbereiten: %w", err)

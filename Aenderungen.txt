@@ -1,4 +1,40 @@
-﻿CM StepControl 1.10.0  |  28.12.2026
+﻿CM StepControl 1.10.2  |  28.12.2026
+
+• Unter Einstellungen → Riemenantrieb ist die maximale Motordrehzahl für
+  beide TMC2209-Profile frei als ganze Zahl von 1 bis 120 U/min einstellbar.
+  Die bisherige Grenze von 8 U/min bleibt voreingestellt. Der ULN2003
+  behält den bisherigen Bereich von 1 bis 8 U/min an der Getriebewelle.
+• Wahlweise die bisherige Übersetzung beibehalten, das Verhältnis direkt
+  eingeben oder beide Wirkdurchmesser angeben. Ein Beispiel für 4 zu 1
+  sind 30 mm am Motor und 120 mm an der Pyramide.
+• Handbetrieb, Zeitplan, Drehanimation und Motoranzeige verwenden dieselbe
+  Übersetzung. Der Winkel bleibt auf die Motorwelle bezogen.
+• Der Drehzahlregler erhält bei größerem Bereich Tasten für kleine Schritte.
+  Im Zeitplan gibt es bei mehr als 10 U/min Regelbereich ein Zahlenfeld.
+• Änderungen sind nur im Stillstand möglich. Die Steuerung schaltet dann
+  Wiederanlauf und Motorzeitplan aus und begrenzt zu hohe Sollwerte.
+  WLAN, IR-Befehle und LED-Einstellungen bleiben erhalten.
+• Neue Anfahrrampe und Zwischenprüfungen der FLASH-Taste für langsamen Lauf.
+  Umstellung der gespeicherten Werte auf Format 7 mit getrennten Sollwerten
+  für manuelle und zeitgesteuerte Fahrten. Keine Änderung der Anschlüsse.
+
+CM StepControl 1.10.1  |  28.12.2026
+
+• Das Windows-Setup bietet „Werkseinstellungen“ als eigene Aktion an.
+  Der Reset funktioniert ohne Installation und ohne Treiberwahl. Empfohlen
+  ist die voreingestellte vollständige Sicherung vor dem Zurücksetzen.
+• Prüfung von Chip, Flash-Größe und Firmware vor dem Löschen. Unterstützt
+  sind die Originalversionen 1.8.0, 1.9.0, 1.10.0 und 1.10.1. Die beiden
+  Einstellungsblöcke und die USB-Profilauswahl werden gelöscht. Danach
+  kontrolliert das Setup die drei Sektoren und die installierte Firmware.
+• Der FLASH-Taster stoppt den Motor. Nach rund drei Sekunden lässt sich
+  der Wartungszugang öffnen. Für den Reset am laufenden ESP die Taste
+  etwa 13 Sekunden halten. Die Firmware löscht beide Einstellungsblöcke
+  und die USB-Profilauswahl. Ein unterbrochener Reset wird geprüft.
+• Sechstes Blatt in der PDF für Ulegqin BX156, NEMA 17 und ein gemeinsames
+  12-V-Netzteil mit 5-V-Wandler. Die drei Softwareprofile bleiben unverändert.
+
+CM StepControl 1.10.0  |  28.12.2026
 
 • Interaktive Anschlusspläne unter Einstellungen, im Windows-Einzelsetup
   und in der Offline-Vorschau. Die HTML-Datei läuft auch separat ohne ESP.

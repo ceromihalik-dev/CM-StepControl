@@ -1,4 +1,2 @@
-https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/updates/latest.json 200
-https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.0.cmu 200
-PASS 1.9.0 browser found 1.10.0, confirmed version and hashes, downloaded all 534992 bytes local GitHub fixture
-PASS explicit confirmation, exact 1.10.0 CMU posted once to simulated 1.9.0 endpoint
+PASS 1.10.1 Web UI, 1.10.2 CMU, local 548192 bytes exact, single transfer after FLASH and confirmation, simulated upload
+PASS 1.10.1 Web UI, 1.10.2 CMU, mockfeed 548192 bytes exact, single transfer after FLASH and confirmation, simulated upload

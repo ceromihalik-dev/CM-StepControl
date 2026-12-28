@@ -1,0 +1,6 @@
+PASS gear fields missing, malformed, out of range, overflow and impossible combinations rejected before flash write
+PASS every integer motor limit from 1 to 120 rpm, pulse count after ramp, upper bound and minimum feasible 0.25 pyramid rpm
+PASS largest unsigned setpoint, independent flash reload, range reduced to one setpoint and rejected legacy request
+PASS both TMC profiles, direct 4:1 and 20/100 mm, up to 120 motor rpm, both directions, 32 one-minute edge counts, live changes and 16 motor angles
+PASS scheduled 500/100 vs manual 405/100, timing and stop, clamping after ratio change and USB switch to ULN2003
+PASS 0.0625 motor rpm, 300 ms between steps, short key glitch, ISR-only physical stop, lost heartbeat and 90 degree positioning in both directions

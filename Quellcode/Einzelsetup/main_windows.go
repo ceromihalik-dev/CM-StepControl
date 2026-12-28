@@ -38,6 +38,8 @@ var (
 	updates                                                                                 = make(chan event, 256)
 	currentGate                                                                             *backupGate
 	cancelRequested                                                                         bool
+	resetButton                                                                             uintptr
+	resetActive                                                                             bool
 )
 
 const (
@@ -53,6 +55,7 @@ const (
 	ctrProfile  = 109
 	ctrUpdate   = 110
 	ctrPlans    = 111
+	ctrReset    = 112
 	timerUI     = 107
 	tab         = 0x10000
 )
@@ -135,8 +138,6 @@ func appendLog(s string) {
 }
 func scan() {
 	send(profileList, 0x14e, 0, 0)
-	set(profileHint, unselected.shortHint())
-	set(detached, unselected.confirmation())
 	send(dropdown, 0x14b, 0, 0)
 	send(detached, 0xf1, 0, 0)
 	ports = nil
@@ -167,7 +168,7 @@ func scan() {
 		runtime.KeepAlive(p)
 	}
 	send(dropdown, 0x14e, 0, 0)
-	enable(goButton, false)
+	refreshStart()
 	if len(ports) == 0 {
 		set(status, "USB-Datenkabel und Treiber prüfen, dann „COM-Ports neu suchen“ wählen.")
 	} else {
@@ -204,8 +205,8 @@ func abortBackup() {
 	// Ein verspäteter Klick darf niemals einen Schreibvorgang unterbrechen.
 	if running && !cancelRequested && currentGate != nil && currentGate.Abort() {
 		cancelRequested = true
-		set(status, "Sicherung wird beendet. Bitte das USB-Kabel angeschlossen lassen.")
-		appendLog("Abbruch der Sicherung angefordert.")
+		set(status, "Auslesen wird beendet. Bitte das USB-Kabel angeschlossen lassen.")
+		appendLog("Abbruch des Lesevorgangs angefordert.")
 	}
 	updateAbort()
 }
@@ -228,13 +229,19 @@ func processUpdates() {
 	updateAbort()
 }
 func refreshStart() {
-	set(profileHint, activeProfile().shortHint())
-	set(detached, activeProfile().confirmation())
+	if resetActive {
+		set(profileHint, "Der Werksreset ignoriert die Profilauswahl. Alle Module einschließlich ULN2003 getrennt und nur das USB-Kabel angeschlossen lassen.")
+		set(detached, "Installation während des Werksresets gesperrt")
+	} else {
+		set(profileHint, activeProfile().shortHint())
+		set(detached, "Installation   ·   "+activeProfile().confirmation())
+	}
 	ok := canInstall(running, activePort(), activeProfile(), send(detached, 0xf0, 0, 0) == 1)
 	enable(goButton, ok)
+	enable(resetButton, canReset(running, activePort()))
 	if !running && activePort() != "" {
 		if !activeProfile().valid() {
-			set(status, "Wähle das Treiberprofil passend zum Aufdruck auf deinem Modul.")
+			set(status, "Profil zur Installation wählen oder „Werkseinstellungen“ ohne Profil öffnen.")
 		} else if ok {
 			set(status, "Bereit für "+activePort()+"  ·  "+activeProfile().String())
 		} else {
@@ -247,8 +254,7 @@ func start() {
 	if !canInstall(running, port, activeProfile(), send(detached, 0xf0, 0, 0) == 1) {
 		return
 	}
-	gate := &backupGate{}
-	j := job{port: port, profile: activeProfile(), backups: backupDir(), send: post, backup: send(backups, 0xf0, 0, 0) == 1, slow: send(slow, 0xf0, 0, 0) == 1, gate: gate}
+	j := job{port: port, profile: activeProfile(), backup: send(backups, 0xf0, 0, 0) == 1, slow: send(slow, 0xf0, 0, 0) == 1}
 	prompt := "CM StepControl " + setupVersion + " auf " + port + " installieren?\r\n" + j.profile.String() + "\r\n\r\nDie bisherige Firmware wird überschrieben. Dein Treiber wird nicht automatisch erkannt. Prüfe den Aufdruck auf deinem Modul.\r\n\r\nNur den ESP per USB versorgen. " + j.profile.beforeUSB() + " USB bis zum Abschluss der Prüfung angeschlossen lassen.\r\n\r\nErst nach der Installation und nur spannungsfrei verdrahten. " + j.profile.wiring() + " D4 bleibt frei. Den IR-Empfänger nicht wieder an D7 anschließen.\r\n\r\n"
 	if j.backup {
 		prompt += "Zuerst wird der komplette Flash-Speicher lokal gesichert. Die Sicherung kann Passwörter enthalten. Bitte vertraulich aufbewahren."
@@ -261,11 +267,41 @@ func start() {
 	if msg(window, prompt, 0x134) != 6 {
 		return
 	}
-	currentGate = gate
+	beginUSB(j)
+}
+func startReset() {
+	if !canReset(running, activePort()) {
+		return
+	}
+	j, ok := resetRequest(running, activePort(), send(backups, 0xf0, 0, 0) == 1, send(slow, 0xf0, 0, 0) == 1, func(question string) bool {
+		// MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2. Nur ein ausdrückliches Ja gilt.
+		return msg(window, question, 0x134) == 6
+	})
+	if !ok {
+		send(detached, 0xf1, 0, 0)
+		refreshStart()
+		set(status, "Werksreset abgebrochen. Das Gerät wurde nicht verändert.")
+		return
+	}
+	beginUSB(j)
+}
+func beginUSB(j job) {
+	if running || j.port != activePort() {
+		return
+	}
+	j.backups, j.send, j.gate = backupDir(), post, &backupGate{}
+	currentGate = j.gate
+	resetActive = j.reset
 	cancelRequested = false
 	interlock(true)
 	set(logs, "")
-	set(status, "Installationsdateien prüfen …")
+	if j.reset {
+		set(abortButton, "Auslesen abbrechen")
+		set(status, "Werksreset vorbereiten. USB verbunden lassen …")
+		appendLog("Werkseinstellungen  ·  " + j.port + "  ·  Firmware bleibt erhalten")
+	} else {
+		set(status, "Installationsdateien prüfen …")
+	}
 	setProgress(0)
 	user.NewProc("SetTimer").Call(window, timerUI, 250, 0)
 	go func() {
@@ -302,19 +338,43 @@ func apply(ev event) {
 	}
 	user.NewProc("KillTimer").Call(window, timerUI)
 	currentGate = nil
+	wasReset := resetActive
+	resetActive, cancelRequested = false, false
+	set(abortButton, "Sicherung abbrechen")
+	if wasReset && ev.err == nil {
+		send(profileList, 0x14e, 0, 0)
+	}
 	interlock(false)
 	if ev.err != nil {
 		if errors.Is(ev.err, errAborted) {
-			set(status, "Sicherung abgebrochen. Die bisherige Firmware bleibt erhalten.")
+			if wasReset {
+				set(status, "Werksreset abgebrochen. Keine Einstellungen gelöscht.")
+			} else {
+				set(status, "Sicherung abgebrochen. Die bisherige Firmware bleibt erhalten.")
+			}
 			appendLog(ev.err.Error())
 			return
 		}
-		set(status, "Installation nicht bestätigt. Hinweise im Protokoll beachten.")
+		if wasReset {
+			set(status, "Werksreset nicht bestätigt. Hinweise im Protokoll beachten.")
+		} else {
+			set(status, "Installation nicht bestätigt. Hinweise im Protokoll beachten.")
+		}
 		appendLog(ev.err.Error())
 		msg(window, ev.err.Error(), 0x10)
 		return
 	}
 	setProgress(100)
+	if wasReset {
+		set(status, "Werkseinstellungen wiederhergestellt und geprüft. Firmware unverändert.")
+		success := "Der Werksreset ist abgeschlossen. Die Firmware bleibt installiert.\r\n\r\n" +
+			"Verbinde dich mit dem WLAN CM-StepControl.\r\nPasswort    12345678\r\nWeboberfläche    http://192.168.4.1\r\nBenutzer bei Nachfrage    admin\r\n\r\n" +
+			"Ändere das Passwort unter „WLAN“. Wähle unter „Einstellungen“ das passende Treiberprofil und speichere es. Bis dahin bleibt der Motor gesperrt.\r\n\r\n" +
+			"Vor dem Verdrahten USB und alle Netzteile trennen."
+		appendLog(success)
+		msg(window, success, 0x40)
+		return
+	}
 	set(status, "Firmware "+setupVersion+" und Treiberprofil wurden geschrieben und geprüft.")
 	success := "CM StepControl " + setupVersion + "  ·  " + activeProfile().String() + "\r\n\r\nLade die Bedienseite neu und prüfe das Profil in den Einstellungen. Lass den Motor für die Prüfung getrennt. Schalte Zeitpläne und automatischen Wiederanlauf aus.\r\n\r\nTrenne USB und alle Netzteile vor dem Verdrahten. " + activeProfile().wiring() + " D4 bleibt frei. Den IR-Empfänger abgeklemmt lassen. Teste den Motor zuerst ohne Riemen.\r\n\r\nGeräte-WLAN    http://192.168.4.1\r\nHeimnetz    http://cm-stepcontrol.local oder die bekannte IP-Adresse"
 	appendLog(success)
@@ -348,7 +408,11 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		if running {
 			if currentGate != nil && currentGate.Active() && !cancelRequested {
-				msg(h, "Nutze während der Sicherung die Taste „Sicherung abbrechen“. Lass das USB-Kabel angeschlossen.", 0x30)
+				if resetActive {
+					msg(h, "Zum Abbrechen auf „Auslesen abbrechen“ klicken. USB angeschlossen lassen.", 0x30)
+				} else {
+					msg(h, "Nutze während der Sicherung die Taste „Sicherung abbrechen“. Lass das USB-Kabel angeschlossen.", 0x30)
+				}
 			} else {
 				msg(h, "Die Übertragung läuft noch. Bitte das USB-Kabel angeschlossen lassen.", 0x30)
 			}
@@ -387,6 +451,10 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 		case ctrStart:
 			if w>>16 == 0 {
 				start()
+			}
+		case ctrReset:
+			if w>>16 == 0 && l == resetButton {
+				startReset()
 			}
 		case ctrRefresh:
 			if !running && w>>16 == 0 {
@@ -451,7 +519,7 @@ func main() {
 	mono = font("Consolas", 14, 400)
 	title = label("Weihnachtspyramide "+setupVersion, 24, 15, 387, 38, heading)
 	checkButton = child("BUTTON", "GitHub-Update prüfen", ctrUpdate, tab, 464, 15, 212, 32, regular)
-	label("Vor dem Umstecken alle Netzteile und USB trennen. Profilhinweise beachten.", 24, 53, 660, 22, bold)
+	label("Vor dem Umstecken USB und Netzteile trennen. Beim Übertragen USB nicht abziehen.", 24, 53, 660, 22, bold)
 	label("USB-Anschluss", 24, 94, 125, 24, bold)
 	dropdown = child("COMBOBOX", "", ctrPorts, tab|0x200003, 154, 90, 298, 210, regular)
 	refresh = child("BUTTON", "COM-Ports neu suchen", ctrRefresh, tab, 464, 87, 212, 31, regular)
@@ -469,11 +537,11 @@ func main() {
 	send(profileList, 0x14e, 0, 0)
 	profileHint = label(unselected.shortHint(), 24, 161, 660, 41, regular)
 	detached = child("BUTTON", unselected.confirmation(), ctrDetached, tab|3, 24, 204, 660, 25, regular)
-	backups = child("BUTTON", "Vor dem Schreiben 4 MB sichern (empfohlen)", ctrBackup, tab|3, 24, 233, 415, 26, regular)
+	backups = child("BUTTON", "Vor Installation oder Reset 4 MB sichern (empfohlen)", ctrBackup, tab|3, 24, 233, 415, 26, regular)
 	send(backups, 0xf1, 1, 0)
 	folderButton = child("BUTTON", "Sicherungsordner öffnen", ctrFolder, tab, 464, 230, 212, 31, regular)
 	slow = child("BUTTON", "Langsamere Übertragung (115200 Baud)    ·    mindestens 6 Minuten für die Sicherung", ctrSlow, tab|3, 24, 262, 660, 26, regular)
-	label("USB verbunden lassen.", 24, 309, 219, 24, bold)
+	resetButton = child("BUTTON", "Werkseinstellungen", ctrReset, tab, 24, 297, 212, 41, regular)
 	abortButton = child("BUTTON", "Sicherung abbrechen", ctrAbort, tab, 248, 297, 204, 41, regular)
 	enable(abortButton, false)
 	goButton = child("BUTTON", "Installieren", ctrStart, tab, 464, 297, 212, 41, bold)

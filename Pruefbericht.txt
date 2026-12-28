@@ -1,53 +1,47 @@
-﻿CM StepControl 1.10.0  |  Softwareprüfung am 28.12.2026
+﻿CM StepControl 1.10.2  |  Prüfbericht  |  28.12.2026
 
-Bestanden
-• Alle drei Profile, Anschlussnamen und GPIO-Zuordnungen aus den SVG-Plänen
-  im Browser mit den Sollwerten verglichen. 320, 390 und 1280 Pixel Breite,
-  Klick- und Tastaturbedienung, Offline-Nutzung und 16 A4-Druckansichten.
-• Profilwechsel in der Ansicht ohne Änderung der Gerätewerte, keine Motor-
-  befehle oder Speichervorgänge. Bei Motorstart und Verbindungsabbruch
-  schließt der Dialog. Ein Beispielprofil bei Werkseinstellungen bleibt
-  unverbindlich. Das Windows-Setup enthält die identische HTML-Quelle.
-• Die Browseroberfläche 1.9.0 mit simuliertem ESP und lokalen Serverantworten
-  erkannte 1.10.0 als neuere Version. Nach der Prüfung wurde der vollständige
-  Download mit der CMU verglichen. Nach simulierter physischer Freigabe und
-  Bestätigung wurde das unveränderte Paket genau einmal übertragen.
-• Firmware für NodeMCU mit 4 MB, 534.944 Byte. Die CMU enthält dieselbe BIN
-  mit einem 48-Byte-Kopf. Die EXE enthält genau diese BIN und esptool 4.8.1.
-  Die Motor-Interruptfunktionen liegen im IRAM. Der Arduino-Core meldet zwei
-  Python-Syntaxwarnungen zu regulären Ausdrücken in elf2bin.py. Firmware,
-  Längenprüfung, Segmentprüfungen und CRC erfolgreich.
-• GitHub-Suche mit simuliertem Server. Browser und Windows-Setup erkennen
-  neuere Versionen, verwerfen fehlerhafte Downloads, falsche Zielgeräte und
-  unerwartete Weiterleitungen. Getestet wurden unter anderem Abbruch, eine
-  abgelaufene Freigabe, lokale Installation und gesperrter Gastzugriff.
-• Der Browser hat das kompilierte CMU-Paket mit simulierten Versionsdaten
-  über die lokale HTTP-Oberfläche geprüft. Das Setup hat die gebaute EXE mit
-  simulierten Online-Antworten geladen und bytegenau verglichen. 27 Go-Tests
-  mit 119 Untertests, auch mit Race-Erkennung. Beide EXE-Builds bytegleich.
-• Softwaretests für die Motorsteuerung, WLAN, Zeitpläne, Einstellungen, USB-
-  Profilauswahl, Neustartsperre, IR-Sender und das optionale Lichtmodul.
-  Die Messwerte stammen aus simulierten GPIO- und Zeitabläufen.
-• ULN2003 mit je 4.096 Halbschritten in beiden Richtungen. 36 Geschwindigkeiten
-  im Dauerlauf und 72 Positionierungen mit 90°. Kein Zugriff auf D6 als I²C
-  im ULN-Profil. IR während der Fahrt, Abbruch, Verlust der Verbindung und
-  Profilwechsel in beide Richtungen getestet.
-• TMC2209 mit 36 Drehzahlstufen in beiden Richtungen. Kurzimpulse auf FLASH,
-  Richtungswechsel, Anfahrrampe und Verlust der Bedienverbindung geprüft.
-• Hundert Helligkeitswerte und Aus, fünf Statusmuster, Beibehalten nach Reset
-  der Stromversorgung, getrennte Lichtkanäle und fehlendes PCA9685 geprüft.
-• 8 Browserprüfungen mit Chromium, 47 bestandene Prüfgruppen. Tests mit
-  Offline-Vorschau und der Weboberfläche mit simulierter Firmware.
-• Die unveränderten Web-Updater aus 1.4.0, 1.7.0, 1.8.0 und 1.9.0 haben das neue Paket
-  in der Simulation akzeptiert. Der Updater 1.10.0 hat die alte CMU aus 1.7.0
-  zurückgewiesen. Die neue CMU enthält dieselbe Firmware wie das Setup.
-• Die Installationstests umfassen den esptool-Aufruf mit simuliertem
-  USB-Transport, einen nachgebildeten 4-MB-Speicher und den Profilimport in
-  die Firmware. Details in Quellcode/Einzelsetup-Test.txt und den Protokollen.
+Drehzahl und Übersetzung
+• Alle 120 ganzzahligen TMC-Motorgrenzen simuliert. Impulse über eine
+  Minute nach dem Anfahren gezählt. Toleranz gegenüber dem Sollwert
+  1 % oder 0,01 Motor-U/min, je nachdem, welcher Wert größer ist.
+• Beide TMC-Profile, beide Richtungen, Eingabe 4 zu 1 und 20/100 mm,
+  32 einminütige Impulszählungen und 16 Winkelprüfungen. Direkte Wechsel,
+  Zeitplan, eigenständige Fahrt, Verbindungsverlust und Stopp geprüft.
+• Die Timerperioden liegen auf ganzen Mikrosekunden. Bei einem Limit von
+  120 U/min ergibt 157 µs pro Impuls rechnerisch etwa 119,43 U/min.
+  Die Weboberfläche zeigt berechnete Sollwerte. Eine mechanische Messung
+  ist ohne Sensor nicht möglich. Die Obergrenze ist keine Betriebsfreigabe.
+• Langsamer Lauf mit 300 ms zwischen zwei Schritten, FLASH-Stopp während
+  blockierter Hauptschleife, Entprellung, unabhängige Geschwindigkeiten
+  für Motorzeitplan und Handbetrieb, Wechsel USB auf ULN2003 geprüft.
+• Alle bisherigen 36 Drehzahlen mit der ursprünglichen Übersetzung in beiden
+  Richtungen. ULN2003 mit 4.096 Halbschritten, 36 Geschwindigkeiten und
+  72 Positionierungen. Keine Änderung der Pinbelegung.
 
-Nicht geprüft
-Die Windows-Oberfläche wurde nicht interaktiv ausgeführt. Es fand kein
-Flashen eines echten Geräts statt. Spannung, Motorstrom, Verdrahtung,
-Drehmoment, Drehrichtung, Helligkeit, mechanischer Lauf und die Wirkung der
-IR-Befehle am Empfänger müssen am Aufbau geprüft werden. Die enthaltene EXE
-ist unsigniert. Die Prüfsummen belegen Dateigleichheit, keine Urheberschaft.
+Datenübernahme und Bedienung
+• Migration von 216 mit der Version 1.10.1 erzeugten Speicherabbildern,
+  zusätzlich ältere Datenformate, Fehler- und Stromausfallsimulationen.
+  Neue Einstellungsblöcke werden mit CRC geprüft. WLAN-Daten bleiben
+  erhalten. 12.305 simulierte Abbrüche beim Reset und 100 Lesefehler.
+• Neun Chromium-Prüfreihen mit 49 bestandenen Gruppen. Vorschau und
+  Weboberfläche mit simuliertem ESP, Smartphonebreiten ab 320 Pixel.
+  Neues Zahlenfeld, Fehlermeldungen, Antriebsgrenzen, Motoranzeige,
+  Zeitplan und Anwendung nach Neustart. Zusätzlich IR, Licht, WLAN,
+  Treiberwechsel, Update und Anschlusspläne.
+• Geprüftes Firmwarebild 548.144 Byte. CMU mit 48 Byte Kopf und identischer
+  BIN. Interruptfunktionen im IRAM. Der Arduino-Core gibt zwei bekannte
+  Python-Syntaxwarnungen in elf2bin.py aus. Die Kompilierung war erfolgreich.
+• Lokaler Upload der neuen CMU aus der 1.10.1-Weboberfläche und Suche
+  mit simulierten GitHub-Antworten. Die übertragenen 548.192 Byte stimmen
+  mit der Datei überein. Beide Updater 1.10.1 und 1.10.2 haben die neue
+  CMU im Softwaretest akzeptiert. Beschädigte Daten abgewiesen.
+• Windows x64, Go 1.27.5. 32 Tests mit 156 Untertests, Wiederholung mit
+  Race-Erkennung, go vet und zwei bytegleiche EXE-Builds. USB-Transport
+  und vollständiger Speicher mit esptool 4.8.1 simuliert. Werksreset mit
+  und ohne Sicherung für 1.8.0, 1.9.0, 1.10.0, 1.10.1 und 1.10.2.
+
+Grenzen
+Die EXE ist unsigniert. Die Windows-Oberfläche wurde nicht interaktiv
+getestet. Es wurde kein realer NodeMCU beschrieben. WLAN-Funkstrecke,
+Treiberstrom, Mechanik, Riemenschlupf, Drehzahl unter Last, Temperatur
+und Schrittverluste müssen am Aufbau geprüft werden.

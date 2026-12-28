@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "version": "1.10.0",
+  "version": "1.10.2",
   "target": "CM-StepControl-ESP8266-4M-D7",
-  "notes": "Neu unter Einstellungen → Anschlusspläne. Motor, Versorgung, IR-Sender und Status-LED sind für jedes Profil grafisch dargestellt. Bei TMC2209 gibt es zusätzlich den Plan für das PCA9685. Die Pläne funktionieren offline und lassen sich auch direkt im Windows-Setup öffnen.",
+  "notes": "Für TMC2209 lässt sich die maximale Motordrehzahl unter Einstellungen im Bereich Riemenantrieb als Zahl eingeben. Übersetzung direkt oder über beide Wirkdurchmesser festlegen. Drehzahlregler, Motoranzeige und Zeitplan übernehmen die Werte. Die bisherige Grenze von 8 U/min bleibt voreingestellt. Nur bei stehendem Antrieb ändern. Danach Wiederanlauf und Motorzeitplan prüfen.",
   "cmu": {
-    "file": "CM-StepControl-1.10.0.cmu",
-    "size": 534992,
-    "sha256": "e6073144c1411e6d7d5562483ce40cf6f8d0e928be0fcc2f40d986fc7b5f5e29"
+    "file": "CM-StepControl-1.10.2.cmu",
+    "size": 548192,
+    "sha256": "6ed72e7f2b703e8361dc56a3e3c6f62733f798bbc68bc31c4607c35842bdd2fa"
   },
   "setup": {
-    "file": "CM-StepControl-1.10.0-Setup.exe",
-    "size": 14819840,
-    "sha256": "fedf6764bc5c67c9bb686e0aa2a8c53658dbd85bff710b7c0af1370a620cebb6"
+    "file": "CM-StepControl-1.10.2-Setup.exe",
+    "size": 14849024,
+    "sha256": "cc7b2b4651f41a915794c221af1db78f322143916994b57a1f4207dc1e992f86"
   }
 }

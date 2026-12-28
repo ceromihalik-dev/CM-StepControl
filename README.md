@@ -1,8 +1,46 @@
 # CM StepControl · Weihnachtspyramide
 
-**Version 1.10.0** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Neu sind interaktive Anschlusspläne für alle drei Motortreiber, die Stromversorgung und das Licht. Die Pläne sind im ESP und im Windows-Setup gespeichert.
+**Version 1.10.2** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Beide TMC2209-Profile haben ein frei einstellbares Motorlimit und eine konfigurierbare Riemenübersetzung.
 
-[Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.0-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.0.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.10.0-Kurzanleitung.pdf) · [Gesamtes Projekt als ZIP](https://github.com/ceromihalik-dev/CM-StepControl/archive/refs/heads/main.zip)
+[Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.2-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.2.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.10.2-Kurzanleitung.pdf)
+
+## Maximale Drehzahl und Riemenscheiben
+
+Ab **1.9.0** unter **WLAN → Firmware-Update → Auf GitHub nach Updates suchen** die neue Version laden und prüfen. Vor einem WLAN-Wechsel die CMU auf dem Handy speichern. Die Kurzanleitung erklärt den Ablauf auf Seite 5. Für die Aktualisierung ist kein Werksreset erforderlich.
+
+Motor stoppen und **Einstellungen → Riemenantrieb** öffnen. Das Feld **Max. Motordrehzahl (U/min)** akzeptiert ganze Zahlen von 1 bis 120. Ab Werk sind es 8. Das ist eine Softwaregrenze. Wie schnell die Mechanik laufen kann, hängt von Antrieb, Last und Aufbau ab. Langsam beginnen und bei unruhigem Lauf stoppen.
+
+| Auswahl | Eingabe | Beispiel |
+|---|---|---|
+| Bisherige Scheiben | Keine Änderung | Außen-Ø 31,3 und 120 mm, wirksam 29,6 und 118,3 mm |
+| Übersetzung direkt | Motorumdrehungen für eine Pyramidenumdrehung | Für 4 zu 1 die Zahl 4 eintragen |
+| Wirkdurchmesser | Motor und Pyramide jeweils in mm | 30 mm und 120 mm ergeben 4 zu 1 |
+
+Bei Zahnriemen kannst du die Zähnezahl der Abtriebsscheibe durch die Zähnezahl der Motorscheibe teilen und das Ergebnis direkt eingeben. Für das Verhältnis sind 0,25 bis 30 mit bis zu drei Nachkommastellen zulässig. Die Wirkdurchmesser liegen zwischen 1 und 1.000 mm, mit einer Nachkommastelle. Der wirksame Durchmesser kann vom Außendurchmesser abweichen.
+
+Das Rechenbeispiel verwendet 16 U/min am Motor. Die Pyramide erreicht bei 4 zu 1 rechnerisch 4 U/min. Der Regler beginnt bei 0,25 U/min und endet beim höchsten zum Motorlimit passenden Wert in 0,05er-Schritten. Der Zeitplan folgt demselben Bereich. Bei mehr als 10 U/min maximaler Pyramidendrehzahl kannst du den Zeitplanwert direkt eingeben. Der Drehwinkel bezieht sich weiterhin auf die Motorwelle. Die Anzeige berechnet Sollwerte ohne Drehzahlsensor. Kurze Winkelfahrten können schon vor der Solldrehzahl in die Bremsrampe übergehen.
+
+<img src="Ansichten/Riemenantrieb-Beispiel.png" alt="Beispiel mit 30 und 120 mm Wirkdurchmesser sowie 16 U/min Motorgrenze" width="352">
+
+**Einstellungen speichern** schaltet bei einer Änderung der Übersetzung oder des Motorlimits den Wiederanlauf und den Motorzeitplan aus. Zu hohe Sollwerte werden nach unten begrenzt. Nach dem Probelauf bei Bedarf wieder aktivieren. Wenn du nur die Status-LED änderst, bleiben die Zeitplaneinstellungen erhalten. Der ULN2003 verwendet wie bisher die Drehzahl an der Getriebewelle.
+
+## Wiederanlauf nach Stromausfall
+
+Zuerst **Dauerlauf** wählen. Dann **Ohne Smartphone weiterlaufen** und **Wiederanlauf nach Stromausfall** einschalten, eine Richtung starten und die Rückfrage bestätigen. Während der Fahrt muss „Der Wiederanlauf ist aktiv“ angezeigt werden. Die Schalterstellung allein bestätigt keinen gespeicherten Auftrag.
+
+Nach einem erkannten Kaltstart wartet die Steuerung zehn Sekunden. Stopp, ein bestätigter FLASH-Tastendruck oder Änderungen am Antrieb löschen die Startfreigabe. Ein Reset per Taste oder über Software löst keinen automatischen Start aus. Die Option gilt für manuell gestartete Fahrten. Bei 1.10.2 kann ein kurzer LOW-Pegel an GPIO0 beim Starten oder am Ende des Countdowns den Auftrag verwerfen.
+
+## Werkseinstellungen per USB
+
+1. Motor stoppen. Erst das Netzteil und USB abziehen, dann alle Module und Signalleitungen trennen. Nur den NodeMCU per USB-Datenkabel mit dem PC verbinden.
+2. Im Setup 1.10.2 den COM-Port wählen. Für den Reset ist keine Profilwahl erforderlich. Die voreingestellte vollständige Sicherung kann WLAN-Kennwörter enthalten. Bewahre sie vertraulich auf.
+3. **Werkseinstellungen** anklicken. Die beiden Rückfragen prüfen und bestätigen. Das Kabel bis zum Ende der Prüfung stecken lassen.
+
+Die installierte Firmware bleibt erhalten. Der Installer unterstützt die unveränderten CM-StepControl-Versionen 1.8.0, 1.9.0, 1.10.0, 1.10.1 und 1.10.2 auf dem ESP8266 mit 4 MB Flash. Bei einer unbekannten Firmware oder fehlgeschlagener Sicherung bricht er vor dem Löschvorgang ab. Der Reset löscht die gespeicherten StepControl-Einstellungen einschließlich WLAN, Gerätekennwort, Profil, Zeitplänen und eigenen IR-Codes. Für eine sichere Datenvernichtung vor der Weitergabe ist er ungeeignet.
+
+Nach dem Neustart mit **CM-StepControl** verbinden. Kennwort **12345678**, bei Abfrage Benutzer **admin**. Unter [192.168.4.1](http://192.168.4.1/) das Passwort ändern und das Treiberprofil erneut bestätigen. Bis dahin bleibt der Motor gesperrt.
+
+Alternativ den abgetrennten NodeMCU nur per USB starten, warten, bis die Steuerung läuft, dann **FLASH etwa 13 Sekunden** halten und loslassen. Dabei wird keine Sicherung angelegt. Etwa drei Sekunden öffnen lediglich den Wartungszugang. Für ein normales Update ist kein Werksreset erforderlich.
 
 ## Anschlusspläne öffnen
 
@@ -10,7 +48,11 @@ Unter **Einstellungen → Anschlusspläne** öffnet sich bei stehendem Motor der
 
 Im Windows-Setup öffnet **Anschlusspläne** neben der Treiberauswahl die lokale Ansicht im Standardbrowser. Dafür brauchst du weder einen ESP noch Internet. Die Zeichnungen zeigen die Funktionen der Anschlüsse. Richte dich beim Verdrahten nach dem Aufdruck am Modul.
 
-[Alle fünf Pläne als PDF](CM-StepControl-1.10.0-Anschlussplaene.pdf) · [Interaktive Pläne als HTML herunterladen](https://github.com/ceromihalik-dev/CM-StepControl/raw/refs/heads/main/Anschlussplaene.html)
+**Ulegqin BX156 mit vieradrigem NEMA 17** · Seite 6 der PDF zeigt das Modul in der Ansicht mit lesbarem Schriftzug und RP1 unten links. Die 12-V-Quelle versorgt den Motortreiber und den Eingang des 5-V-Wandlers parallel. Den Wandlerausgang vor dem Anschließen des NodeMCU auf 5,0 V prüfen. Die Platine erhält ihre Versorgung über Micro-USB. Den Plan mit dem [Anbieterbild](https://m.media-amazon.com/images/I/714rC6NSsOL._AC_SL1500_.jpg) abgleichen, das um 180° gedreht ist. Die GND-Pins am abgezogenen Modul auf Durchgang prüfen. Die Einstellung des Motorstroms richtet sich nach Motor und Treiber.
+
+Beide TMC2209-Profile erzeugen die benötigten STEP/DIR-Signale mit 1/16-Mikroschritten. Das BX156-Blatt ist eine Ergänzung der PDF. Für die physische Anordnung der Pins gilt ausschließlich das passende Modulblatt. Die interaktiven Pläne auf dem ESP zeigen die drei bisherigen Profile.
+
+[Alle sechs Pläne als PDF](CM-StepControl-1.10.2-Anschlussplaene.pdf) · [Interaktive Pläne offline öffnen](Anschlussplaene.html)
 
 ![Beispiel für ULN2003, Motor und Versorgung](Ansichten/Anschlussplan-ULN2003.png)
 
@@ -20,9 +62,9 @@ Im Windows-Setup öffnet **Anschlusspläne** neben der Treiberauswahl die lokale
   <img src="Ansichten/Update-Aktuell.png" alt="GitHub-Suche im Reiter WLAN" width="31%" align="top">
 </p>
 
-## Von einer älteren Version auf 1.10.0 wechseln
+## Von einer älteren Version auf 1.10.2 wechseln
 
-Mit **1.9.0** kannst du bereits über **WLAN → Firmware-Update → Auf GitHub nach Updates suchen** die neue Version laden und prüfen. Speichere die CMU-Datei vor dem Wechsel ins Geräte-WLAN. Bei einer älteren Firmware mit Web-Updater lade die **CMU-Datei** über den Link oben herunter. Für einen neuen ESP oder eine Firmware ohne Web-Updater verwendest du das **Windows-Setup**. Ein Installationsweg genügt.
+Ab **1.9.0** kannst du über **WLAN → Firmware-Update → Auf GitHub nach Updates suchen** die neue Version laden und prüfen. Speichere die CMU-Datei vor dem Wechsel ins Geräte-WLAN. Bei einer älteren Firmware mit Web-Updater lade die **CMU-Datei** über den Link oben herunter. Für einen neuen ESP oder eine Firmware ohne Web-Updater verwendest du das **Windows-Setup**. Ein Installationsweg genügt.
 
 ### Anlage vorbereiten
 
@@ -34,7 +76,7 @@ Mit **1.9.0** kannst du bereits über **WLAN → Firmware-Update → Auf GitHub 
 
 1. Am laufenden NodeMCU **FLASH etwa 3 Sekunden** drücken und loslassen. **12 Sekunden lösen einen Werksreset aus.**
 2. Innerhalb von 5 Minuten mit dem geschützten Geräte-WLAN verbinden. [http://192.168.4.1/](http://192.168.4.1/) aufrufen und **WLAN → Firmware-Update** öffnen.
-3. Die gespeicherte Datei `CM-StepControl-1.10.0.cmu` auswählen und die Installation bestätigen. Nach dem Neustart die Seite neu laden und Version sowie Treiberprofil prüfen. Ältere Stände ohne Treiberauswahl erfordern die Bestätigung unter **Einstellungen**.
+3. Die gespeicherte Datei `CM-StepControl-1.10.2.cmu` auswählen und die Installation bestätigen. Nach dem Neustart die Seite neu laden und Version sowie Treiberprofil prüfen. Ältere Stände ohne Treiberauswahl erfordern die Bestätigung unter **Einstellungen**.
 
 ### Windows-Setup über USB
 
@@ -73,8 +115,8 @@ Zum Ausprobieren das Projekt entpacken und [Vorschau.html](Vorschau.html) lokal 
 
 - [Änderungen](Aenderungen.txt), [Startanleitung](00-Start.txt), [Firmware](Quellcode/CM_StepControl/), [Windows-Setup](Quellcode/Einzelsetup/) und [Bauanleitung](Quellcode/Bauen.txt)
 - [Prüfbericht](Pruefbericht.txt), [Setup-Tests](Quellcode/Einzelsetup-Test.txt), [Protokolle](Quellcode/Pruefprotokolle/), [SHA-256](SHA256.txt) und [esptool für den Selbstbau](tools/Herkunft.txt)
-- [Mechanik](Mechanik/) mit Halter und Riemenscheiben für den 28BYJ-48
+- [Mechanik](https://github.com/ceromihalik-dev/CM-StepControl/tree/main/Mechanik/) mit Halter und Riemenscheiben für den 28BYJ-48
 
-**Historischer Stand** · Die Unterlagen unter `Dokumentation/`, das frühere `CM_Setup.exe`, `Quellcode/Setup/`, die alten Demo-Skripte, Tests im LOG-Format und die Dateien mit 1.4.0 im Namen gehören zur [Version 1.4.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45). Die Pakete mit 1.9.0 gehören zur [Vorgängerversion](https://github.com/ceromihalik-dev/CM-StepControl/tree/dbd8741e0bc55a39ac1b444335193400672cb2e8). Verwende für 1.10.0 die Downloads und Anschlussbelegung oben.
+**Historischer Stand** · Die Unterlagen unter `Dokumentation/`, das frühere `CM_Setup.exe`, `Quellcode/Setup/`, die alten Demo-Skripte, Tests im LOG-Format und die Dateien mit 1.4.0 im Namen gehören zur [Version 1.4.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45). Die Pakete mit 1.9.0 gehören zum [Stand 1.9.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/dbd8741e0bc55a39ac1b444335193400672cb2e8). Verwende für 1.10.2 die Downloads und Anschlussbelegung oben.
 
 Projekt und Software © 2026 C. Mihalik. Für Bestandteile Dritter gelten die jeweiligen Lizenztexte und Herkunftshinweise in [Quellcode](Quellcode/) und [tools](tools/).

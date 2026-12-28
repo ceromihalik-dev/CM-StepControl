@@ -55,8 +55,8 @@ func (g *backupGate) finish() bool {
 	return g.aborted
 }
 
-var errAborted = errors.New("Sicherung abgebrochen. Es wurde keine Firmware geschrieben. Vor dem nächsten Versuch den NodeMCU bei vollständig getrenntem Treiber neu verbinden.")
-var errSilent = errors.New("60 Sekunden ohne neue Sicherungsdaten. Die Übertragung wurde gestoppt. Es wurde keine Firmware geschrieben. Motortreiber getrennt lassen und die USB-Verbindung prüfen.")
+var errAborted = errors.New("Auslesen abgebrochen. Es wurde nichts geschrieben oder gelöscht. Vor dem nächsten Versuch den NodeMCU bei vollständig getrenntem Treiber neu verbinden.")
+var errSilent = errors.New("60 Sekunden ohne neue Daten beim Auslesen. Die Übertragung wurde gestoppt. Es wurde keine Firmware geschrieben. Motortreiber getrennt lassen und die USB-Verbindung prüfen.")
 var bytesRead = regexp.MustCompile(`^([0-9]+)\s+\(\s*([0-9]{1,3})\s*%\)$`)
 
 type limits struct {
@@ -65,6 +65,10 @@ type limits struct {
 
 func (j job) watch(tool string, args []string, line func(string)) (result error) {
 	backup := args[10] == "read_flash"
+	total, action := flashBytes, "Sichern"
+	if j.reset && !j.backup {
+		total, action = maxImage, "Software lesen"
+	}
 	lim := limits{60 * time.Second, 15 * time.Minute, time.Second, 5 * time.Second}
 	if j.limits != nil {
 		lim = *j.limits
@@ -90,15 +94,15 @@ func (j job) watch(tool string, args []string, line func(string)) (result error)
 	show := func() {
 		elapsed := int(time.Since(started) / time.Second)
 		idle := int(time.Since(last) / time.Second)
-		pct := 100 * n / flashBytes
-		ev := event{progress: 5 + 65*n/flashBytes,
-			status: fmt.Sprintf("Sichern · %d / 4096 KiB (%d %%) · %d:%02d min · letzte Daten vor %d s", n/1024, pct, elapsed/60, elapsed%60, idle)}
+		pct := 100 * n / total
+		ev := event{progress: 5 + 65*n/total,
+			status: fmt.Sprintf("%s · %d / %d KiB (%d %%) · %d:%02d min · letzte Daten vor %d s", action, n/1024, total/1024, pct, elapsed/60, elapsed%60, idle)}
 		if n == 0 {
-			ev.status = fmt.Sprintf("Sichern · Verbinde mit %s · seit %d s noch keine Daten", j.port, elapsed)
+			ev.status = fmt.Sprintf("%s · Verbinde mit %s · seit %d s noch keine Daten", action, j.port, elapsed)
 		}
 		if pct/10 > milestone {
 			milestone = pct / 10
-			ev.log = fmt.Sprintf("Sicherung · %d %% · %d von 4096 KiB gelesen", pct, n/1024)
+			ev.log = fmt.Sprintf("%s · %d %% · %d von %d KiB gelesen", action, pct, n/1024, total/1024)
 		}
 		j.send(ev)
 	}
@@ -151,11 +155,11 @@ func (j job) watch(tool string, args []string, line func(string)) (result error)
 			if backup {
 				if m := bytesRead.FindStringSubmatch(s); m != nil {
 					bytes, parseErr := strconv.Atoi(m[1])
-					if parseErr == nil && bytes > n && bytes <= flashBytes {
-						prev := n * 100 / flashBytes
+					if parseErr == nil && bytes > n && bytes <= total {
+						prev := n * 100 / total
 						n = bytes
 						last = time.Now()
-						if n*100/flashBytes > prev || n == 4096 {
+						if n*100/total > prev || n == 4096 {
 							show()
 						}
 					}

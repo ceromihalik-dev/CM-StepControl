@@ -73,7 +73,7 @@ inline void migrateV2(){
     // Erste Speicherung, auch ohne geänderte Nutzdaten, hebt den alten Auftrag auf.
     Settings copy=x.cfg;
     assert(x.save(copy));assert(ESP.mutations==4);
-    assert(ESP.bytes[(1-slot)*4096+174]==6 && !ESP.bytes[slot*4096+412]);
+    assert(ESP.bytes[(1-slot)*4096+174]==7 && !ESP.bytes[slot*4096+412]);
     SettingsStore y;
     assert(y.load());assertV2(y.cfg);assert(ESP.mutations==4);
     assert(y.save(copy));assert(ESP.mutations==4);
@@ -93,7 +93,7 @@ inline void migrateV2(){
   const FakeEsp old=ESP;
   int tested=0;
   for(int op=1;op<=4;op++){
-    for(int bytes=0;bytes<=(op==2?4096:op==3?424:4);bytes++){
+    for(int bytes=0;bytes<=(op==2?4096:op==3?436:4);bytes++){
       ESP=old; ESP.failOp=op; ESP.partial=bytes;
       SettingsStore first;
       assert(first.load());assertV2(first.cfg);
@@ -108,6 +108,57 @@ inline void migrateV2(){
   }
   printf("PASS %d V2 migration interruptions with no accidental start or enabled timer\n",tested);
 }
+// V3..V6 enden vor den neuen Übersetzungsdaten. Marker und Prüfsumme
+// stehen dort direkt hinter den ersten 420 Byte.
+inline void sealLegacy(unsigned slot=0,bool retired=false){
+  auto* p=ESP.bytes.data()+4096*slot;
+  const uint32_t tail[3]={crc32(p,420),0x5ca0c33cu,retired?0u:0xffffffffu};
+  memcpy(p+420,tail,sizeof(tail));
+  memset(p+432,255,12);
+}
+inline void speedSlot(unsigned version,unsigned profile,unsigned manual,unsigned timed){
+  v2slot(0,1,false,true);
+  auto* d=ESP.bytes.data();
+  d[171]=manual;d[174]=version;
+  d[210]=54;d[211]=68;
+  const uint16_t times[4]={480,600,700,780};
+  memcpy(d+404,times,sizeof(times));
+  d[412]=79;d[413]=65;d[414]=3;d[415]=timed;d[416]=1;d[417]=19;
+  d[418]=version==6?profile|8:0;d[419]=version==6?37:0;
+  sealLegacy();
+}
+inline void migrateSpeeds(){
+  int count=0;
+  for(unsigned v:{5u,6u})for(unsigned id=0;id<(v==5?1u:3u);id++)
+    for(unsigned m=25;m<=200;m+=5)for(unsigned t=25;t<=200;t+=5) {
+      ESP=FakeEsp{};speedSlot(v,id,m,t);
+      auto original=ESP.bytes;
+      SettingsStore first;
+      assert(first.load()&&ESP.bytes==original&&!ESP.mutations);
+      const auto s=first.cfg;
+      assert(s.wheel100==m&&s.plan.wheel100==t&&s.armed&&s.restart&&s.freeRun);
+      assert(s.plan.motor.enabled&&s.plan.light.enabled&&s.plan.motor.start==480&&s.plan.light.stop==780);
+      assert(s.sta&&!strcmp(s.apkey,"legacy-password")&&!strcmp(s.psk,"legacy-wifi-key"));
+      assert(s.irCodes[47]==(0xF0001111u+47)&&s.sceneI==53&&s.sceneC==67);
+      assert(PyramidSpeed::sameGear(s.gear,PyramidSpeed::Gear{}));
+      assert(s.driver==id && s.configured==(v==6));
+      if(v==6)assert(!s.ledOn&&s.ledPct==37);
+      assert(first.save(s)&&ESP.bytes[4096+174]==7&&!ESP.bytes[428]&&ESP.mutations==4);
+      SettingsStore again;
+      assert(again.load()&&again.cfg.wheel100==m&&sameProgram(again.cfg.plan,s.plan));
+      assert(again.cfg.armed&&again.cfg.driver==id&&again.cfg.ledPct==s.ledPct);
+      assert(PyramidSpeed::sameGear(again.cfg.gear,s.gear));
+      assert(again.save(s)&&ESP.mutations==4);
+      ++count;
+    }
+  for(unsigned v:{5u,6u})for(unsigned pos:{171u,415u})for(unsigned value:{0u,26u,205u,255u}){
+    ESP=FakeEsp{};speedSlot(v,0,100,100);
+    ESP.bytes[pos]=value;sealLegacy();
+    SettingsStore fail;
+    assert(!fail.load()&&!fail.cfg.armed&&!fail.cfg.plan.motor.enabled&&!ESP.mutations);
+  }
+  printf("PASS %d V5/V6 to V7 manual and timed speed combinations, all profiles, credentials and flags, legacy range rejection\n",count);
+}
 inline void run() {
   for(int arm=0;arm<2;arm++)for(uint32_t seq:{1u,2u,3u,0xffffffffu,0u}) {
     ESP=FakeEsp{};SettingsStore x;
@@ -115,7 +166,7 @@ inline void run() {
     if(seq!=1)oldSlot(1-slot,seq-1,true,false);
     oldSlot(slot,seq,false,arm);
     assert(x.load());assertMigrated(x.cfg);
-    assert(ESP.mutations==4 && ESP.bytes[(1-slot)*4096+174]==6 && !ESP.bytes[slot*4096+184]);
+    assert(ESP.mutations==4 && ESP.bytes[(1-slot)*4096+174]==7 && !ESP.bytes[slot*4096+184]);
     SettingsStore y;
     assert(y.load());assertMigrated(y.cfg);assert(ESP.mutations==4);
     Settings command=y.cfg;command.freeRun=command.restart=command.armed=true;
@@ -132,7 +183,7 @@ inline void run() {
   const FakeEsp old=ESP;
   int tested=0;
   for(int op=1;op<=4;op++){
-    for(int bytes=0;bytes<=(op==2?4096:op==3?424:4);bytes++){
+    for(int bytes=0;bytes<=(op==2?4096:op==3?436:4);bytes++){
       ESP=old; ESP.failOp=op; ESP.partial=bytes;
       SettingsStore first;
       assert(!first.load());assertMigrated(first.cfg);
@@ -148,5 +199,6 @@ inline void run() {
   SettingsStore corrupt;
   assert(!corrupt.load() && !corrupt.cfg.armed && !corrupt.cfg.openAP && !ESP.mutations);
   migrateV2();
+  migrateSpeeds();
 }
 } // namespace migration

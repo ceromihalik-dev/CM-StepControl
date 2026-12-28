@@ -1,4 +1,4 @@
-// CM StepControl 1.10.0, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
+// CM StepControl 1.10.2, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
 // Kein Dateisystem mounten. Drei Sektoren im freien FS-Bereich sind reserviert.
 // NEMA 17 mit TMC2209. D1 STEP, D2 DIR, D5 ENN (extern 4,7 kΩ an 3,3 V).
 // ULN2003 statt TMC: D1/D2/D5/D6 an IN1..IN4. Keine I²C-Initialisierung.
@@ -39,10 +39,10 @@ Step::Motor motor;
 SettingsStore store;
 StepNetwork net;
 StepIR ir;
-static char replyBuffer[1550]; // nur aus den synchronen HTTP-Handlern verwenden
+static char replyBuffer[1700]; // nur aus den synchronen HTTP-Handlern verwenden
 ESP8266WebServer server(80);
 constexpr uint32_t countdownMs=10000;
-bool waiting=false, reconfig=false, fault=false, needFinish=false;
+bool waiting=false, reconfig=false, fault=false, resetFault=false, needFinish=false;
 bool pressed=false, apOpened=false, restored=false;
 uint32_t waitStart=0, applyStart=0, pressedAt=0;
 
@@ -89,7 +89,7 @@ void idlePins(){
 void activatePins(){
   const Settings& s=store.cfg;
   if(fault || !s.configured || rebootNeeded)return;
-  motor.prepare(s.driver==DriverProfile::ULN2003);
+  motor.prepare(s.driver==DriverProfile::ULN2003,s.gear);
   if(motor.uln){
     for(uint8_t p:{D1,D2,D5,D6}){digitalWrite(p,LOW);pinMode(p,OUTPUT);}
   }else{
@@ -104,7 +104,18 @@ void activatePins(){
 void IRAM_ATTR timerStep() {
   const uint32_t now=micros();
   if(flashInput.sample(now,!(GPI&1U)) && motor.active)motor.halt(Step::BUTTON);
-  const uint32_t interval=motor.tick(now);
+  // Auch bei langsamer Direktübersetzung FLASH und Zeitüberschreitung
+  // mindestens alle 20 ms prüfen. Zwischentakte erzeugen keinen STEP.
+  if(motor.active && motor.delayLeft){
+    if(!motor.freeRun && uint32_t(now-motor.lastUs)>=Step::timeoutUs)motor.halt(Step::LOST);
+    else {
+      const uint32_t wait=motor.delayLeft>20000U ? 20000U : motor.delayLeft;
+      motor.delayLeft-=wait;
+      timer1_write(wait*5);
+      return;
+    }
+  }
+  uint32_t interval=motor.tick(now);
   if(!interval){releaseDriver();return;}
   if(motor.uln){
     const uint32_t mask=motor.masks[motor.phase];
@@ -119,12 +130,16 @@ void IRAM_ATTR timerStep() {
   }
   // TIM_DIV16 zählt mit 5 MHz. ISR-Laufzeit abziehen, ohne nach einem
   // überlangen Interrupt ganze Schritte im Schnelldurchlauf nachzuholen.
+  if(interval>20000U){
+    motor.delayLeft=interval-20000U;
+    interval=20000U;
+  }
   const uint32_t elapsed=micros()-now;
   timer1_write((elapsed<interval/2 ? interval-elapsed : interval)*5);
 }
 
 bool saveSettings(const Settings& candidate) {
-  fault=!store.save(candidate);
+  fault=resetFault || !store.save(candidate);
   return !fault;
 }
 void finishRun(){
@@ -209,12 +224,13 @@ void serviceButton(){
     restored=true;reconfig=false;
     updateWindow=false;lightState=-1;lightTarget=-1;pendingColor=255;
     idlePins();rebootNeeded=false;
-    const Settings clean=defaultSettings();
-    if(saveSettings(clean)){
-      motor.speed=clean.wheel100; motor.dir=clean.dir;
-      motor.done=0;motor.total=0;
-      applyNetwork(true);
-    }
+    resetFault=!InstallProfile::factoryReset(store);
+    fault=resetFault;
+    if(resetFault)store.cfg=defaultSettings();
+    motor.speed=store.cfg.wheel100; motor.dir=store.cfg.dir;
+    motor.done=0;motor.total=0;
+    schedule=TimerPlan{};
+    applyNetwork(true);
   }
 }
 void serviceMotor(){
@@ -245,13 +261,15 @@ bool number(const char* param,uint32_t& result){
 }
 // Einheiten nie vermischen. Die alten Namen akzeptieren nur Stufen 1 bis 8.
 bool speedArg(const char* direct,const char* legacy,uint32_t& result){
+  const auto& s=store.cfg;
+  const bool uln=s.driver==DriverProfile::ULN2003;
   if(server.arg(direct).length()){
-    return !server.arg(legacy).length() && number(direct,result) && PyramidSpeed::valid(result);
+    return !server.arg(legacy).length() && number(direct,result) && PyramidSpeed::valid(result,s.gear,uln);
   }
   uint32_t value=0;
   if(!number(legacy,value))return false;
   result=PyramidSpeed::fromMotor(value);
-  return result!=0;
+  return PyramidSpeed::valid(result,s.gear,uln);
 }
 bool flagArg(const char* name,bool& value){
   const String& s=server.arg(name);
@@ -337,17 +355,18 @@ void state(int code){
   const Program& p=s.plan;
   unsigned left=(waiting&&elapsed<countdownMs)?(countdownMs-elapsed+999)/1000:0;
   snprintf(replyBuffer,sizeof(replyBuffer),
-    "{\"fw\":\"1.10.0\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
-    "\"free\":%d,\"restart\":%d,\"armed\":%d,\"wait\":%u,\"deg\":%u,\"fault\":%d,"
+    "{\"fw\":\"1.10.2\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
+    "\"free\":%d,\"restart\":%d,\"armed\":%d,\"wait\":%u,\"deg\":%u,\"fault\":%d,\"resetFault\":%d,"
     "\"lan\":\"%s\",\"sta\":%d,\"ap\":%d,\"direct\":%d,\"ssid\":\"%s\",\"net\":%d,"
     "\"apname\":\"%s\",\"apcurrent\":\"%s\",\"open\":%d,\"public\":%d,\"setup\":%d,\"maintain\":%d,"
     "\"glitches\":%lu,\"flash\":%d,\"utc\":%lu,\"clock\":%d,\"light\":%d,\"autoRun\":%d,\"ota\":%lu,"
     "\"me\":%d,\"ms\":%u,\"mt\":%u,\"md\":%u,\"pr\":%u,\"plan100\":%u,\"pd\":%d,"
     "\"pca\":%d,\"inside\":%u,\"candles\":%u,\"sceneI\":%u,\"sceneC\":%u,"
     "\"driver\":%u,\"ledOn\":%d,\"ledPct\":%u,\"configured\":%d,\"rebootNeeded\":%d,"
+    "\"gearMode\":%u,\"motor10\":%u,\"wheel10\":%u,\"ratio1000\":%u,\"motorLimit\":%u,\"max100\":%u,"
     "\"le\":%d,\"ls\":%u,\"lt\":%u,\"ld\":%u,\"pc\":%u}",
     (unsigned long)k,(unsigned long)stamp,why,dir,int(PyramidSpeed::legacyLevel(speed)),speed,(unsigned long)steps,(unsigned long)total,
-    int(autoRun||s.freeRun),int(!autoRun&&s.restart),int(s.armed),left,unsigned(autoRun?0:s.deg),int(fault),
+    int(autoRun||s.freeRun),int(!autoRun&&s.restart),int(s.armed),left,unsigned(autoRun?0:s.deg),int(fault),int(resetFault),
     net.lan().c_str(),int(s.sta),int(net.ap()),int(directConnection()),ssid,reconfig?5:net.status(),
     apname,current,int(s.openAP),int(s.openControls),int(secureSetup()),int(net.maintenance()),
     (unsigned long)glitches,flashDown,(unsigned long)deviceClock.utc(),deviceClock.source(),int(lightState),
@@ -355,6 +374,8 @@ void state(int code){
     int(p.motor.enabled),unsigned(p.motor.start),unsigned(p.motor.stop),unsigned(p.motor.days),unsigned(PyramidSpeed::legacyLevel(p.wheel100)),unsigned(p.wheel100),int(p.dir),
     int(ledBoard.connected),unsigned(ledBoard.inside),unsigned(ledBoard.candles),unsigned(s.sceneI),unsigned(s.sceneC),
     unsigned(s.driver),int(s.ledOn),unsigned(s.ledPct),int(s.configured),int(rebootNeeded),
+    unsigned(s.gear.mode),unsigned(s.gear.motor10),unsigned(s.gear.wheel10),unsigned(s.gear.ratio1000),
+    unsigned(s.gear.limit),unsigned(PyramidSpeed::top(s.gear,s.driver==DriverProfile::ULN2003)),
     int(p.light.enabled),unsigned(p.light.start),unsigned(p.light.stop),unsigned(p.light.days),unsigned(p.color));
   server.sendHeader("Cache-Control","no-store");
   server.send(code,"application/json",String(replyBuffer));
@@ -455,19 +476,36 @@ void hardwareRequest(){
   Settings s=store.cfg;
   if(!number("driver",id) || !DriverProfile::compatible(id,Step::stepsPerTurn) ||
      !flagArg("ledOn",s.ledOn) || !number("ledPct",pct) || !pct || pct>100){state(400);return;}
-  const bool change=!s.configured || s.driver!=id;
+  // Ältere Clients dürfen LED oder Profil ohne neue Felder ändern.
+  // Angegebene Antriebsdaten nur vollständig und ohne Abschneiden annehmen.
+  bool gearChanged=false;
+  if(server.hasArg("gearMode") || server.hasArg("motor10") ||
+     server.hasArg("wheel10") || server.hasArg("ratio1000") || server.hasArg("motorLimit")){
+    uint32_t mode,a,b,r,limit;
+    if(!number("gearMode",mode)||mode>2||!number("motor10",a)||a>10000||
+       !number("wheel10",b)||b>10000||!number("ratio1000",r)||r>30000||
+       !number("motorLimit",limit)||limit>PyramidSpeed::maxMotor){state(400);return;}
+    s.gear={uint16_t(a),uint16_t(b),uint16_t(r),uint8_t(mode),uint8_t(limit)};
+    if(!PyramidSpeed::validGear(s.gear)){state(400);return;}
+    gearChanged=!PyramidSpeed::sameGear(store.cfg.gear,s.gear);
+    if(gearChanged && id==DriverProfile::ULN2003){state(400);return;}
+  }
+  const bool change=!s.configured || s.driver!=id || gearChanged;
   const bool pinChange=(motor.uln!=(id==DriverProfile::ULN2003));
   if(change)InstallProfile::disarm(s);
   s.driver=id; s.configured=true; s.ledPct=pct;
+  InstallProfile::limitSpeeds(s);
   if(!saveSettings(s)){state(409);return;}
   if(change){
     schedule.prime(deviceClock.utc());motor.done=motor.total=0;
+    motor.speed=s.wheel100;
     if(pinChange){
       // Kein Umschalten zwischen Motorphasen und I²C im laufenden Aufbau.
       idlePins();
       lightTarget=-1;pendingColor=255;
       rebootNeeded=true;
     }else if(!outputsReady)activatePins();
+    else if(gearChanged)motor.gear=s.gear;
   }
   motor.halt(Step::READY);
   statusDisplay(false);
@@ -638,7 +676,7 @@ void setup(){
   Serial.begin(115200);
   ir.begin();
   timer1_isr_init();timer1_attachInterrupt(timerStep);
-  fault=!store.load() || !InstallProfile::apply(store);
+  fault=!InstallProfile::boot(store,resetFault);
   if(fault || !store.cfg.configured){
     InstallProfile::disarm(store.cfg);
     store.cfg.configured=false;
@@ -690,9 +728,9 @@ void setup(){
   server.onNotFound([](){server.send(404,"text/plain","CM StepControl");});
   server.begin();
   waitStart=millis();
-  if(!s.configured)Serial.println(F("CM StepControl 1.10.0 Profil auswaehlen"));
-  else if(motor.uln)Serial.println(F("CM StepControl 1.10.0 28BYJ-48 ULN2003"));
-  else Serial.println(F("CM StepControl 1.10.0 NEMA 17 TMC2209"));
+  if(!s.configured)Serial.println(F("CM StepControl 1.10.2 Profil auswaehlen"));
+  else if(motor.uln)Serial.println(F("CM StepControl 1.10.2 28BYJ-48 ULN2003"));
+  else Serial.println(F("CM StepControl 1.10.2 NEMA 17 TMC2209"));
 }
 void loop(){
   serviceMotor();

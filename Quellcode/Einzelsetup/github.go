@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	setupVersion = "1.10.0"
+	setupVersion = "1.10.2"
 	updateBase   = "https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/"
 	updateIndex  = "updates/latest.json"
 	updateTarget = "CM-StepControl-ESP8266-4M-D7"

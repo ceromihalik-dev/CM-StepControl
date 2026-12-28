@@ -75,6 +75,7 @@ int main(){
   s.irCodes[3]=0x1234ca35;s.restart=s.armed=s.freeRun=s.plan.motor.enabled=true;
   s.configured=true;assert(store.save(s));
   // V5 von 1.7.0: 432 Byte, keine Hardwaredaten in den zwei Reservebytes.
+  memmove(&ESP.bytes[420],&ESP.bytes[432],12); memset(&ESP.bytes[432],0xff,12);
   ESP.bytes[174]=5; ESP.bytes[418]=ESP.bytes[419]=0;
   auto sum=crc32(ESP.bytes.data(),420);memcpy(&ESP.bytes[420],&sum,sizeof(sum));
   powerCycle();assert(!fault&&!motor.active&&!waiting&&!store.cfg.configured&&!store.cfg.plan.motor.enabled);
@@ -82,7 +83,7 @@ int main(){
   assert(store.cfg.wheel100==135&&store.cfg.irCodes[3]==0x1234ca35);
   check(run,409);check(choose);powerCycle();
   assert(!fault&&store.cfg.configured&&store.cfg.driver==1&&WiFi.key=="alter-Schluessel"&&store.cfg.wheel100==135);
-  puts("PASS 1.7.0 V5 to V6, retained Wi-Fi, manual speed, light presets and IR, no old autonomous start");
+  puts("PASS 1.7.0 V5 to V7, retained Wi-Fi, manual speed, light presets and IR, no old autonomous start");
   for(int pc=1;pc<=100;++pc){
     check("op=hardware&driver=1&ledOn=1&ledPct="+std::to_string(pc));
     statusDisplay(true);

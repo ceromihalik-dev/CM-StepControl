@@ -20,10 +20,15 @@ PASS 101 PWM levels both channels, FULL_ON/OFF, invalid/API header, presets and 
 PASS running motor, no extra flash writes, independent stop, absent board, retry, lost configuration
 PASS mandatory profile, input limits, guest lockout, motor interlock, persistence, LED off during upload, factory reset
 PASS both TMC USB profile markers, no reapplication, corrupt or unconfirmed marker, preserved password, no restart
-PASS 1.7.0 V5 to V6, retained Wi-Fi, manual speed, light presets and IR, no old autonomous start
+PASS 1.7.0 V5 to V7, retained Wi-Fi, manual speed, light presets and IR, no old autonomous start
 PASS 100 active-low dim levels, all five states, millis wrap, motor plus light, no periodic writes, PCA failure
 PASS ULN2003 IN1..4 on D1/D2/D5/D6, 4096 half steps each way, no I2C, D8 IR, full release
 PASS 72 ULN positioning runs of 90 degrees at all 36 speeds in both directions
 PASS 36 ULN speeds 1.00..8.00 rpm, IR commands during run, physical stop, heartbeat loss
 PASS high-impedance transition in both directions, no movement before restart, optional PCA absent is normal
 PASS first ULN selection via Web, power cycle, factory reset leaves all four outputs idle
+PASS USB reset image, both settings slots, pending profile and corrupted records, two cold boots without restart
+PASS FLASH on all profiles, immediate stop, 3 s maintenance, 12 s after debounce, no repeated reset, defaults survive reboot
+PASS FLASH clears stale credentials and a previously unacknowledged USB profile
+PASS 12305 interrupted reset writes/erasures and 100 read failures without automatic start, safe retry
+PASS invalid layout refuses reset without modifying flash

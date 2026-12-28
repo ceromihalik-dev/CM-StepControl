@@ -51,7 +51,56 @@ void testPlan(){
   s=full();s.plan.dir=0;assert(!db.save(s));s.plan.dir=-2;assert(!db.save(s));
   s=full();s.plan.motor.enabled=false;assert(db.save(s));assert(db.load()&&sameProgram(s.plan,db.cfg.plan));
   s.plan.light.enabled=false;assert(db.save(s));assert(db.load()&&sameProgram(s.plan,db.cfg.plan));
-  printf("PASS V6 schedule defaults, enabled flags, overnight periods, weekdays, speed, direction and all 256 color values\n");
+  printf("PASS V7 schedule defaults, enabled flags, overnight periods, weekdays, speed, direction and all 256 color values\n");
+}
+void testGear(){
+  ESP=FakeEsp{}; SettingsStore db;assert(db.load());
+  auto a=full();
+  a.configured=true;
+  a.gear.mode=1; a.gear.limit=20; a.gear.ratio1000=4000;
+  a.gear.motor10=213; a.gear.wheel10=815;
+  a.wheel100=500; a.plan.wheel100=385;
+  assert(db.save(a)&&ESP.mutations==3);
+  assert(ESP.bytes[174]==7&&ESP.bytes[171]==244&&ESP.bytes[415]==129);
+  assert(ESP.bytes[428]==1&&ESP.bytes[429]==1);
+  assert(db.load()&&db.cfg.wheel100==500&&db.cfg.plan.wheel100==385);
+  assert(PyramidSpeed::sameGear(db.cfg.gear,a.gear));
+  assert(db.save(a)&&ESP.mutations==3);
+  // Übersetzungsänderungen ohne Geschwindigkeitsänderung müssen schreiben.
+  a.gear.mode=2;
+  assert(db.save(a)&&ESP.mutations==7&&db.load());
+  assert(PyramidSpeed::sameGear(db.cfg.gear,a.gear));
+  a.gear.motor10=225;
+  assert(db.save(a)&&ESP.mutations==11&&db.load()&&db.cfg.gear.motor10==225);
+  a.gear.mode=1; a.gear.ratio1000=1000;
+  a.wheel100=1500; a.plan.wheel100=795;
+  assert(db.save(a)&&db.load()&&db.cfg.wheel100==1500&&db.cfg.plan.wheel100==795);
+  assert(ESP.bytes[4096+428]==5&&ESP.bytes[4096+429]==3);
+  const auto ok=ESP;
+  for(unsigned i=0;i<8;i++){
+    auto bad=a;
+    switch(i){
+      case 0: bad.gear.mode=3;break;
+      case 1: bad.gear.motor10=0;break;
+      case 2: bad.gear.wheel10=0;break;
+      case 3: bad.gear.ratio1000=0;break;
+      case 4: bad.gear.limit=0;break;
+      case 5: bad.wheel100=2005;break;
+      case 6: bad.plan.wheel100=2005;break;
+      case 7: bad.driver=DriverProfile::ULN2003;break;
+    }
+    assert(!db.save(bad)&&ESP.bytes==ok.bytes&&ESP.mutations==ok.mutations);
+  }
+  // Mit formal passender CRC müssen ungültige Daten ebenfalls scheitern.
+  for(unsigned pos:{426u,427u,428u,429u,430u,431u}){
+    ESP=ok;
+    uint8_t* d=ESP.bytes.data()+4096;
+    d[pos]=255;
+    const auto sum=crc32(d,432);memcpy(d+432,&sum,sizeof(sum));
+    SettingsStore first;
+    assert(!first.load()&&!first.cfg.armed&&!first.cfg.plan.motor.enabled);
+  }
+  puts("PASS V7 independent 16-bit setpoints, direct ratio and effective diameters, limit validation, invalid data with correct CRC");
 }
 void writableAfterFailure(){
   SettingsStore fresh;
@@ -65,30 +114,29 @@ void writableAfterFailure(){
 int main(){
   migration::run();
   testPlan();
+  testGear();
   // Originale V4-Felder einschließlich der 1.6.0-Lichtszene.
   for(int m=1;m<=8;m++)for(int p=1;p<=8;p++){
     ESP=FakeEsp{};SettingsStore first;auto a=full();
     a.sceneI=39; a.sceneC=99;
     assert(first.load()&&first.save(a));
     ESP.bytes[418]=ESP.bytes[419]=0;ESP.bytes[174]=4;ESP.bytes[171]=m;ESP.bytes[415]=p;
-    const uint32_t cs=crc32(ESP.bytes.data(),420);
-    memcpy(&ESP.bytes[420],&cs,sizeof(cs));
+    migration::sealLegacy();
     const auto oldFlash=ESP.bytes;
     SettingsStore next;assert(next.load()&&ESP.bytes==oldFlash);
     const auto b=next.cfg;
     assert(b.wheel100==m*25&&b.plan.wheel100==p*25&&b.sceneI==39&&b.sceneC==99);
     assert(b.plan.motor.enabled&&b.plan.light.enabled&&b.armed&&b.freeRun&&b.restart);
     assert(!strcmp(b.ssid,a.ssid)&&!strcmp(b.apname,a.apname)&&b.irCodes[46]==a.irCodes[46]);
-    assert(next.save(b)&&ESP.bytes[4096+174]==6);
+    assert(next.save(b)&&ESP.bytes[4096+174]==7);
     SettingsStore reloaded;assert(reloaded.load()&&reloaded.cfg.wheel100==b.wheel100&&sameProgram(b.plan,reloaded.cfg.plan));
   }
-  puts("PASS 64 V4 to V6 speed pairs, light scene, settings and timer migration");
+  puts("PASS 64 V4 to V7 speed pairs, light scene, settings and timer migration");
   // Version 1.4.0, beide Zeitpläne und Wiederanlauf scharfgeschaltet.
   ESP=FakeEsp{}; SettingsStore old;
   auto legacy=full(); assert(old.load()&&old.save(legacy));
   ESP.bytes[418]=ESP.bytes[419]=0;ESP.bytes[174]=3; ESP.bytes[171]=8; ESP.bytes[415]=1;
-  const uint32_t sum=crc32(ESP.bytes.data(),420);
-  memcpy(&ESP.bytes[420],&sum,sizeof(sum));
+  migration::sealLegacy();
   SettingsStore migrated;
   assert(migrated.load()&&migrated.load());
   const Settings safe=migrated.cfg;
@@ -96,8 +144,8 @@ int main(){
   assert(!safe.openAP&&!safe.openControls&&safe.sta&&!strcmp(safe.ssid,legacy.ssid));
   assert(safe.plan.motor.start==3&&safe.plan.light.stop==60&&safe.irCodes[47]==legacy.irCodes[47]);
   assert(migrated.save(safe)&&migrated.load()&&!migrated.cfg.armed);
-  assert(ESP.bytes[4096+174]==6);
-  puts("PASS V3 to V6 migration of 1.4.0, all automatic permissions disabled, WLAN and IR retained");
+  assert(ESP.bytes[4096+174]==7);
+  puts("PASS V3 to V7 migration of 1.4.0, all automatic permissions disabled, WLAN and IR retained");
   ESP=FakeEsp{};
   FakeEsp erased;
   SettingsStore db;
@@ -157,7 +205,7 @@ int main(){
   // Jede einzelne Änderung in Nutzdaten, Prüfsummen und Markern muss beim
   // Neustart die automatische Freigabe verhindern, auch im älteren Datensatz.
   int bits=0;
-  for(unsigned slot=0;slot<2;++slot)for(unsigned i=0;i<432;++i)for(int bit=0;bit<8;++bit){
+  for(unsigned slot=0;slot<2;++slot)for(unsigned i=0;i<444;++i)for(int bit=0;bit<8;++bit){
     ESP=healthy; ESP.bytes[slot*4096+i]^=1u<<bit;
     assert(!db.load()); assert(!db.cfg.armed&&!db.cfg.openAP&&!db.cfg.openControls);
     assert(!db.cfg.plan.motor.enabled && !db.cfg.plan.light.enabled);
@@ -166,7 +214,7 @@ int main(){
   printf("PASS %d single-bit faults and recovery\n",bits);
   int cuts=0;
   for(int op=1;op<=4;++op) {
-    for(int written=0;written<(op==2?4097:op==3?425:5);++written){
+    for(int written=0;written<(op==2?4097:op==3?437:5);++written){
       ESP=healthy;assert(db.load());
       ESP.failOp=ESP.mutations+op;ESP.partial=written;
       s=db.cfg;s.armed=false;

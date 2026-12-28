@@ -24,7 +24,7 @@ func write(name string, b []byte) { must(os.WriteFile(name, b, 0600)) }
 // Unprivilegierte Ausführung, kein Installieren von USB-Treibern.
 const manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-<assemblyIdentity name="CM.StepControl.Setup" processorArchitecture="amd64" type="win32" version="1.10.0.0"/>
+<assemblyIdentity name="CM.StepControl.Setup" processorArchitecture="amd64" type="win32" version="1.10.2.0"/>
 <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
 <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
 </requestedPrivileges></security></trustInfo>
@@ -125,7 +125,7 @@ func validPlans(plans []byte) error {
 		return fmt.Errorf("Die Anschlusspläne müssen UTF-8 verwenden")
 	}
 	lowerPlans := bytes.ToLower(plans)
-	for _, word := range []string{"<html", "1.10.0", "uln2003", "bigtreetech", "watterott", "<script", "</script>", "</html>"} {
+	for _, word := range []string{"<html", "1.10.2", "uln2003", "bigtreetech", "watterott", "<script", "</script>", "</html>"} {
 		if !bytes.Contains(lowerPlans, []byte(word)) {
 			return fmt.Errorf("Unvollständige oder veraltete Anschlusspläne. Es fehlt %s", word)
 		}
@@ -169,7 +169,7 @@ func main() {
 	must(e)
 	physical, e := filepath.EvalSymlinks(cwd)
 	must(e)
-	out := filepath.Join(physical, "..", "..", "CM-StepControl-1.10.0-Setup.exe")
+	out := filepath.Join(physical, "..", "..", "CM-StepControl-1.10.2-Setup.exe")
 	run := func(args ...string) {
 		c := exec.Command("go", args...)
 		c.Dir = temp

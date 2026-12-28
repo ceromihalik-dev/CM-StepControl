@@ -37,13 +37,13 @@ type event struct {
 type reporter func(event)
 type operation func(args []string, line func(string)) error
 type job struct {
-	port, dir, backups string
-	profile            driver
-	slow, backup       bool
-	send               reporter
-	run                operation
-	gate               *backupGate
-	limits             *limits
+	port, dir, backups  string
+	profile             driver
+	slow, backup, reset bool
+	send                reporter
+	run                 operation
+	gate                *backupGate
+	limits              *limits
 }
 
 func checkFile(path, want string, firmware bool) error {
@@ -61,21 +61,25 @@ func checkFile(path, want string, firmware bool) error {
 }
 
 func (j job) install() error {
-	if err := j.profile.check(j.dir); err != nil {
-		return err
+	if !j.reset {
+		if err := j.profile.check(j.dir); err != nil {
+			return err
+		}
 	}
 	tool := filepath.Join(j.dir, "tools", "esptool.exe")
 	if err := checkFile(tool, toolSHA, false); err != nil {
 		return err
 	}
-	if err := checkFile(filepath.Join(j.dir, fwName), firmwareSHA, true); err != nil {
-		return err
+	if !j.reset {
+		if err := checkFile(filepath.Join(j.dir, fwName), firmwareSHA, true); err != nil {
+			return err
+		}
 	}
 	j.run = func(args []string, line func(string)) error {
 		if err := checkFile(tool, toolSHA, false); err != nil {
 			return err
 		}
-		if len(args) > 10 && (args[10] == "write_flash" || args[10] == "verify_flash") {
+		if !j.reset && len(args) > 10 && (args[10] == "write_flash" || args[10] == "verify_flash") {
 			if err := j.profile.check(j.dir); err != nil {
 				return err
 			}
@@ -102,17 +106,24 @@ func (j job) steps() error {
 	if !comName.MatchString(j.port) {
 		return fmt.Errorf("Bitte einen gültigen COM-Anschluss auswählen.")
 	}
-	if !j.profile.valid() {
+	if j.reset {
+		if j.profile != unselected {
+			return fmt.Errorf("Kein Treiberprofil beim Werksreset zulässig.")
+		}
+		j.send(event{progress: 0, log: "Werksreset ohne Firmwareinstallation"})
+	} else if !j.profile.valid() {
 		return fmt.Errorf("Bitte das passende Treiberprofil auswählen.")
 	}
-	j.send(event{progress: 0, log: "Treiberprofil  ·  " + j.profile.String()})
+	if !j.reset {
+		j.send(event{progress: 0, log: "Treiberprofil  ·  " + j.profile.String()})
+	}
 	baud := "460800"
 	if j.slow {
 		baud = "115200"
 	}
 	step := func(status string, start, end int, op string, opts ...string) (string, error) {
 		after := "no_reset"
-		if op == "verify_flash" || op == "flash_id" {
+		if op == "verify_flash" || (op == "flash_id" && !j.reset) {
 			after = "hard_reset"
 		}
 		speed := baud
@@ -148,6 +159,14 @@ func (j job) steps() error {
 					return "", fmt.Errorf("Zeitlimit für %s erreicht. Es wurde nichts geschrieben. USB-Verbindung prüfen und bei vollständig getrenntem Treiber erneut versuchen.", j.port)
 				}
 			}
+			if j.reset {
+				switch op {
+				case "read_flash":
+					return "", fmt.Errorf("Auslesen fehlgeschlagen. Es wurde nichts gelöscht. USB und Speicherplatz prüfen.")
+				case "erase_region", "verify_flash":
+					return "", fmt.Errorf("Werksreset nicht bestätigt. Einstellungen können bereits gelöscht sein. Module getrennt lassen und USB prüfen. Die ursprüngliche Sicherung aufbewahren.")
+				}
+			}
 			switch op {
 			case "flash_id":
 				return "", fmt.Errorf("Keine Verbindung zum ESP8266. COM-Port und USB-Datenkabel prüfen, seriellen Monitor schließen.")
@@ -168,6 +187,7 @@ func (j job) steps() error {
 	if !targetChip.MatchString(info) || !targetFlash.MatchString(info) {
 		return fmt.Errorf("Kein ESP8266 mit 4 MB Flash erkannt. Es wurde nichts geschrieben.")
 	}
+	var readPath string
 	startWrite := 5
 	if j.backup {
 		if j.backups == "" {
@@ -185,6 +205,7 @@ func (j job) steps() error {
 		if j.slow {
 			j.send(event{progress: -1, log: "Bei 115200 Baud dauert die Sicherung mindestens 6 Minuten."})
 		}
+		defer os.Remove(tmp)
 		if _, err = step("Bisherige Firmware sichern", 5, 70, "read_flash", "0x0", "0x400000", tmp); err != nil {
 			return err
 		}
@@ -195,7 +216,11 @@ func (j job) steps() error {
 			return fmt.Errorf("Sicherung nicht gespeichert. %w", err)
 		}
 		j.send(event{log: "Sicherung gespeichert unter " + final, progress: 70})
+		readPath = final
 		startWrite = 70
+	}
+	if j.reset {
+		return j.resetSettings(step, readPath)
 	}
 	opts := []string{"--flash_mode", "dio", "--flash_size", "4MB", "--flash_freq", "40m", "0x0", fwName, profileAddr, profileName}
 	if _, err = step("Firmware schreiben und Profil übertragen", startWrite, 93, "write_flash", opts...); err != nil {
@@ -206,8 +231,21 @@ func (j job) steps() error {
 		return err
 	}
 	// esptool 4.8.1 quittiert jedes geprüfte Segment separat.
-	if strings.Count(proof, "-- verify OK (digest matched)") != 2 || strings.Contains(proof, "-- verify FAILED") {
+	if countVerifiedSegments(proof) != 2 {
 		return fmt.Errorf("Prüfbestätigung für Firmware oder Profil fehlt. Alle Module getrennt lassen und Protokoll prüfen.")
 	}
 	return nil
+}
+
+func countVerifiedSegments(proof string) int {
+	count := 0
+	for _, s := range strings.Split(proof, "\n") {
+		if strings.Contains(s, "-- verify FAILED") {
+			return -1
+		}
+		if strings.TrimSpace(s) == "-- verify OK (digest matched)" {
+			count++
+		}
+	}
+	return count
 }

@@ -11,7 +11,7 @@ struct TimeWindow {
 };
 struct Program {
   TimeWindow motor,light;
-  uint8_t wheel100;
+  uint16_t wheel100;
   int8_t dir;
   uint8_t color; // 255 behält die Farbe des IR-Controllers bei
 };

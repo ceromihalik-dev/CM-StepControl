@@ -1,0 +1,2 @@
+PASS offline direct ratio and effective diameters, invalid entries, user limit 23 and 120, disarm, cap, schedule, stop, small displays
+PASS ESP simulator direct ratio and effective diameters, invalid entries, user limit 23 and 120, disarm, cap, schedule, stop, small displays

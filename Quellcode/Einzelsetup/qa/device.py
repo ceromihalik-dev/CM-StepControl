@@ -52,9 +52,23 @@ class Device(ESP8266StubLoader):
         return hashlib.md5(storage[addr:addr+length]).hexdigest()
 
     def read_flash(self, addr, length, progress):
-        assert addr==0 and length==len(storage)
+        expected = int(os.environ.get("SIMULATED_READ_SIZE", len(storage)))
+        assert addr == 0 and length == expected and length in (0x100000, len(storage))
         if progress: progress(length,length)
-        return storage
+        return storage[:length]
+
+    def erase_region(self, addr, length):
+        assert (addr, length) == (0x3f7000, 0x3000)
+        storage[addr:addr+length] = b"\xff" * length
+        # Report success but leave a stuck bit or damage the original code.
+        # A real esptool verify_flash must catch either fault on the next run.
+        fault = os.environ.get("SIMULATED_ERASE_FAULT", "")
+        if fault == "settings":
+            storage[addr+length-1] = 0xfe
+        elif fault == "firmware":
+            storage[0x2000] ^= 1
+        else:
+            assert not fault
 
 esptool.main(argv=sys.argv[1:], esp=Device())
 path.write_bytes(storage)

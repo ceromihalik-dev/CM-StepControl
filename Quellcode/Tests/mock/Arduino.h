@@ -73,6 +73,7 @@ struct ESP8266WebServer{
  ESP8266WebServer(int){}
  std::map<std::string,std::string> vals; int status=0;
  String response="",host="192.168.4.1",xstep="1";
+ bool hasArg(const String& key) const {return vals.count(key)!=0;}
  const String& arg(const String& key){return vals[key];}
  String hostHeader(){return host;}
  String header(const char* n){return String(n)=="Authorization"?String("Digest mock"):xstep;}

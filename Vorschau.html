@@ -375,8 +375,25 @@ body:has(#wireDialog[open]){overflow:hidden}
  #wireRoot .wireDrawing .wireFocus{visibility:hidden}
 }
 /*END_WIRE_STYLE*/
+
+#speedLine{display:flex;align-items:center;gap:7px}
+#speedLine .slider{flex:1}
+#speedLine .adjustRpm{width:38px;min-height:36px;margin:0;padding:0;border:1px solid #c7b38c;border-radius:10px;background:#fffbf1;color:var(--wine);font:600 22px/1 system-ui}
+#prHelp{display:block;color:var(--muted);font:400 13px/1.35 system-ui;margin-top:6px}
+#gearBox select,#gearBox input{font:500 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:44px;color:var(--ink);background:#fffdf6;width:100%;border:1px solid #bcad8f;border-radius:9px;padding:8px;min-width:0}
+#gearBox input{margin-top:5px;font-variant-numeric:tabular-nums}
+#gearBox .timePair label{min-width:0}
+#gearBox .gearCalc{display:flex;align-items:center;gap:12px;padding:12px 10px;background:#e8f0df;border-radius:10px;margin-top:12px}
+#gearBox .gearCalc svg{width:26%;max-width:96px;flex-shrink:0}
+#gearBox .gearCalc strong,#gearBox .gearCalc output{display:block;color:#154433;font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
+#gearBox .gearCalc output{font-size:14px}
+#gearBox .gearCalc.invalid{background:#ffeadf}
+#gearBox .gearCalc.invalid output,#gearBox .gearCalc.invalid strong,#hardware #gearWarning{color:#932332}
+#gearBox [aria-invalid=true]{border:2px solid #9d2331}
+#gearBox #gearHint,#gearBox #gearWarning{margin-bottom:0}
+@media(max-width:375px){#gearBox .gearCalc svg{display:none}#controller .control label{font-size:15px}}
 </style></head>
-<body><div id="previewBanner" role="note" style="position:relative;z-index:4;width:100%;text-align:center;letter-spacing:.04em;font:600 12px/1.35 system-ui,sans-serif;padding:4px 3px;color:#f5dfb3;background:#752932">CM StepControl 1.10.0 · Vorschau ohne Gerät</div><main>
+<body><div id="previewBanner" role="note" style="position:relative;z-index:4;width:100%;text-align:center;letter-spacing:.04em;font:600 12px/1.35 system-ui,sans-serif;padding:4px 3px;color:#f5dfb3;background:#752932">CM StepControl 1.10.2 · Vorschau ohne Gerät</div><main>
 <header>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="wood"><stop stop-color="#b9672f"/><stop offset=".22" stop-color="#f0be71"/><stop offset=".53" stop-color="#ffe4a0"/><stop offset=".88" stop-color="#db8e4a"/><stop offset="1" stop-color="#a3512b"/></linearGradient>
@@ -455,7 +472,8 @@ body:has(#wireDialog[open]){overflow:hidden}
 <div id="restartBoard" hidden role="alert"><strong>Neustart erforderlich</strong><br>USB abziehen und die Module bei abgeschalteter Versorgung gemäß dem gewählten Profil anschließen. Danach die Steuerung neu starten. Motor und Lichtmodul bleiben bis dahin gesperrt.<button id="demoReboot">Neustart simulieren</button></div>
 <section id="controller">
 <div class="control"><div class="row"><label for="rpm">Pyramidendrehzahl</label><strong id="value"><span id="num">1,00</span> <small>U/min</small></strong></div>
-<div class="slider"><input type="range" min="0.25" max="2" value="1" id="rpm" step="0.05" disabled><div class="track" aria-hidden="true"><div class="ball"><svg viewBox="-11 -11 22 22"><use href="#frost"/></svg></div></div></div>
+<div id="speedLine"><button type="button" class="adjustRpm" aria-label="Drehzahl eine Stufe senken" id="rpmDown" disabled hidden>−</button><div class="slider"><input type="range" min="0.25" max="2" value="1" id="rpm" step="0.05" disabled><div class="track" aria-hidden="true"><div class="ball"><svg viewBox="-11 -11 22 22"><use href="#frost"/></svg></div></div></div>
+<button type="button" class="adjustRpm" aria-label="Drehzahl eine Stufe erhöhen" id="rpmUp" disabled hidden>+</button></div>
 <div class="row small"><span id="rpmMin">0,25</span><span id="wheel"></span><span id="rpmMax">2,00</span></div></div>
 <div class="pair modes"><button id="relative" aria-pressed="true" disabled>Motorwinkel</button><button id="endless" aria-pressed="false" disabled>Dauerlauf</button></div>
 <div id="angles"><button data-angle="45" disabled>45°</button><button data-angle="90" aria-pressed="true" disabled>90°</button><button data-angle="180" disabled>180°</button><div class="custom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg><input type="number" inputmode="numeric" min="1" max="3600" value="90" class="angle" aria-label="Eigener Motorwinkel in Grad" id="degrees" disabled><span>°</span></div></div>
@@ -515,7 +533,7 @@ body:has(#wireDialog[open]){overflow:hidden}
 <div id="motorTimes" hidden>
 <div class="timePair"><label>Start<input id="ms" type="time" value="16:00" required></label><label>Stopp<input id="mt" type="time" value="22:00" required></label></div>
 <div class="days" id="md" role="group" aria-label="Starttage für den Motor"></div>
-<div class="timePair"><label><span id="planUnit">Pyramidendrehzahl</span><select id="pr"></select></label><label>Drehrichtung<select id="pd"><option value="1">Rechts</option><option value="-1">Links</option></select></label></div>
+<div class="timePair"><label><span id="planUnit">Pyramidendrehzahl</span><select id="pr"></select><input id="prExact" hidden disabled inputmode="decimal" maxlength="6" autocomplete="off" aria-label="Pyramidendrehzahl in U/min" aria-describedby="prHelp"><span id="prHelp" hidden></span></label><label>Drehrichtung<select id="pd"><option value="1">Rechts</option><option value="-1">Links</option></select></label></div>
 <p>Der Motor läuft bis zur Stoppzeit auch ohne Handy. „Stopp“ beendet den Lauf bis zum nächsten Starttermin. Manuell gestartete Fahrten bleiben unabhängig.</p>
 </div>
 <p class="saved" id="motorSummary"></p>
@@ -560,6 +578,31 @@ body:has(#wireDialog[open]){overflow:hidden}
 <dl id="tmcPins"><dt>STEP / DIR / EN</dt><dd>D1 / D2 / D5</dd><dt>MS1 und MS2</dt><dd>Beide an VIO (3,3 V)</dd><dt>Motorpaare</dt><dd id="motorPairs"></dd><dt id="driverPin"></dt><dd id="driverWire"></dd></dl>
 </details>
 </div>
+<div class="formBlock" id="gearBox" hidden>
+<h3>Riemenantrieb</h3>
+<label for="gearMode">Übersetzung festlegen</label>
+<select id="gearMode" disabled><option value="0">Bisherige Scheiben</option><option value="1">Übersetzung direkt</option><option value="2">Wirkdurchmesser</option></select>
+<p id="gearHelp"></p>
+<label id="ratioField" hidden>Motorumdrehungen je Pyramidenumdrehung<input id="ratioInput" inputmode="decimal" maxlength="7" autocomplete="off" disabled></label>
+<div class="timePair" id="discFields" hidden>
+<label>Motor Ø (mm)<input id="motorDia" inputmode="decimal" maxlength="6" autocomplete="off" disabled></label>
+<label>Pyramide Ø (mm)<input id="wheelDia" inputmode="decimal" maxlength="6" autocomplete="off" disabled></label>
+</div>
+<label for="motorLimit">Max. Motordrehzahl (U/min)</label>
+<input id="motorLimit" inputmode="numeric" maxlength="3" autocomplete="off" disabled aria-describedby="limitHelp">
+<p id="limitHelp">Ganze Zahl von 1 bis 120. Ab Werk 8 U/min.</p>
+<div class="gearCalc" aria-live="polite">
+<svg viewBox="0 0 108 70" fill="none" stroke="#28634c" stroke-width="2.4" aria-hidden="true">
+<path d="M15 20 L70 6 M15 50 L70 64" stroke="#916029" stroke-linecap="round"/>
+<circle cx="19" cy="35" r="15"/><circle cx="77" cy="35" r="30"/>
+<path d="M77 10v17m0 16v17M52 35h17m16 0h17" opacity=".5"/>
+<circle cx="19" cy="35" r="4" fill="#fffdf6"/><circle cx="77" cy="35" r="7" fill="#fffdf6"/>
+</svg>
+<div><strong id="gearResult"></strong><output id="gearOutput" for="gearMode ratioInput motorDia wheelDia motorLimit"></output></div>
+</div>
+<p id="gearHint">Berechnete Sollwerte ohne Drehzahlsensor. Beginne langsam und erhöhe die Drehzahl nur bei ruhigem Lauf.</p>
+<p id="gearWarning" hidden></p>
+</div>
 <div class="formBlock">
 <label class="switch" for="ledOn"><span id="ledSpot" aria-hidden="true"></span>Status-LED am ESP<input id="ledOn" type="checkbox" role="switch" disabled></label>
 <div class="row"><label for="ledPct">Helligkeit</label><output id="ledPctValue" for="ledPct"></output></div>
@@ -585,7 +628,7 @@ body:has(#wireDialog[open]){overflow:hidden}
 </div>
 <p id="netLock" class="warn"></p>
 <div id="updater" class="formBlock">
-<div class="updateHead"><h3>Firmware-Update</h3><span id="currentFw">1.10.0</span></div>
+<div class="updateHead"><h3>Firmware-Update</h3><span id="currentFw">1.10.2</span></div>
 <p id="driverVersion"></p>
 <div id="ghPanel" hidden>
 <button id="ghCheck" disabled>Auf GitHub nach Updates suchen</button>
@@ -650,13 +693,13 @@ body:has(#wireDialog[open]){overflow:hidden}
 </section>
 <button id="stop">Stopp</button>
 <div id="notice" role="status">Die Seite während der Fahrt geöffnet lassen.</div>
-<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.10.0<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
+<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.10.2<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
 </main>
 <dialog id="wireDialog" aria-labelledby="wireTitle">
 <!--BEGIN_WIRE_BODY-->
 <div id="wireRoot">
 <div class="wireTop">
- <div><div class="wireBrand">CM STEPCONTROL · 1.10.0</div><h2 id="wireTitle">Anschlusspläne</h2></div>
+ <div><div class="wireBrand">CM STEPCONTROL · 1.10.2</div><h2 id="wireTitle">Anschlusspläne</h2></div>
  <div class="wireActions">
   <button type="button" id="wirePrint" aria-label="Plan drucken oder als PDF speichern" title="Plan drucken oder als PDF speichern"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 10.5h1"/></svg><span>Drucken</span></button>
   <button type="button" id="wireClose" hidden aria-label="Anschlusspläne schließen" title="Schließen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
@@ -687,7 +730,15 @@ body:has(#wireDialog[open]){overflow:hidden}
 'use strict';
 const $=id=>document.getElementById(id);
 const presets=Array.from(document.querySelectorAll('[data-angle]'));
-const wheelRatio=29.6/118.3; // Wirkdurchmesser der Riemenscheiben
+const gearKeys=['gearMode','motor10','wheel10','ratio1000','motorLimit'];
+const gearDefaults={gearMode:0,motor10:296,wheel10:1183,ratio1000:4000,motorLimit:8};
+const gearNum=g=>g.gearMode===1?g.ratio1000:g.gearMode===2?g.wheel10:1183;
+const gearDen=g=>g.gearMode===1?1000:g.gearMode===2?g.motor10:296;
+const ratio=g=>gearNum(g||gearDefaults)/gearDen(g||gearDefaults);
+const gearText=g=>Number(ratio(g).toFixed(3)).toString().replace('.',',')+' : 1';
+const gearKey=g=>gearKeys.map(k=>g[k]??gearDefaults[k]).join('/');
+const gearMax=g=>Math.floor(g.motorLimit*20*gearDen(g)/gearNum(g))*5;
+const wheelRatio=s=>1/ratio(s);
 const isUln=s=>!!s&&s.driver===2;
 const stepCount=s=>isUln(s)?4096:3200;
 const speedUnit=s=>isUln(s)?25:100;
@@ -773,7 +824,7 @@ function showRotor(s,moving){
  if(lastSteps===s.done&&rotorDirection===s.dir)return;
  const jump=lastSteps<0||s.done<lastSteps||rotorDirection!==s.dir||s.done-lastSteps>stepCount(s)/2;
  axis.style.transitionDuration=jump||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'0s':moving?(s.free?'.65s':'.38s'):'.14s';
- axis.style.transform='rotate('+(s.dir*s.done*360/stepCount(s)*(isUln(s)?1:wheelRatio))+'deg)';
+ axis.style.transform='rotate('+(s.dir*s.done*360/stepCount(s)*(isUln(s)?1:wheelRatio(s)))+'deg)';
  lastSteps=s.done;rotorDirection=s.dir;
 }
 function render(){
@@ -788,7 +839,7 @@ function render(){
  const untrusted=anonymous(s);
  if(untrusted&&!running)restart.checked=false;
  restart.disabled=locked||!free.checked||untrusted;
- rpm.disabled=!moveReady(s)||!online||!!pending||!!awaiting||!!(s&&s.autoRun)||!!(moving&&!mine&&!s.free);
+ $('rpmUp').disabled=$('rpmDown').disabled=rpm.disabled=!moveReady(s)||!online||!!pending||!!awaiting||!!(s&&s.autoRun)||!!(moving&&!mine&&!s.free);
  $('angles').hidden=continuous;$('continuous').hidden=!continuous;
  $('relative').setAttribute('aria-pressed',String(!continuous));
  $('endless').setAttribute('aria-pressed',String(continuous));
@@ -835,12 +886,12 @@ function render(){
 function sync(s,force=false){
  const changed=!data||data.k!==s.k;
  const starting=busy(s)&&(!busy(data)||changed);
- const familyChanged=!data||isUln(s)!==isUln(data);
+ const familyChanged=!data||isUln(s)!==isUln(data)||gearKey(s)!==gearKey(data);
  if(familyChanged){motorDirty=editingSpeed=false;loadedPlan='';lastSteps=-1;setUnits(s)}
  const profile=s.configured?['Watterott TMC2209 V2','BIGTREETECH TMC2209 V1.3','ULN2003 · 28BYJ-48'][s.driver]:'Profil fehlt';
  $('activeProfile').textContent=profile;
  $('driverVersion').textContent=profile;
- if((familyChanged||s.rebootNeeded)&&planDirty)$('pr').value=String(s.plan100/speedUnit(s));
+ if((familyChanged||s.rebootNeeded)&&planDirty)loadPlanSpeed(s);
  // Auch Stopp und WLAN-Speichern ändern k. Erst beim Start gilt die gemeldete Fahrt.
  if(!data||busy(s))motorDirty=false;
  if(!motorDirty&&(changed||force||starting)){
@@ -865,7 +916,7 @@ function sync(s,force=false){
 // Nur die lokale Vorschau: flüchtiges Modell ohne Netzwerk und ohne Speicherung.
 const demo = (() => {
  const label='Weihnachtspyramide';
- const s={driver:1,configured:1,rebootNeeded:0,ledOn:1,ledPct:25,pca:1,inside:0,candles:0,sceneI:65,sceneC:80,k:1,time:0,reason:0,dir:1,wheel100:100,done:0,total:0,free:0,restart:0,armed:0,wait:0,deg:90,
+ const s={...gearDefaults,max100:200,driver:1,configured:1,rebootNeeded:0,ledOn:1,ledPct:25,pca:1,inside:0,candles:0,sceneI:65,sceneC:80,k:1,time:0,reason:0,dir:1,wheel100:100,done:0,total:0,free:0,restart:0,armed:0,wait:0,deg:90,
           fault:0,lan:'',sta:0,ap:1,direct:1,ssid:'',net:0,apname:label,apcurrent:label,
           open:0,public:0,setup:1,maintain:0,me:0,le:0,ms:960,mt:1320,md:127,ls:960,lt:1320,ld:127,pc:255,plan100:100,pd:1,
           utc:0,clock:0,autoRun:0,light:-1,flash:0,glitches:0,ota:0};
@@ -907,7 +958,7 @@ const demo = (() => {
   const now=performance.now();s.time=Math.round(now);
   if(s.reason===1){
    const next=s.free?now:Math.min(now,lastKeep+1600);
-   steps+=s.wheel100/(speedUnit(s)*(isUln(s)?1:wheelRatio))*stepCount(s)*Math.max(0,next-t)/60000;
+   steps+=s.wheel100/(speedUnit(s)*(isUln(s)?1:wheelRatio(s)))*stepCount(s)*Math.max(0,next-t)/60000;
    s.done=Math.floor(steps);
    if(s.total && s.done>=s.total){s.done=s.total;halt(2)}
    else if(!s.free&&now-lastKeep>=1600)halt(4);
@@ -929,7 +980,12 @@ const demo = (() => {
    ok=s.reason!==1&&args.k===s.k&&!s.rebootNeeded&&[0,1,2].includes(args.driver)&&[0,1].includes(args.ledOn)&&args.ledPct>=1&&args.ledPct<=100;
    if(ok){
     if(isUln(s)!==isUln(args))Object.assign(s,{rebootNeeded:1,inside:0,candles:0,pca:0});
-    if(!s.configured||s.driver!==args.driver)Object.assign(s,{armed:0,me:0,restart:0,done:0,total:0});Object.assign(s,{reason:0,configured:1,driver:args.driver,ledOn:args.ledOn,ledPct:args.ledPct});s.k++}
+    const diff=!isUln(args)&&gearKey(s)!==gearKey(args);
+    if(!isUln(args))for(const k of gearKeys)s[k]=args[k];
+    s.max100=isUln(args)?200:gearMax(s);
+    s.wheel100=Math.min(s.max100,s.wheel100);s.plan100=Math.min(s.max100,s.plan100);
+    if(!s.configured||s.driver!==args.driver||diff)Object.assign(s,{armed:0,me:0,restart:0,done:0,total:0});
+    Object.assign(s,{reason:0,configured:1,driver:args.driver,ledOn:args.ledOn,ledPct:args.ledPct});s.k++}
   }else if(op==='start'){
    ok=moveReady(s)&&s.reason!==1&&args.k===s.k;
    if(ok){
@@ -1056,20 +1112,26 @@ const wheelValue=()=>Math.round(speedUnit(data)*Number(rpm.value));
 function decimal(x){return Number(x).toFixed(2).replace('.',',')}
 function setUnits(s){
  const unit=speedUnit(s),uln=isUln(s);
- rpm.min=25/unit;rpm.max=200/unit;rpm.step=5/unit;
+ const ceiling=s.max100||200;
+ $('rpmDown').hidden=$('rpmUp').hidden=uln||ceiling<=200;
+ rpm.min=25/unit;rpm.max=ceiling/unit;rpm.step=5/unit;
  $('rpmMin').textContent=decimal(rpm.min);
  $('rpmMax').textContent=decimal(rpm.max);
  document.querySelector('label[for=rpm]').textContent=$('planUnit').textContent=uln?'Motordrehzahl':'Pyramidendrehzahl';
- $('continuous').textContent=uln?'Drehzahl an der Getriebewelle. Mit Stopp beenden.':'Sollwert für Ø 31,3 / 120 mm. Mit Stopp beenden.';
+ $('continuous').textContent=uln?'Drehzahl an der Getriebewelle. Mit Stopp beenden.':'Übersetzung '+gearText(s)+' · Mit Stopp beenden.';
  $('pr').options.length=0;
- for(let n=25;n<=200;n+=5)$('pr').add(new Option(decimal(n/unit)+' U/min',String(n/unit)));
+ const precise=!uln&&ceiling>1000;
+ $('pr').hidden=precise;
+ $('prExact').hidden=$('prHelp').hidden=!precise;
+ $('prHelp').textContent='0,25 bis '+decimal(ceiling/100)+' U/min in 0,05er-Schritten';
+ if(!precise)for(let n=25;n<=ceiling;n+=5)$('pr').add(new Option(decimal(n/unit)+' U/min',String(n/unit)));
 }
 function setReading(s=data){
  const turns=+rpm.value;
  $('num').textContent=decimal(turns);
- $('wheel').textContent=isUln(s)?'28BYJ-48 · 5 V':'Motor ≈ '+decimal(turns/wheelRatio)+' U/min';
+ $('wheel').textContent=isUln(s)?'28BYJ-48 · 5 V':'Motor ≈ '+decimal(turns*ratio(s))+' U/min';
  rpm.setAttribute('aria-valuetext',decimal(turns)+' Umdrehungen pro Minute an der '+(isUln(s)?'Getriebewelle':'Pyramide'));
- rpm.parentNode.style.setProperty('--v',(turns*speedUnit(s)-25)*100/175+'%');
+ rpm.parentNode.style.setProperty('--v',((turns*speedUnit(s)-25)*100/Math.max(1,(s&&s.max100||200)-25))+'%');
 }
 setReading();
 rpm.oninput=()=>{if(!busy(data))motorDirty=true;editingSpeed=true;setReading()};
@@ -1078,6 +1140,12 @@ rpm.onchange=()=>{
  if(data&&data.reason===1&&data.free&&online&&!pending&&wheelValue()!==data.wheel100)exchange('speed',{wheel100:wheelValue()});
 };
 rpm.onblur=()=>{editingSpeed=false};
+for(const [id,d] of [['rpmDown',-1],['rpmUp',1]])$(id).onclick=()=>{
+ if(rpm.disabled)return;
+ const old=rpm.value;
+ if(d<0)rpm.stepDown();else rpm.stepUp();
+ if(rpm.value!==old){rpm.oninput();rpm.onchange()}
+};
 function editMotor(){motorDirty=true;render()}
 deg.oninput=editMotor;deg.onfocus=()=>deg.select();
 for(let b of presets)b.onclick=()=>{deg.value=b.dataset.angle;editMotor()};
@@ -1319,6 +1387,10 @@ for(const id of ['md','ld'])days.forEach((name,i)=>{
 });
 
 for(let n=4;n<24;n++)$('pc').add(new Option(irNames[n],n));
+function loadPlanSpeed(s){
+ $('pr').value=String(s.plan100/speedUnit(s));
+ $('prExact').value=decimal(s.plan100/speedUnit(s));
+}
 function loadProgram(s){
  const key=[s.me,s.ms,s.mt,s.md,s.le,s.ls,s.lt,s.ld,s.plan100,s.pd,s.pc].join('/');
  if(planDirty||loadedPlan===key||s.me==null)return;
@@ -1327,7 +1399,7 @@ function loadProgram(s){
   for(const t of ['s','t'])$(p+t).value=timeText(s[p+t]);
   for(const b of $(p+'d').children)b.setAttribute('aria-pressed',String(!!(s[p+'d']&(1<<b.dataset.day))));
  }
- $('pr').value=String(s.plan100/speedUnit(s));
+ loadPlanSpeed(s);
  for(const id of ['pd','pc'])$(id).value=s[id];
  loadedPlan=key;
 }
@@ -1339,15 +1411,65 @@ function planReady(s){
 }
 const driverChoices=Array.from(document.querySelectorAll('input[name=driver]'));
 const statusOn=$('ledOn'),statusPct=$('ledPct');
+const gearInputs=['gearMode','ratioInput','motorDia','wheelDia','motorLimit'].map($);
+
+function loadGear(s){
+ const g={...gearDefaults,...s};
+ $('gearMode').value=g.gearMode;
+ $('motorLimit').value=g.motorLimit;
+ $('ratioInput').value=String(g.ratio1000/1000).replace('.',',');
+ $('motorDia').value=String(g.motor10/10).replace('.',',');
+ $('wheelDia').value=String(g.wheel10/10).replace('.',',');
+}
+function readGear(s,ready,tmc){
+ const g={...gearDefaults};
+ if(s)for(const k of gearKeys)g[k]=s[k]??gearDefaults[k];
+ $('gearBox').hidden=!tmc;
+ for(const el of gearInputs){el.disabled=!ready||!tmc;el.removeAttribute('aria-invalid')}
+ if(!tmc)return {fields:{},changed:false,error:''};
+ g.gearMode=+$('gearMode').value;g.motorLimit=+$('motorLimit').value;
+ const direct=g.gearMode===1,discs=g.gearMode===2;
+ $('ratioField').hidden=!direct;$('discFields').hidden=!discs;
+ $('gearHelp').textContent=direct?'Bei 4 : 1 gib 4 ein. Zulässig sind 0,25 bis 30 mit bis zu drei Nachkommastellen.':
+ discs?'Wirksame Durchmesser beider Scheiben eingeben. Bei Zahnriemen kannst du stattdessen die Zähnezahlen ins Verhältnis setzen.':
+ 'Außen-Ø 31,3 und 120 mm. Berechnet mit den bisherigen Wirkdurchmessern von 29,6 und 118,3 mm.';
+ let error='';
+ function input(id,digits,min,max){
+  const el=$(id),v=el.value.trim().replace(',','.');
+  if(!/^\d+(?:\.\d+)?$/.test(v)||(v.split('.')[1]||'').length>digits||+v<min||+v>max){
+   el.setAttribute('aria-invalid','true');
+   error=digits===3?'Verhältnis von 0,25 bis 30 eingeben, z. B. 4 oder 3,85.':'Jeweils 1 bis 1.000 mm mit höchstens einer Nachkommastelle eingeben.';
+   return 0;
+  }
+  return Math.round(+v*10**digits);
+ }
+ if(direct)g.ratio1000=input('ratioInput',3,0.25,30);
+ if(discs){g.motor10=input('motorDia',1,1,1000);g.wheel10=input('wheelDia',1,1,1000)}
+ if(!error&&(ratio(g)<.25||ratio(g)>30))error='Das Verhältnis muss zwischen 0,25 : 1 und 30 : 1 liegen.';
+ if(!/^\d{1,3}$/.test($('motorLimit').value.trim())||g.motorLimit<1||g.motorLimit>120){
+  $('motorLimit').setAttribute('aria-invalid','true');
+  error='Max. Motordrehzahl als ganze Zahl von 1 bis 120 eingeben.';
+ }
+ if(!error&&gearMax(g)<25)error='Für 0,25 U/min an der Pyramide braucht der Motor hier mindestens '+Math.ceil(ratio(g)/4)+' U/min.';
+ const changed=!!s&&gearKey(g)!==gearKey(s);
+ $('gearResult').parentNode.parentNode.classList.toggle('invalid',!!error);
+ $('gearResult').textContent=error?'Eingabe prüfen':gearText(g);
+ $('gearOutput').textContent=error||'Pyramide bis '+decimal(gearMax(g)/100)+' U/min';
+ const cap=gearMax(g);
+ $('gearWarning').hidden=!changed||!!error;
+ $('gearWarning').textContent=(s&&g.motorLimit>s.motorLimit?'Die Motorgrenze steigt auf '+g.motorLimit+' U/min. Die Steuerung erkennt keine mechanische Überlastung. ':'')+'Beim Speichern werden Wiederanlauf und Motorzeitplan ausgeschaltet.'+
+  (s&&(s.wheel100>cap||s.plan100>cap)?' Höhere Sollwerte sinken auf '+decimal(cap/100)+' U/min.':'');
+ return {fields:g,changed,error};
+}
 let hardwareKey='';
 function loadHardware(s){
- const key=[s.configured,s.driver,s.ledOn,s.ledPct,s.rebootNeeded].join('/');
+ const key=[s.configured,s.driver,s.ledOn,s.ledPct,s.rebootNeeded,gearKey(s)].join('/');
  if(hardwareKey===key)return;
  if(hardwareKey){
   reply('hwMsg','');
-  if(!s.configured||data&&s.driver!==data.driver){restart.checked=false;$('me').checked=!!s.me}
+  if(!s.configured||data&&(s.driver!==data.driver||gearKey(s)!==gearKey(data))){restart.checked=false;$('me').checked=!!s.me}
  }
- hardwareKey=key;
+ hardwareKey=key;loadGear(s);
  for(const el of driverChoices)el.checked=!!s.configured&&+el.value===s.driver;
  statusOn.checked=!!s.ledOn;
  statusPct.value=s.ledPct;
@@ -1382,10 +1504,11 @@ function hardwareView(s){
  $('ledPctValue').textContent=f.ledPct+' %';
  statusPct.parentNode.style.setProperty('--v',(f.ledPct-1)*100/99+'%');
  statusPct.setAttribute('aria-valuetext',f.ledPct+' Prozent');
- $('saveHardware').disabled=!ready||f.driver<0||!!(s&&s.configured&&f.driver===s.driver&&f.ledOn===s.ledOn&&f.ledPct===s.ledPct);
+ const gear=readGear(s,ready,f.driver>=0&&!uln);
+ $('saveHardware').disabled=!ready||f.driver<0||!!gear.error||!!(!gear.changed&&s&&s.configured&&f.driver===s.driver&&f.ledOn===s.ledOn&&f.ledPct===s.ledPct);
  $('saveHardware').textContent=s&&!s.configured?'Profil bestätigen und speichern':'Einstellungen speichern';
 }
-for(const el of [...driverChoices,statusOn,statusPct])el.oninput=el.onchange=()=>{
+for(const el of [...driverChoices,statusOn,statusPct,...gearInputs])el.oninput=el.onchange=()=>{
  hardwareView(data);
  reply('hwMsg',!$('saveHardware').disabled?'Änderungen noch nicht gespeichert.':'');
 };
@@ -1393,7 +1516,10 @@ $('saveHardware').onclick=()=>{
  if(!planReady(data)||$('saveHardware').disabled)return;
  const f=hardwareFields();
  if((!data.configured||isUln(data)!==isUln(f))&&!window.confirm(!data.configured&&isUln(f)?'Ist ein ULN2003 ohne PCA9685 angeschlossen? Motorstecker und externe Netzteile müssen getrennt sein. Nur USB verwenden. Profil speichern?':'Sind alle Module abgeklemmt und ist nur der NodeMCU über USB angeschlossen? Vor dem Umstecken auch USB abziehen. Profil speichern?'))return;
- exchange('hardware',f);
+ const g=readGear(data,true,f.driver!==2);
+ if(g.error)return;
+ if(g.changed&&data.configured&&data.driver===f.driver&&(data.me||data.restart||g.fields.motorLimit>data.motorLimit||data.wheel100>gearMax(g.fields)||data.plan100>gearMax(g.fields))&&!window.confirm($('gearWarning').textContent+' Einstellungen speichern?'))return;
+ exchange('hardware',{...f,...g.fields});
 };
 function summary(s,p){
  if(!s[p+'e'])return 'Zeitplan aus';
@@ -1441,7 +1567,16 @@ $('lampOn').onclick=()=>{if(planReady(data))exchange('lamp',{light:1})};
 $('lampOff').onclick=()=>{if(planReady(data))exchange('lamp',{light:0})};
 $('saveProgram').onclick=()=>{
  if(!planReady(data))return;
- const f={plan100:Math.round(speedUnit(data)*Number($('pr').value)),pd:+$('pd').value,pc:+$('pc').value};
+ const field=$('prExact'), raw=field.value.trim().replace(',','.');
+ let plan100=Math.round(speedUnit(data)*Number($('pr').value));
+ if(!field.hidden){
+  plan100=Math.round(Number(raw)*100);
+  if(!/^\d+(?:\.\d{1,2})?$/.test(raw)||plan100<25||plan100>data.max100||plan100%5){
+   if($('me').checked){field.focus();return reply('planMsg',$('prHelp').textContent+' eingeben.','warn')}
+   plan100=data.plan100;
+  }
+ }
+ const f={plan100,pd:+$('pd').value,pc:+$('pc').value};
  for(const p of ['m','l']){
   f[p+'e']=Number($(p+'e').checked);
   const title=p==='m'?'den Motor':'das Licht';
@@ -1475,7 +1610,7 @@ function updateView(s){
 $('ghCheck').onclick=()=>{
  if(!planReady(data)||anonymous(data))return;
  demoChecked=true;
- $('ghVersion').textContent='Beispiel · Version 1.10.1 verfügbar';
+ $('ghVersion').textContent='Beispiel · Version 1.10.2 verfügbar';
  $('ghNotes').textContent='Hier stehen die Änderungen der nächsten Version. Die echte Steuerung prüft die CMU-Datei vor der Installation.';
  reply('ghMessage','Simulation abgeschlossen. Es wurden keine Dateien abgerufen.','ok');
  updateView(data);

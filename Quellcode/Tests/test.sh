@@ -14,3 +14,9 @@ g++ -Imock -std=c++17 -Wall -O2 hardware.cpp -o hardware
 
 g++ -Imock -std=c++17 -Wall -O2 uln.cpp -o uln
 ./uln | tee uln.log
+
+g++ -Imock -std=c++17 -Wall -O2 factory.cpp -o factory-test
+./factory-test | tee factory.log
+
+g++ -Imock -std=c++17 -Wall -O2 transmission.cpp -o transmission-test
+./transmission-test | tee transmission.log

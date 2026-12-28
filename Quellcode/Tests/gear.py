@@ -1,0 +1,92 @@
+"""Eingaben, Grenzwerte und Riemenantrieb in Chromium und am Firmwaremodell."""
+from pathlib import Path
+src=(Path(__file__).parent/'phone.py').read_text()
+exec(src[:src.index('with sync_playwright() as p:')])
+from playwright.sync_api import expect
+with sync_playwright() as pw:
+ browser=run(pw)
+ for demo in (True,False):
+  page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,offline=demo)
+  page.set_default_timeout(5500)
+  errors=[]
+  page.on('pageerror',lambda e: errors.append(str(e)))
+  page.on('dialog',lambda dialog:dialog.accept())
+  if demo:page.goto((Path.cwd().parent.parent/'Vorschau.html').as_uri())
+  else:
+   page.route('**/*',mock)
+   page.goto('http://192.168.4.1/')
+  def el(i):return page.locator('#'+i)
+  def tap(i):el(i).tap()
+  def save():
+   expect(el('saveHardware')).to_be_enabled()
+   tap('saveHardware')
+   expect(el('hwMsg')).to_contain_text('gespeichert')
+   expect(el('saveHardware')).to_be_disabled()
+  def speed(v):el('rpm').evaluate("e=>{e.value='"+v+"';e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}")
+  expect(el('mode')).to_have_text('Bereit')
+  speed('1.95')
+  expect(el('wheel')).to_have_text('Motor ≈ 7,79 U/min')
+  tap('tabSettings')
+  expect(el('motorLimit')).to_have_value('8')
+  el('gearMode').select_option('1')
+  for limit in ['','0','-1','1,5','121','abc']:
+   el('motorLimit').fill(limit)
+   expect(el('saveHardware')).to_be_disabled()
+  el('motorLimit').fill('23')
+  for val in ['','0.2','3.1234','-1','31','1..2']:
+   el('ratioInput').fill(val)
+   expect(el('saveHardware')).to_be_disabled()
+  el('ratioInput').fill('4,0')
+  expect(el('gearOutput')).to_contain_text('5,75 U/min')
+  save()
+  tap('tabMotor')
+  expect(el('rpmMax')).to_have_text('5,75')
+  speed('5.75');expect(el('wheel')).to_contain_text('23,00')
+  tap('rpmDown');expect(el('num')).to_have_text('5,70')
+  tap('rpmUp');expect(el('num')).to_have_text('5,75')
+  tap('endless');tap('free');tap('right');expect(el('mode')).to_have_text('Rechtslauf')
+  tap('tabSettings');expect(el('motorLimit')).to_be_disabled()
+  tap('stop');expect(el('motorLimit')).to_be_enabled()
+  el('gearMode').select_option('2')
+  el('motorDia').fill('0');expect(el('saveHardware')).to_be_disabled()
+  el('motorDia').fill('25,0');el('wheelDia').fill('125.0')
+  el('motorLimit').fill('120')
+  expect(el('gearResult')).to_have_text('5 : 1')
+  expect(el('gearOutput')).to_contain_text('24,00')
+  for w,h in [(320,568),(360,640),(390,844),(412,920),(1280,800)]:
+   page.set_viewport_size(dict(width=w,height=h))
+   assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+  page.set_viewport_size(dict(width=390,height=844))
+  save()
+  if not demo:
+   lib.reboot(0);page.reload()
+   expect(el('mode')).to_have_text('Bereit')
+   tap('tabSettings')
+   expect(el('motorLimit')).to_have_value('120')
+   expect(el('gearMode')).to_have_value('2')
+   expect(el('gearResult')).to_have_text('5 : 1')
+  el('gearBox').screenshot(path='gears-'+str(demo)+'.png')
+  page.screenshot(path='settings-'+str(demo)+'.png',full_page=True)
+  tap('tabMotor');expect(el('rpmMax')).to_have_text('24,00')
+  speed('24');expect(el('wheel')).to_contain_text('120,00')
+  for w,h in [(320,568),(360,640),(390,844)]:
+   page.set_viewport_size(dict(width=w,height=h))
+   assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+   assert el('stop').bounding_box()['y']+el('stop').bounding_box()['height']<=h
+  page.screenshot(path='motor-'+str(demo)+'.png',full_page=True)
+  tap('tabTime');tap('me')
+  expect(el('prExact')).to_be_visible()
+  el('prExact').fill('24,05');tap('saveProgram')
+  expect(el('planMsg')).to_contain_text('0,05')
+  el('prExact').fill('21,55');tap('saveProgram')
+  expect(el('planMsg')).to_contain_text('gespeichert')
+  if not demo: assert calls[-1][1]['plan100']==2155 and calls[-1][1]['me']
+  tap('tabSettings');el('motorLimit').fill('8');save()
+  tap('tabTime');expect(el('me')).not_to_be_checked()
+  tap('me');expect(el('pr')).to_have_value('1.6')
+  tap('tabMotor');expect(el('rpmMax')).to_have_text('1,60')
+  if not demo: assert calls[-1][1]['plan100']==160 and calls[-1][1]['wheel100']==160
+  assert not errors,errors
+  print('PASS',('offline' if demo else 'ESP simulator'),'direct ratio and effective diameters, invalid entries, user limit 23 and 120, disarm, cap, schedule, stop, small displays')
+  page.close()
+ browser.close()

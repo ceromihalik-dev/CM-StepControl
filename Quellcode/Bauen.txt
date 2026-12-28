@@ -1,11 +1,11 @@
-﻿CM StepControl 1.10.0  |  Nachbau und Tests
+﻿CM StepControl 1.10.2  |  Nachbau und Tests
 
 Aus dem Verzeichnis Quellcode, Arduino CLI 1.6.1 mit ESP8266-Core 3.1.2,
 NodeMCU 1.0, ESP-12E, 4 MB / 2 MB FS, DIO 40 MHz, CPU 80 MHz.
 
 python3 -B embed_plans.py --check
 arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --output-dir build CM_StepControl
-python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.10.0.cmu
+python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.10.2.cmu
 
 Die BIN im Hauptverzeichnis entspricht der kompilierten Datei. Für das
 Einzelsetup die neue BIN als ../CM_StepControl.bin ablegen. Danach mit
@@ -16,10 +16,15 @@ und die BIN. Das Web-Update enthält einen 48-Byte-Kopf und dieselbe BIN.
 Kein Dateisystem mounten oder hochladen. Reservierte Flash-Sektoren
 0x3F7000 für die USB-Profilauswahl, 0x3F8000 und 0x3F9000 für die beiden
 Einstellungsblöcke. Der USB-Import quittiert die Übernahme einmalig.
+Der USB-Reset beschränkt sich auf diese drei Sektoren. Die Firmware
+setzt beim Reset über FLASH zuerst die Markierung CMRESET1 ab Offset
+0x10 des Profilsektors. Sie prüft beide gelöschten Einstellungsblöcke
+und löscht den Profilsektor zuletzt. Tests/test.sh prüft Unterbrechungen
+und den Wiederanlauf. Siehe InstallProfile.h und Settings.h.
 Das Web-Update übernimmt ein vorhandenes Profil. Bei alten Daten ohne
 Profil ist in der Bedienoberfläche eine ausdrückliche Auswahl erforderlich.
 Neue CMU-Kennung mit „D7-PROFILES“ hinter dem alten Zielpräfix. Der
-Web-Updater 1.10.0 weist die alte D4-Firmware zurück.
+Web-Updater 1.10.2 weist die alte D4-Firmware zurück.
 
 Hosttests mit Bash, Python 3, g++ (C++17) und OpenSSL-Headern
 
@@ -29,17 +34,21 @@ python3 -B Tests/pyramid.py
 bash storeqa/test.sh
 bash netqa/test.sh
 bash irqa/test.sh
-bash updateqa/test.sh ../CM-StepControl-1.10.0.cmu
+bash updateqa/test.sh ../CM-StepControl-1.10.2.cmu
 
-Die Gegenproben mit 1.4.0, 1.7.0, 1.8.0 und 1.9.0 verwenden die unveränderten
-updateqa-Verzeichnisse und Header der jeweiligen früheren Pakete. Das
-optionale zweite Argument bei updateqa/test.sh ist eine abzulehnende
-alte Datei, etwa die CMU aus 1.7.0.
+Die Gegenprobe mit 1.10.1 verwendet die unveränderte updateqa-Suite dieser
+Version und die neue CMU. Der zweite Parameter von updateqa/test.sh ist
+optional. Er kann auf ein abzulehnendes Archiv im früheren D4-Format zeigen.
+Mit dem Originalverzeichnis der Vorgängerversion lassen sich zusätzlich
+216 Flash-Abbilder aus 1.10.1 gegen das neue Format testen.
+
+bash storeqa/test.sh ../../CM-StepControl-1.10.1/Quellcode/CM_StepControl
 
 Browserprüfungen nach Tests/test.sh mit Python Playwright und Chromium.
 CHROMIUM kann auf die installierte ausführbare Chromium-Datei zeigen.
 
 python3 -B Tests/hardware.py
+python3 -B Tests/gear.py
 python3 -B Tests/licht.py
 python3 -B Tests/phone.py
 python3 -B Tests/dauerlauf.py
@@ -60,9 +69,20 @@ enthält die Helligkeit in Prozent.
 POST /api mit op=hardware, k, at, driver (0 Watterott, 1 BIGTREETECH, 2 ULN),
 ledOn (0 oder 1), ledPct (1 bis 100) und Header X-Step mit Wert 1. Ausschließlich
 im Stillstand über einen autorisierten Zugang. Die Antwort enthält zusätzlich
-configured und rebootNeeded. wheel100 und plan100 werden im TMC-Profil durch
-100 geteilt, im ULN-Profil durch 25. Die zulässigen Rohwerte reichen von 25
-bis 200 in Fünferschritten. Der Motorwinkel deg ist in Grad angegeben.
+configured und rebootNeeded. Für TMC2209 sind wheel100 und plan100
+Hundertstel der Pyramidendrehzahl, beim ULN2003 die 25-fache Motordrehzahl.
+Die gültigen Werte liegen zwischen 25 und max100 auf einem Fünferraster.
+Der Winkel deg bezieht sich auf die Motorwelle.
+
+Die optionale Gruppe gearMode, motor10, wheel10, ratio1000, motorLimit muss
+vollständig vorliegen. gearMode 0 steht für 1183/296 wie in 1.10.1, 1 für
+ratio1000/1000 und 2 für wheel10/motor10. Die Durchmesser sind in Zehntel
+Millimeter angegeben. motorLimit bezeichnet ganze U/min von 1 bis 120.
+Die Steuerung prüft die Grenze auch bei Start, Live-Änderung und Zeitplan.
+Format 7 behält die ersten 420 Bytes der V6-Datensätze bei. Die zusätzlichen
+12 Bytes enthalten Antriebsdaten und die oberen Bytes der beiden Sollwerte.
+Die CRC beginnt an Offset 432. Datensätze der Formate 1 bis 6 sind lesbar.
+Ältere Firmware kann nach dem ersten Speichern das neue Format nicht lesen.
 
 Anschlusspläne
 
@@ -85,8 +105,8 @@ Die Version in Firmware, Weboberfläche, Vorschau, Plänen, Setup und den
 Tests gemeinsam erhöhen. Firmware, CMU und Setup neu bauen. esptool.exe für
 den Selbstbau wie in ../tools/Herkunft.txt beschrieben bereitstellen.
 
-python3 -B make_release.py --version 1.10.0 --notes "Kurzer Hinweis zur Version"
-python3 -B make_release.py --check --version 1.10.0
+python3 -B make_release.py --version 1.10.2 --notes "Kurzer Hinweis zur Version"
+python3 -B make_release.py --check --version 1.10.2
 
 Zum reinen Prüfen der bestehenden Dateien nur den zweiten Befehl ausführen.
 Die Prüfung vergleicht Firmware, CMU, Setup und die exakten Manifestdaten.

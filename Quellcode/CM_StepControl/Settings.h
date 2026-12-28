@@ -13,13 +13,14 @@ struct Settings {
   char apkey[64], ssid[33], psk[64];
   bool sta, freeRun, restart, armed;
   int8_t dir;
-  uint8_t wheel100;
+  uint16_t wheel100;
   uint16_t deg;
   char apname[33];
   bool openAP, openControls;
   uint8_t irProfile;
   uint32_t irCodes[48];
   Program plan=defaultProgram();
+  PyramidSpeed::Gear gear{};
   uint8_t sceneI=65,sceneC=80;
   uint8_t driver=DriverProfile::WatterottV2,ledPct=25;
   bool ledOn=true,configured=false;
@@ -59,39 +60,53 @@ class SettingsStore {
     uint16_t motorStart,motorStop,lightStart,lightStop;
     uint8_t motorDays,lightDays,enabled,wheel100,right,color,reserved[2];
   };
+  // V7 belässt die niederwertigen Bytes der beiden Sollwerte an ihren
+  // bisherigen Positionen. Keine compilerabhängigen Gear-Felder im Flash.
+  struct SavedGear {
+    uint16_t motor10, wheel10, ratio1000;
+    uint8_t mode, limit, wheelHigh, planHigh;
+    uint16_t reserved;
+  };
   struct Record {
     Prefix p;
     char apname[33];
     uint8_t irProfile, reserved[2];
     uint32_t irCodes[48];
     SavedPlan plan;
+    SavedGear gear;
     Tail end;
   };
   static_assert(sizeof(Prefix)==176 && offsetof(Prefix,version)==174 &&
                 sizeof(Tail)==12 && sizeof(SavedPlan)==16 &&
-                offsetof(Record,plan)==404 && offsetof(Record,end)==420 &&
-                sizeof(Record)==432, "Datensatzformat");
+                offsetof(Record,plan)==404 && offsetof(Record,gear)==420 &&
+                sizeof(SavedGear)==12 && offsetof(Record,end)==432 &&
+                sizeof(Record)==444, "Datensatzformat");
   static constexpr uint32_t openMark=0xffffffffu;
   enum State : uint8_t { Blank, Broken, Old, Active };
   int8_t current=-1;
   uint32_t sequence=0;
-  uint16_t version=6;
+  static constexpr uint16_t currentVersion=7;
+  uint16_t version=currentVersion;
   bool writable=false, healthy=false, cleanSecond=false;
   // Lesepuffer auch zum Schreiben und Vergleichen verwenden. Dadurch wächst
-  // der kleine ESP8266-Stack beim Aufruf aus dem HTTP-Handler nicht um 864 B.
+  // der kleine ESP8266-Stack beim Aufruf aus dem HTTP-Handler nicht um 888 B.
   Record buf[2]{};
 
+public:
   static bool layoutOK() {
     return FS_start==0x40400000u && FS_end==0x405FA000u &&
            EEPROM_start==0x405FB000u && ESP.getFlashChipSize()==0x400000u &&
            ESP.getFlashChipRealSize()==0x400000u;
   }
+private:
   static uint32_t address(unsigned slot) { return base+slot*sector; }
   static bool read(unsigned slot, Record& r) {
     return ESP.flashRead(address(slot),reinterpret_cast<uint32_t*>(&r),sizeof(r));
   }
   static size_t tailAt(uint16_t ver) {
-    return ver==1 ? sizeof(Prefix) : (ver==2 ? offsetof(Record,plan) : offsetof(Record,end));
+    if(ver==1) return sizeof(Prefix);
+    if(ver==2) return offsetof(Record,plan);
+    return ver<7 ? offsetof(Record,gear) : offsetof(Record,end);
   }
   static Tail tail(const Record& r) {
     Tail value;
@@ -129,7 +144,9 @@ class SettingsStore {
       uint8_t ch=s.apkey[i];
       if(ch<32 || ch>126) return false;
     }
-    return (s.dir==1 || s.dir==-1) && PyramidSpeed::valid(s.wheel100) && s.deg<=3600 &&
+    const bool uln=s.driver==DriverProfile::ULN2003;
+    return (s.dir==1 || s.dir==-1) && s.deg<=3600 && PyramidSpeed::validGear(s.gear) &&
+      PyramidSpeed::valid(s.wheel100,s.gear,uln) && PyramidSpeed::valid(s.plan.wheel100,s.gear,uln) &&
       (!s.armed || s.restart) && (!s.restart || s.freeRun) && validProgram(s.plan);
   }
   static void unpack(const Record& r,Settings& s) {
@@ -165,6 +182,13 @@ class SettingsStore {
       s.plan.light=TimeWindow{t.lightStart,t.lightStop,t.lightDays,bool(t.enabled&2)};
       s.plan.wheel100=p.version<5 ? PyramidSpeed::fromMotor(t.wheel100) : t.wheel100; s.plan.dir=t.right ? 1 : -1; s.plan.color=t.color;
     }
+    if(p.version>=7){
+      const auto& g=r.gear;
+      s.gear.motor10=g.motor10; s.gear.wheel10=g.wheel10;
+      s.gear.ratio1000=g.ratio1000; s.gear.mode=g.mode; s.gear.limit=g.limit;
+      s.wheel100|=uint16_t(g.wheelHigh)<<8;
+      s.plan.wheel100|=uint16_t(g.planHigh)<<8;
+    }
   }
   static State classify(const Record& r) {
     const Prefix& p=r.p;
@@ -173,7 +197,7 @@ class SettingsStore {
       for(size_t i=0;i<sizeof(r);++i) if(bytes[i]!=0xff) return Broken;
       return Blank;
     }
-    if(p.version<1 || p.version>6) return Broken;
+    if(p.version<1 || p.version>currentVersion) return Broken;
     const bool old=p.version==1;
     const Tail end=tail(r);
     if(end.commit!=sealed || p.right>1 || (p.flags&(old?0xf0:0xc0)) ||
@@ -182,6 +206,9 @@ class SettingsStore {
         (p.version<6 ? (r.plan.reserved[0] || r.plan.reserved[1]) : (r.plan.reserved[0]&0xf0)))) return Broken;
     Settings s{};
     unpack(r,s);
+    if(p.version<7){
+      if(!PyramidSpeed::validLegacy(s.wheel100) || !PyramidSpeed::validLegacy(s.plan.wheel100)) return Broken;
+    }else if(r.gear.reserved) return Broken;
     if(!valid(s)) return Broken;
     return end.retired==openMark ? Active : Old;
   }
@@ -191,6 +218,7 @@ class SettingsStore {
       a.armed==b.armed && a.dir==b.dir && a.wheel100==b.wheel100 && a.deg==b.deg &&
       a.openAP==b.openAP && a.openControls==b.openControls && a.irProfile==b.irProfile &&
       a.sceneI==b.sceneI && a.sceneC==b.sceneC && sameProgram(a.plan,b.plan) &&
+      PyramidSpeed::sameGear(a.gear,b.gear) &&
       !memcmp(a.irCodes,b.irCodes,sizeof(a.irCodes)) && !strcmp(a.apname,b.apname) &&
       !strcmp(a.apkey,b.apkey) && !strcmp(a.ssid,b.ssid) && !strcmp(a.psk,b.psk);
   }
@@ -206,11 +234,11 @@ public:
   Settings cfg=defaultSettings();
 
   // Nur die erste Übernahme eines intakten 1.1.0-Datensatzes schreibt beim
-  // Laden. Datensätze von 1.2.0 bis 1.7.0 werden beim ersten Speichern
-  // umgestellt. Ein älterer Startauftrag wird beim Laden nie ausgeführt.
+  // Laden. Version 1.2.0 bis 1.10.1 wird erst beim Speichern umgestellt. Die
+  // bisherige Übersetzung bleibt über die Standardwerte von Gear erhalten.
   bool load() {
     cfg=defaultSettings(); current=-1; sequence=0;
-    writable=false; healthy=false; cleanSecond=false; version=6;
+    writable=false; healthy=false; cleanSecond=false; version=currentVersion;
     if(!layoutOK() || !read(0,buf[0]) || !read(1,buf[1])) return false;
     writable=true;
     const State st[2]={classify(buf[0]),classify(buf[1])};
@@ -250,7 +278,7 @@ public:
   // Nur bei Bedienereignissen oder am Fahrtende schreiben, nicht pro Schritt.
   bool save(const Settings& s) {
     if(!writable || !valid(s)) return false;
-    if(healthy && version==6 && same(s,cfg)) return true;
+    if(healthy && version==currentVersion && same(s,cfg)) return true;
     healthy=false;
     Record& r=buf[0]; Record& check=buf[1];
     memset(&r,0,sizeof(r));
@@ -259,14 +287,16 @@ public:
     strcpy(p.apkey,s.apkey); strcpy(p.ssid,s.ssid); strcpy(p.psk,s.psk);
     p.flags=(s.sta?1:0)|(s.freeRun?2:0)|(s.restart?4:0)|(s.armed?8:0)|
             (s.openAP?16:0)|(s.openControls?32:0);
-    p.right=s.dir>0; p.wheel100=s.wheel100; p.deg=s.deg; p.version=6;
+    p.right=s.dir>0; p.wheel100=uint8_t(s.wheel100); p.deg=s.deg; p.version=currentVersion;
     strcpy(r.apname,s.apname); r.irProfile=s.irProfile;
     r.reserved[0]=s.sceneI+1; r.reserved[1]=s.sceneC+1;
     memcpy(r.irCodes,s.irCodes,sizeof(r.irCodes));
     const Program& t=s.plan;
     r.plan=SavedPlan{t.motor.start,t.motor.stop,t.light.start,t.light.stop,
       t.motor.days,t.light.days,uint8_t((t.motor.enabled?1:0)|(t.light.enabled?2:0)),
-      t.wheel100,uint8_t(t.dir>0),t.color,{uint8_t(s.driver|(s.ledOn?4:0)|(s.configured?8:0)),s.ledPct}};
+      uint8_t(t.wheel100),uint8_t(t.dir>0),t.color,{uint8_t(s.driver|(s.ledOn?4:0)|(s.configured?8:0)),s.ledPct}};
+    r.gear=SavedGear{s.gear.motor10,s.gear.wheel10,s.gear.ratio1000,s.gear.mode,s.gear.limit,
+      uint8_t(s.wheel100>>8),uint8_t(t.wheel100>>8),0};
     r.end.check=crc32(&r,offsetof(Record,end));
     r.end.commit=sealed; r.end.retired=openMark;
     if(current>=0 && !retire(current,version)) return false;
@@ -281,11 +311,11 @@ public:
        check.end.commit!=openMark || check.end.retired!=openMark) return false;
     if(!ESP.flashWrite(at+pre,&r.end.commit,4) || !read(target,check) ||
        memcmp(&check,&r,sizeof(r))!=0) {
-      retire(target,6);
+      retire(target,currentVersion);
       return false;
     }
     unpack(r,cfg);
-    sequence=p.seq; current=target; healthy=true; version=6;
+    sequence=p.seq; current=target; healthy=true; version=currentVersion;
     return true;
   }
 };

@@ -1,8 +1,37 @@
-﻿CM StepControl 1.10.0  |  Weihnachtspyramide  |  28.12.2026
+﻿CM StepControl 1.10.2  |  Weihnachtspyramide  |  28.12.2026
 NodeMCU V3, ESP8266, 4 MB
 
-Zuerst CM-StepControl-1.10.0-Kurzanleitung.pdf lesen.
+Zuerst CM-StepControl-1.10.2-Kurzanleitung.pdf lesen.
 
+RIEMENANTRIEB BEI TMC2209
+Siehe Seite 4 der Kurzanleitung. Das lokale Update ist auf Seite 5 erklärt.
+Zuerst den Motor stoppen, dann Einstellungen → Riemenantrieb öffnen.
+Für die bisherigen Scheiben ist keine Eingabe nötig. Für eine andere
+Übersetzung entweder die Motorumdrehungen pro Pyramidenumdrehung oder
+beide Wirkdurchmesser eingeben. Die Maximaldrehzahl des Motors ist ein
+eigenes Zahlenfeld. Zulässig sind 1 bis 120 U/min in ganzen Schritten.
+Ab Werk sind es 8 U/min. Die zulässige Drehzahl der Mechanik ist unbekannt.
+Langsam beginnen. Bei Vibrationen, Blockieren oder Schrittverlusten stoppen.
+Nach dem Ändern den Motorzeitplan und den Wiederanlauf prüfen.
+Ein Werksreset ist für das Update von 1.10.1 nicht erforderlich.
+
+WERKSEINSTELLUNGEN
+Für den USB-Reset nur den NodeMCU mit dem PC verbinden. Zunächst den Motor
+stoppen, das Netzteil und USB abziehen. Alle Module und Leitungen trennen.
+USB-Datenkabel einstecken. Im Setup den COM-Port wählen, die Sicherung
+aktiviert lassen und auf „Werkseinstellungen“ klicken. Beide Rückfragen
+prüfen und bestätigen. Die installierte Firmware bleibt erhalten.
+Unterstützt werden die Originalversionen 1.8.0, 1.9.0, 1.10.0, 1.10.1 und 1.10.2.
+Danach WLAN, Treiberprofil, eigene IR-Codes und Zeitpläne neu einrichten.
+Eine normale Aktualisierung braucht keinen Reset. Siehe Kurzanleitung S. 2.
+
+ULEGQIN BX156
+Für einen vieradrigen NEMA 17 mit 12-V-Netzteil und USB-Wandler den Plan
+auf Seite 6 der PDF verwenden. Eines der TMC2209-Profile auswählen.
+D1 an STEP, D2 an DIR, D5 an EN. Vor dem Anstecken den USB-Ausgang auf
+5,0 V prüfen. Die 12 V dürfen nicht auf den NodeMCU gelangen.
+
+ULN2003
 Bei der grünen ULN2003-Platine mit IN1 bis IN4 und fünfpoligem Stecker
 das Profil „ULN2003 · 28BYJ-48 (5 V)“ wählen. Vorher den Motoraufdruck
 prüfen. Die Versorgungsspannung lässt sich durch die Profilwahl nicht ändern.
@@ -18,8 +47,8 @@ durchsehen, ohne die Einstellungen zu ändern. Eine Leitung antippen, um
 beide Anschlüsse hervorzuheben. Bei fehlendem Profil wird als Beispiel
 der ULN2003 angezeigt. Ein Motorstart schließt den Dialog automatisch.
 Alternativ im Windows-Setup neben dem Treiberprofil auf Anschlusspläne
-klicken oder Anschlussplaene.html offline öffnen. Die fünf Druckseiten
-stehen in CM-StepControl-1.10.0-Anschlussplaene.pdf.
+klicken oder Anschlussplaene.html offline öffnen. CM-StepControl-1.10.2-Anschlussplaene.pdf
+enthält die fünf Druckseiten und zusätzlich den Plan für den BX156.
 
 INSTALLATION
 Motor stoppen. Zeitpläne und automatischen Wiederanlauf deaktivieren.
@@ -29,13 +58,13 @@ Die vier festen Signalleitungen und der IR-Sender dürfen in diesem Fall bleiben
 Bei TMC2209 oder einem Treiberwechsel alle Module vollständig vom ESP trennen.
 Danach ausschließlich den ESP über USB versorgen.
 
-• Windows x64. CM-StepControl-1.10.0-Setup.exe öffnen, COM-Port und Profil
+• Windows x64. CM-StepControl-1.10.2-Setup.exe öffnen, COM-Port und Profil
   auswählen, Sicherung aktiviert lassen und installieren. Die EXE ist
   eigenständig und unsigniert. Das Setup erkennt das Treibermodul nicht.
 • Alternative bei vorhandenem Web-Updater. FLASH etwa 3 Sekunden gedrückt
   halten, loslassen und ins geschützte Geräte-WLAN wechseln. 12 Sekunden
   lösen einen Werksreset aus. Unter http://192.168.4.1 im Reiter WLAN
-  innerhalb von 5 Minuten CM-StepControl-1.10.0.cmu installieren.
+  innerhalb von 5 Minuten CM-StepControl-1.10.2.cmu installieren.
   Bei einer Aktualisierung aus einem alten Stand ohne Treiberprofil anschließend
   „Einstellungen“ öffnen, Profil auswählen, speichern und Hinweis befolgen.
 • Einen der beiden Wege verwenden. USB beim Schreiben und Prüfen gesteckt lassen.
@@ -69,5 +98,3 @@ Die Vorschau verändert kein Gerät. Keine echten Zugangsdaten eintragen.
 Ansichten enthält die Bildschirmfotos von ULN2003 und BIGTREETECH.
 CM_StepControl.bin ist für den direkten Entwickler-Upload, ohne Profilmarker.
 Quellcode/Bauen.txt beschreibt Firmware, Setup und Tests.
-Die Dateien von 1.4.0, CM_Setup.exe und der Ordner Dokumentation gehören zur
-früheren Fassung. Verwende die oben genannten Dateien für 1.10.0.

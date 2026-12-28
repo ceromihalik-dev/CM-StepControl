@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import struct
 
-MARKER = b'CM-StepControl:NodeMCU:4M:OTA1'
+MARKER = b'CM-StepControl:NodeMCU:4M:OTA1:TMC2209\0D7-PROFILES'
 MAGIC = b'CM4OTA1\0'
 HEADER = struct.Struct('<8sII32s')
 

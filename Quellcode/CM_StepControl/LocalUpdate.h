@@ -9,7 +9,7 @@
 // Projektmerkmals (little endian), 32 B SHA-256, dann die unveränderte BIN.
 // Die Prüfsumme schützt vor Übertragungsfehlern. Sie ist keine Signatur.
 // Nur mit physischer Freigabe am Gerät und im geschützten Motor-WLAN verwenden.
-static const char cmUpdateMarker[] PROGMEM = "CM-StepControl:NodeMCU:4M:OTA1";
+static const char cmUpdateMarker[] PROGMEM = "CM-StepControl:NodeMCU:4M:OTA1:TMC2209\0D7-PROFILES";
 
 class LocalUpdate {
   static constexpr size_t headerSize=48, holdBack=16;
@@ -54,7 +54,7 @@ class LocalUpdate {
       return;
     }
     if(!Update.begin(size,U_FLASH)){
-      reject("Update nicht bereit. Motorversorgung ausschalten, NodeMCU neu starten und erneut freigeben.");
+      reject("Update nicht bereit. Nur den getrennten NodeMCU neu starten und erneut freigeben.");
       return;
     }
     owns=true;

@@ -1,4 +1,4 @@
-"""Dauerlauf mit 5 U/min. Echtes Web-UI und Firmware, simulierte Zeit und Pins."""
+"""Dauerlauf mit 1,35 U/min. Echtes Web-UI und Firmware, simulierte Zeit und Pins."""
 import ctypes
 import json
 import os
@@ -19,7 +19,7 @@ for fn in [lib.elapse, lib.pressFlash]:
 assert lib.initDevice() == 0
 source = Path('../CM_StepControl/Page.h').read_text().split('CMWEB(')[1].split(')CMWEB')[0]
 address = 'http://192.168.4.1/'
-headers = {'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}
+headers = {'Content-Security-Policy': "default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}
 errors, calls, pending = [], [], []
 last = time.monotonic()
 
@@ -90,14 +90,14 @@ with sync_playwright() as pw:
     expect(el('planMsg')).to_contain_text('unterschiedliche')
     el('mt').fill('16:03')
     el('ls').fill('16:00');el('lt').fill('16:02')
-    el('pr').select_option('5');el('pd').select_option('-1');el('pc').select_option('4')
+    el('pr').select_option('1.35');el('pd').select_option('-1');el('pc').select_option('4')
     for mask in ['md','ld']:
         for day in (5,6):
             el(mask).locator(f'[data-day="{day}"]').tap()
     page.wait_for_timeout(800)
     tap('saveProgram');expect(el('planMsg')).to_contain_text('gespeichert')
     st=calls[-1][1]
-    assert [st[n] for n in ('md','ld','me','le','ms','mt','ls','lt','pc','pr','pd')]==[31,31,1,1,960,963,960,962,4,5,-1],st
+    assert [st[n] for n in ('md','ld','me','le','ms','mt','ls','lt','pc','plan100','pd')]==[31,31,1,1,960,963,960,962,4,135,-1],st
     page.evaluate('window.scrollTo(0,0)')
     page.screenshot(path='schedule.png',full_page=True)
     for w,h in [(320,568),(360,640),(390,844)]:
@@ -115,7 +115,7 @@ with sync_playwright() as pw:
     device('op=clock&utc='+str(int(dt.timestamp())))
     lib.elapse(12000)
     state=json.loads(lib.call(b'',0))
-    assert state['autoRun'] and state['dir']==-1 and state['rpm']==5 and state['light']==1
+    assert state['autoRun'] and state['dir']==-1 and state['wheel100']==135 and state['light']==1
     lib.elapse(33000)
     page=open_page()
     status('Linkslauf')

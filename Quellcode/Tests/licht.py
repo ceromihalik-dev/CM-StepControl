@@ -1,0 +1,56 @@
+from pathlib import Path
+src=(Path(__file__).parent/'phone.py').read_text()
+exec(src[:src.index('with sync_playwright() as p:')])
+from playwright.sync_api import expect
+def observe(page):
+ errors=[]
+ page.on('pageerror',lambda e: errors.append(str(e)))
+ page.set_default_timeout(3900)
+ page.locator('#tabLed').tap()
+ expect(page.locator('#inside')).to_be_enabled()
+ page.locator('#pwmScene').tap()
+ expect(page.locator('#insideValue')).to_have_text('65 %')
+ expect(page.locator('#candlesValue')).to_have_text('80 %')
+ for w in [320,375,410,820]:
+  page.set_viewport_size(dict(width=w,height=850))
+  assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+ page.set_viewport_size(dict(width=390,height=844))
+ page.wait_for_timeout(470)
+ page.screenshot(path='pyramidenlicht.png')
+ page.locator('#inside').evaluate("e=>{e.value=27;e.dispatchEvent(new Event('input'))}")
+ page.wait_for_timeout(370)
+ page.locator('#candles').evaluate("e=>{e.value=99;e.dispatchEvent(new Event('input'))}")
+ page.wait_for_timeout(520)
+ page.locator('#pwmSave').tap()
+ expect(page.locator('#pwmInfo')).to_contain_text('gespeichert')
+ page.locator('#pwmOff').tap()
+ expect(page.locator('#insideValue')).to_have_text('0 %')
+ page.locator('#pwmScene').tap()
+ expect(page.locator('#candlesValue')).to_have_text('99 %')
+ expect(page.locator('#insideValue')).to_have_text('27 %')
+ page.locator('#tabMotor').tap()
+ page.locator('#endless').tap();page.locator('#left').tap()
+ expect(page.locator('#mode')).to_have_text('Linkslauf')
+ page.locator('#tabLed').tap()
+ expect(page.locator('#pwmSave')).to_be_disabled()
+ for i in range(50):
+  page.locator('#inside').evaluate("e=>{e.value="+str(i)+";e.dispatchEvent(new Event('input'))}")
+  page.wait_for_timeout(36)
+ page.wait_for_timeout(800)
+ expect(page.locator('#insideValue')).to_have_text('49 %')
+ expect(page.locator('#mode')).to_have_text('Linkslauf')
+ page.locator('#stop').tap();expect(page.locator('#mode')).to_have_text('Gestoppt')
+ expect(page.locator('#insideValue')).to_have_text('49 %')
+ assert not errors,errors
+with sync_playwright() as p:
+ browser=run(p)
+ for demo in (True,False):
+  page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2)
+  if demo:page.goto((Path.cwd().parent.parent/'Vorschau.html').as_uri())
+  else:
+   page.route('**/*',mock)
+   page.goto('http://192.168.4.1/')
+  observe(page)
+  print('PASS', 'HTML demo' if demo else 'Page.h + simulated CM controller','4 viewport widths, both white channels, off, scene recall, monitored motion and stop')
+  page.close()
+ browser.close()

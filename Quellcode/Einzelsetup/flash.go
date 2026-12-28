@@ -26,6 +26,7 @@ var targetFlash = regexp.MustCompile(`(?im)^Detected flash size:[ \t]*4MB[ \t]*$
 var percent = regexp.MustCompile(`\(\s*([0-9]{1,3})\s*%\)`)
 
 type event struct {
+	online   *onlineResult
 	status   string
 	log      string
 	progress int
@@ -36,6 +37,7 @@ type reporter func(event)
 type operation func(args []string, line func(string)) error
 type job struct {
 	port, dir, backups string
+	profile            driver
 	slow, backup       bool
 	send               reporter
 	run                operation
@@ -48,7 +50,7 @@ func checkFile(path, want string, firmware bool) error {
 	if err != nil {
 		return fmt.Errorf("%s fehlt oder ist nicht lesbar. Temporären Ordner und Berechtigungen prüfen.", filepath.Base(path))
 	}
-	if firmware && (len(data) < 4096 || len(data) > flashBytes || data[0] != 0xe9) {
+	if firmware && (len(data) < 4096 || len(data) > 1024*1024 || data[0] != 0xe9) {
 		return fmt.Errorf("Die Datei %s ist keine passende ESP8266-Firmware.", filepath.Base(path))
 	}
 	if want != "" && fmt.Sprintf("%x", sha256.Sum256(data)) != want {
@@ -58,6 +60,9 @@ func checkFile(path, want string, firmware bool) error {
 }
 
 func (j job) install() error {
+	if err := j.profile.check(j.dir); err != nil {
+		return err
+	}
 	tool := filepath.Join(j.dir, "tools", "esptool.exe")
 	if err := checkFile(tool, toolSHA, false); err != nil {
 		return err
@@ -70,6 +75,9 @@ func (j job) install() error {
 			return err
 		}
 		if len(args) > 10 && (args[10] == "write_flash" || args[10] == "verify_flash") {
+			if err := j.profile.check(j.dir); err != nil {
+				return err
+			}
 			if err := checkFile(filepath.Join(j.dir, fwName), firmwareSHA, true); err != nil {
 				return err
 			}
@@ -93,6 +101,10 @@ func (j job) steps() error {
 	if !comName.MatchString(j.port) {
 		return fmt.Errorf("Bitte einen gültigen COM-Anschluss auswählen.")
 	}
+	if !j.profile.valid() {
+		return fmt.Errorf("Bitte das passende Treiberprofil auswählen.")
+	}
+	j.send(event{progress: 0, log: "Treiberprofil  ·  " + j.profile.String()})
 	baud := "460800"
 	if j.slow {
 		baud = "115200"
@@ -132,7 +144,7 @@ func (j job) steps() error {
 					return "", fmt.Errorf("Windows verweigert den Zugriff auf %s. Andere Installationsfenster und serielle Programme schließen. USB-Anschluss prüfen und auf „Aktualisieren“ klicken. Es wurde nichts geschrieben.", j.port)
 				}
 				if errors.Is(err, context.DeadlineExceeded) {
-					return "", fmt.Errorf("Zeitlimit für %s erreicht. Es wurde nichts geschrieben. USB-Verbindung prüfen und bei ausgeschalteter Motorversorgung erneut versuchen.", j.port)
+					return "", fmt.Errorf("Zeitlimit für %s erreicht. Es wurde nichts geschrieben. USB-Verbindung prüfen und bei vollständig getrenntem Treiber erneut versuchen.", j.port)
 				}
 			}
 			switch op {
@@ -141,9 +153,9 @@ func (j job) steps() error {
 			case "read_flash":
 				return "", fmt.Errorf("Sicherung fehlgeschlagen. Es wurde nichts geschrieben. USB-Verbindung und Speicherplatz prüfen, ggf. langsameren Modus aktivieren.")
 			case "write_flash":
-				return "", fmt.Errorf("Schreiben fehlgeschlagen. Motor getrennt lassen und Installation mit langsamer Übertragung erneut starten. Die ursprüngliche Sicherung aufbewahren.")
+				return "", fmt.Errorf("Schreiben fehlgeschlagen. Motortreiber getrennt lassen und Installation mit langsamer Übertragung erneut starten. Die ursprüngliche Sicherung aufbewahren.")
 			default:
-				return "", fmt.Errorf("Die Firmware konnte nach dem Schreiben nicht bestätigt werden. Motor getrennt lassen und Protokoll prüfen.")
+				return "", fmt.Errorf("Die Firmware konnte nach dem Schreiben nicht bestätigt werden. Motortreiber getrennt lassen und Protokoll prüfen.")
 			}
 		}
 		return text.String(), nil
@@ -184,16 +196,17 @@ func (j job) steps() error {
 		j.send(event{log: "Sicherung gespeichert unter " + final, progress: 70})
 		startWrite = 70
 	}
-	opts := []string{"--flash_mode", "dio", "--flash_size", "4MB", "--flash_freq", "40m", "0x0", fwName}
-	if _, err = step("Firmware schreiben", startWrite, 93, "write_flash", opts...); err != nil {
+	opts := []string{"--flash_mode", "dio", "--flash_size", "4MB", "--flash_freq", "40m", "0x0", fwName, profileAddr, profileName}
+	if _, err = step("Firmware schreiben und Profil übertragen", startWrite, 93, "write_flash", opts...); err != nil {
 		return err
 	}
-	proof, err := step("Firmware vergleichen", 93, 99, "verify_flash", opts...)
+	proof, err := step("Firmware und Profil vergleichen", 93, 99, "verify_flash", opts...)
 	if err != nil {
 		return err
 	}
-	if !strings.Contains(proof, "-- verify OK") {
-		return fmt.Errorf("Prüfbestätigung fehlt. Motor getrennt lassen und Protokoll prüfen.")
+	// esptool 4.8.1 quittiert jedes geprüfte Segment separat.
+	if strings.Count(proof, "-- verify OK (digest matched)") != 2 || strings.Contains(proof, "-- verify FAILED") {
+		return fmt.Errorf("Prüfbestätigung für Firmware oder Profil fehlt. Alle Module getrennt lassen und Protokoll prüfen.")
 	}
 	return nil
 }

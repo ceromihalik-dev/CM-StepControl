@@ -14,43 +14,46 @@ import (
 )
 
 var (
-	user                                                                 = syscall.NewLazyDLL("user32.dll")
-	kernel                                                               = syscall.NewLazyDLL("kernel32.dll")
-	gdi                                                                  = syscall.NewLazyDLL("gdi32.dll")
-	procCreate                                                           = user.NewProc("CreateWindowExW")
-	procSend                                                             = user.NewProc("SendMessageW")
-	procSet                                                              = user.NewProc("SetWindowTextW")
-	procEnable                                                           = user.NewProc("EnableWindow")
-	procMsg                                                              = user.NewProc("MessageBoxW")
-	procPost                                                             = user.NewProc("PostMessageW")
-	procDef                                                              = user.NewProc("DefWindowProcW")
-	procNext                                                             = user.NewProc("GetMessageW")
-	procDialog                                                           = user.NewProc("IsDialogMessageW")
-	procTranslate                                                        = user.NewProc("TranslateMessage")
-	procDispatch                                                         = user.NewProc("DispatchMessageW")
-	procQuery                                                            = kernel.NewProc("QueryDosDeviceW")
-	hInstance, window, title, dropdown, refresh, goButton, backups, slow uintptr
-	status, bar, total, logs, folderButton, abortButton                  uintptr
-	regular, heading, bold, mono                                         uintptr
-	dpi                                                                  = 96
-	ports                                                                []string
-	running                                                              bool
-	updates                                                              = make(chan event, 256)
-	currentGate                                                          *backupGate
-	cancelRequested                                                      bool
+	user                                                                                    = syscall.NewLazyDLL("user32.dll")
+	kernel                                                                                  = syscall.NewLazyDLL("kernel32.dll")
+	gdi                                                                                     = syscall.NewLazyDLL("gdi32.dll")
+	procCreate                                                                              = user.NewProc("CreateWindowExW")
+	procSend                                                                                = user.NewProc("SendMessageW")
+	procSet                                                                                 = user.NewProc("SetWindowTextW")
+	procEnable                                                                              = user.NewProc("EnableWindow")
+	procMsg                                                                                 = user.NewProc("MessageBoxW")
+	procPost                                                                                = user.NewProc("PostMessageW")
+	procDef                                                                                 = user.NewProc("DefWindowProcW")
+	procNext                                                                                = user.NewProc("GetMessageW")
+	procDialog                                                                              = user.NewProc("IsDialogMessageW")
+	procTranslate                                                                           = user.NewProc("TranslateMessage")
+	procDispatch                                                                            = user.NewProc("DispatchMessageW")
+	procQuery                                                                               = kernel.NewProc("QueryDosDeviceW")
+	hInstance, window, title, dropdown, refresh, goButton, backups, slow                    uintptr
+	status, bar, total, logs, folderButton, abortButton, detached, profileList, profileHint uintptr
+	regular, heading, bold, mono                                                            uintptr
+	dpi                                                                                     = 96
+	ports                                                                                   []string
+	running                                                                                 bool
+	updates                                                                                 = make(chan event, 256)
+	currentGate                                                                             *backupGate
+	cancelRequested                                                                         bool
 )
 
 const (
-	evUpdated  = 0x8001
-	ctrPorts   = 100
-	ctrRefresh = 101
-	ctrBackup  = 102
-	ctrSlow    = 103
-	ctrStart   = 104
-	ctrFolder  = 105
-	ctrAbort   = 106
-	timerUI    = 107
-	tab        = 0x10000
+	evUpdated   = 0x8001
+	ctrPorts    = 100
+	ctrRefresh  = 101
+	ctrBackup   = 102
+	ctrSlow     = 103
+	ctrStart    = 104
+	ctrFolder   = 105
+	ctrAbort    = 106
+	ctrDetached = 108
+	ctrProfile  = 109
+	ctrUpdate   = 110
+	timerUI     = 107
+	tab         = 0x10000
 )
 
 type winClass struct {
@@ -76,7 +79,7 @@ func wide(s string) *uint16 {
 func ptr(p *uint16) uintptr   { return uintptr(unsafe.Pointer(p)) }
 func set(h uintptr, s string) { p := wide(s); procSet.Call(h, ptr(p)); runtime.KeepAlive(p) }
 func msg(h uintptr, s string, flags uintptr) uintptr {
-	a, b := wide(s), wide("Weihnachtspyramide 1.4.0  |  Setup R2")
+	a, b := wide(s), wide("Weihnachtspyramide 1.9.0  |  TMC2209 / ULN2003")
 	v, _, _ := procMsg.Call(h, ptr(a), ptr(b), flags)
 	runtime.KeepAlive(a)
 	runtime.KeepAlive(b)
@@ -130,7 +133,11 @@ func appendLog(s string) {
 	runtime.KeepAlive(a)
 }
 func scan() {
+	send(profileList, 0x14e, 0, 0)
+	set(profileHint, unselected.shortHint())
+	set(detached, unselected.confirmation())
 	send(dropdown, 0x14b, 0, 0)
+	send(detached, 0xf1, 0, 0)
 	ports = nil
 	buf := make([]uint16, 65536)
 	n, _, _ := procQuery.Call(0, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
@@ -161,9 +168,9 @@ func scan() {
 	send(dropdown, 0x14e, 0, 0)
 	enable(goButton, false)
 	if len(ports) == 0 {
-		set(status, "USB-Datenkabel und Treiber prüfen, dann auf „Aktualisieren“ klicken.")
+		set(status, "USB-Datenkabel und Treiber prüfen, dann „COM-Ports neu suchen“ wählen.")
 	} else {
-		set(status, "Den COM-Port des NodeMCU auswählen.")
+		set(status, "Zuerst den COM-Port des NodeMCU auswählen.")
 	}
 }
 func activePort() string {
@@ -173,16 +180,23 @@ func activePort() string {
 	}
 	return ports[idx-1]
 }
+func activeProfile() driver {
+	return driver(send(profileList, 0x147, 0, 0)) // CB_GETCURSEL
+}
 func interlock(v bool) {
 	running = v
-	for _, h := range []uintptr{goButton, refresh, slow, dropdown, backups} {
+	for _, h := range []uintptr{refresh, slow, dropdown, backups, detached, profileList, checkButton} {
 		enable(h, !v)
 	}
+	if v {
+		send(detached, 0xf1, 0, 0)
+	}
+	refreshStart()
 	updateAbort()
 }
 func post(ev event) { updates <- ev; procPost.Call(window, evUpdated, 0, 0) }
 func updateAbort() {
-	enable(abortButton, running && !cancelRequested && currentGate != nil && currentGate.Active())
+	enable(abortButton, running && !cancelRequested && (onlineCancel != nil || currentGate.Active()))
 }
 func abortBackup() {
 	// Nur der Worker kennt die exakte Grenze zwischen Lesen und Schreiben.
@@ -212,14 +226,29 @@ func processUpdates() {
 	}
 	updateAbort()
 }
+func refreshStart() {
+	set(profileHint, activeProfile().shortHint())
+	set(detached, activeProfile().confirmation())
+	ok := canInstall(running, activePort(), activeProfile(), send(detached, 0xf0, 0, 0) == 1)
+	enable(goButton, ok)
+	if !running && activePort() != "" {
+		if !activeProfile().valid() {
+			set(status, "Wähle das Treiberprofil passend zum Aufdruck auf deinem Modul.")
+		} else if ok {
+			set(status, "Bereit für "+activePort()+"  ·  "+activeProfile().String())
+		} else {
+			set(status, "Bitte die Hinweise zum Profil prüfen und die Verkabelung bestätigen.")
+		}
+	}
+}
 func start() {
 	port := activePort()
-	if running || port == "" {
+	if !canInstall(running, port, activeProfile(), send(detached, 0xf0, 0, 0) == 1) {
 		return
 	}
 	gate := &backupGate{}
-	j := job{port: port, backups: backupDir(), send: post, backup: send(backups, 0xf0, 0, 0) == 1, slow: send(slow, 0xf0, 0, 0) == 1, gate: gate}
-	prompt := "Weihnachtspyramide 1.4.0 auf " + port + " installieren?\r\n\r\nDie bisherige Firmware wird überschrieben. Prüfe den Anschluss. Tippe auf der bisherigen Bedienseite auf „Stopp“ und warte auf „Gestoppt“. Schalte dann die Motorversorgung aus. Lass das USB-Kabel während der Installation angeschlossen.\r\n\r\n"
+	j := job{port: port, profile: activeProfile(), backups: backupDir(), send: post, backup: send(backups, 0xf0, 0, 0) == 1, slow: send(slow, 0xf0, 0, 0) == 1, gate: gate}
+	prompt := "CM StepControl 1.9.0 auf " + port + " installieren?\r\n" + j.profile.String() + "\r\n\r\nDie bisherige Firmware wird überschrieben. Dein Treiber wird nicht automatisch erkannt. Prüfe den Aufdruck auf deinem Modul.\r\n\r\nNur den ESP per USB versorgen. " + j.profile.beforeUSB() + " USB bis zum Abschluss der Prüfung angeschlossen lassen.\r\n\r\nErst nach der Installation und nur spannungsfrei verdrahten. " + j.profile.wiring() + " D4 bleibt frei. Den IR-Empfänger nicht wieder an D7 anschließen.\r\n\r\n"
 	if j.backup {
 		prompt += "Zuerst wird der komplette Flash-Speicher lokal gesichert. Die Sicherung kann Passwörter enthalten. Bitte vertraulich aufbewahren."
 		if j.slow {
@@ -244,6 +273,10 @@ func start() {
 	}()
 }
 func apply(ev event) {
+	if ev.online != nil {
+		finishOnline(*ev.online)
+		return
+	}
 	if ev.log != "" {
 		appendLog(ev.log)
 	}
@@ -271,10 +304,10 @@ func apply(ev event) {
 		return
 	}
 	setProgress(100)
-	set(status, "Die Firmware 1.4.0 wurde geschrieben und geprüft.")
-	success := "Die Firmware für deine Weihnachtspyramide wurde geschrieben und geprüft.\r\n\r\nBeim Update von 1.3.1 bleiben die gespeicherten WLAN- und Motoreinstellungen sowie die angelernten Tasten erhalten. Lade die Seite auf dem Smartphone neu. Prüfe vor dem Einschalten der Motorversorgung, dass der Motor gestoppt ist und die Pyramide sich frei drehen kann.\r\n\r\nMotor-WLAN    http://192.168.4.1\r\nHeimnetz    http://cm-stepcontrol.local oder die bekannte IP-Adresse"
+	set(status, "Firmware 1.9.0 und Treiberprofil wurden geschrieben und geprüft.")
+	success := "CM StepControl 1.9.0  ·  " + activeProfile().String() + "\r\n\r\nLade die Bedienseite neu und prüfe das Profil in den Einstellungen. Lass den Motor für die Prüfung getrennt. Schalte Zeitpläne und automatischen Wiederanlauf aus.\r\n\r\nTrenne USB und alle Netzteile vor dem Verdrahten. " + activeProfile().wiring() + " D4 bleibt frei. Den IR-Empfänger abgeklemmt lassen. Teste den Motor zuerst ohne Riemen.\r\n\r\nGeräte-WLAN    http://192.168.4.1\r\nHeimnetz    http://cm-stepcontrol.local oder die bekannte IP-Adresse"
 	appendLog(success)
-	msg(window, success, 0x40)
+	msg(window, success+"\r\n\r\nWerkseinstellung    CM-StepControl    ·    12345678    ·    Benutzer admin bei Abfrage\r\nEin gespeichertes Passwort bleibt gültig. Ändere das Standardpasswort nach der Einrichtung.", 0x40)
 }
 func openFolder() {
 	p := backupDir()
@@ -282,9 +315,12 @@ func openFolder() {
 		msg(window, "Es gibt noch keinen Sicherungsordner.", 0x40)
 		return
 	}
+	showDirectory(p)
+}
+func showDirectory(p string) {
 	cmd := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "explorer.exe"), p)
 	if err := cmd.Start(); err != nil {
-		msg(window, "Sicherungsordner\r\n"+p, 0x40)
+		msg(window, "Ordner\r\n"+p, 0x40)
 		return
 	}
 	go cmd.Wait()
@@ -295,6 +331,10 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 		user.NewProc("PostQuitMessage").Call(0)
 		return 0
 	case 0x10:
+		if onlineCancel != nil {
+			cancelOnline()
+			return 0
+		}
 		if running {
 			if currentGate != nil && currentGate.Active() && !cancelRequested {
 				msg(h, "Nutze während der Sicherung die Taste „Sicherung abbrechen“. Lass das USB-Kabel angeschlossen.", 0x30)
@@ -313,9 +353,17 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 	case 0x111:
 		switch w & 0xffff {
+		case ctrUpdate:
+			if w>>16 == 0 && !running {
+				startOnline(nil)
+			}
 		case ctrAbort:
 			if w>>16 == 0 {
-				abortBackup()
+				if onlineCancel != nil {
+					cancelOnline()
+				} else {
+					abortBackup()
+				}
 			}
 		case ctrFolder:
 			if w>>16 == 0 {
@@ -329,11 +377,16 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 			if !running && w>>16 == 0 {
 				scan()
 			}
-		case ctrPorts:
+		case ctrDetached:
+			if !running && w>>16 == 0 {
+				refreshStart()
+			}
+		case ctrPorts, ctrProfile:
 			if !running && w>>16 == 1 {
-				enable(goButton, activePort() != "")
-				if activePort() != "" {
-					set(status, "Bereit für "+activePort()+". Motorversorgung ausgeschaltet lassen.")
+				send(detached, 0xf1, 0, 0)
+				refreshStart()
+				if activePort() == "" {
+					set(status, "Zuerst den COM-Port des NodeMCU auswählen.")
 				}
 			}
 		}
@@ -370,7 +423,7 @@ func main() {
 	sh, _, _ := user.NewProc("GetSystemMetrics").Call(1)
 	width, height := length(720), length(590)
 	x, y := max(0, (int(sw)-int(width))/2), max(0, (int(sh)-int(height))/2)
-	t := wide("Weihnachtspyramide  |  Firmware 1.4.0  |  Einzelsetup R2  |  C. Mihalik")
+	t := wide("Weihnachtspyramide  |  ESP8266 4 MB  |  TMC2209 / ULN2003  |  C. Mihalik")
 	window, _, _ = procCreate.Call(0, ptr(cl.name), ptr(t), 0x00ca0000, uintptr(x), uintptr(y), width, height, 0, 0, hInstance, 0)
 	runtime.KeepAlive(cl)
 	runtime.KeepAlive(t)
@@ -381,25 +434,38 @@ func main() {
 	bold = font("Segoe UI", 15, 600)
 	heading = font("Segoe UI", 25, 600)
 	mono = font("Consolas", 14, 400)
-	title = label("Weihnachtspyramide 1.4.0", 24, 15, 387, 38, heading)
-	label("NodeMCU V3  ·  ESP8266  ·  4 MB", 398, 26, 278, 25, bold)
-	label("Auf „Gestoppt“ warten. Motorversorgung ausschalten. USB-Datenkabel anschließen.", 24, 65, 652, 25, regular)
-	label("USB-Anschluss", 24, 111, 125, 24, bold)
-	dropdown = child("COMBOBOX", "", ctrPorts, tab|0x200003, 153, 106, 237, 210, regular)
-	refresh = child("BUTTON", "Aktualisieren", ctrRefresh, tab, 402, 104, 135, 31, regular)
-	backups = child("BUTTON", "Vor dem Schreiben 4 MB sichern (empfohlen)", ctrBackup, tab|3, 24, 151, 415, 26, regular)
+	title = label("Weihnachtspyramide 1.9.0", 24, 15, 387, 38, heading)
+	checkButton = child("BUTTON", "GitHub-Update prüfen", ctrUpdate, tab, 464, 15, 212, 32, regular)
+	label("Vor dem Umstecken alle Netzteile und USB trennen. Profilhinweise beachten.", 24, 53, 660, 22, bold)
+	label("USB-Anschluss", 24, 94, 125, 24, bold)
+	dropdown = child("COMBOBOX", "", ctrPorts, tab|0x200003, 154, 90, 298, 210, regular)
+	refresh = child("BUTTON", "COM-Ports neu suchen", ctrRefresh, tab, 464, 87, 212, 31, regular)
+	label("Treiberprofil", 24, 132, 125, 24, bold)
+	profileList = child("COMBOBOX", "", ctrProfile, tab|0x200003, 154, 128, 522, 140, regular)
+	for _, d := range []driver{unselected, watterott, bigtreetech, uln2003} {
+		p := wide(d.String())
+		idx := send(profileList, 0x143, 0, ptr(p))
+		runtime.KeepAlive(p)
+		if int(idx) != int(d) {
+			panic("Treiberprofile konnten nicht geladen werden.")
+		}
+	}
+	send(profileList, 0x14e, 0, 0)
+	profileHint = label(unselected.shortHint(), 24, 161, 660, 41, regular)
+	detached = child("BUTTON", unselected.confirmation(), ctrDetached, tab|3, 24, 204, 660, 25, regular)
+	backups = child("BUTTON", "Vor dem Schreiben 4 MB sichern (empfohlen)", ctrBackup, tab|3, 24, 233, 415, 26, regular)
 	send(backups, 0xf1, 1, 0)
-	folderButton = child("BUTTON", "Sicherungsordner öffnen", ctrFolder, tab, 464, 148, 212, 31, regular)
-	slow = child("BUTTON", "Langsamere Übertragung (115200 Baud)    ·    Sicherung dauert mindestens 6 Minuten", ctrSlow, tab|3, 24, 182, 655, 26, regular)
-	label("USB angeschlossen lassen.", 24, 242, 219, 24, bold)
-	abortButton = child("BUTTON", "Sicherung abbrechen", ctrAbort, tab, 248, 228, 204, 45, regular)
+	folderButton = child("BUTTON", "Sicherungsordner öffnen", ctrFolder, tab, 464, 230, 212, 31, regular)
+	slow = child("BUTTON", "Langsamere Übertragung (115200 Baud)    ·    mindestens 6 Minuten für die Sicherung", ctrSlow, tab|3, 24, 262, 660, 26, regular)
+	label("USB verbunden lassen.", 24, 309, 219, 24, bold)
+	abortButton = child("BUTTON", "Sicherung abbrechen", ctrAbort, tab, 248, 297, 204, 41, regular)
 	enable(abortButton, false)
-	goButton = child("BUTTON", "Installieren", ctrStart, tab, 464, 228, 212, 45, bold)
-	status = label("Bereit", 24, 291, 656, 25, regular)
-	total = label("Gesamt  0 %", 24, 317, 118, 24, regular)
-	bar = child("msctls_progress32", "", 0, 1, 145, 319, 531, 18, regular)
-	label("Protokoll", 24, 355, 652, 23, bold)
-	logs = child("EDIT", "", 0, tab|0x200000|0x804|0x40, 24, 383, 652, 138, mono)
+	goButton = child("BUTTON", "Installieren", ctrStart, tab, 464, 297, 212, 41, bold)
+	status = label("Bereit", 24, 346, 656, 25, regular)
+	total = label("Gesamt  0 %", 24, 371, 118, 24, regular)
+	bar = child("msctls_progress32", "", 0, 1, 145, 373, 531, 18, regular)
+	label("Protokoll", 24, 405, 652, 22, bold)
+	logs = child("EDIT", "", 0, tab|0x200000|0x804|0x40, 24, 431, 652, 95, mono)
 	send(logs, 0xc5, 250000, 0)
 	scan()
 	user.NewProc("ShowWindow").Call(window, 1)

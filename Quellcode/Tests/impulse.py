@@ -15,7 +15,7 @@ for dt in [1600,3450,4150]:
  post('',1)
  pin.value=1
  s=post('',10)
- print('5 rpm, continuous, autonomous, 1 ms low at',dt,'ms, angle', round(s['done']*360/4096),'deg, reason', s['reason'], 'rejected',s.get('glitches','-'))
+ print('1.25 pyramid rpm, continuous, autonomous, 1 ms low at',dt,'ms, angle', round(s['done']*360/3200),'deg, reason', s['reason'], 'rejected',s.get('glitches','-'))
  if 'glitches' in s: assert s['reason']==1
  else: assert s['reason']==6
  post('op=stop')

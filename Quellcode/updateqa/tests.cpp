@@ -29,10 +29,29 @@ struct Fixture{
  }
 };
 int main(int argc,char** argv){
- assert(argc==2);
+ assert(argc==2 || argc==3);
  std::ifstream input(argv[1],std::ios::binary);
  Bytes x((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
  assert(x.size()>8200);
+ if(argc==3){
+  std::ifstream old(argv[2],std::ios::binary);
+  Bytes legacy((std::istreambuf_iterator<char>(old)),std::istreambuf_iterator<char>());
+  assert(legacy.size()>8200);
+  Fixture v(legacy);v.deliver(legacy);v.reject();
+  puts("PASS valid legacy firmware package rejected on TMC2209 target");
+ }
+ // Ein Paket mit altem Kennungspräfix darf trotz passendem Hash
+ // keinen Commit auf der neueren Hardware auslösen.
+ {
+  Bytes z=x;
+  const uint32_t pos=z[12]+(uint32_t(z[13])<<8)+(uint32_t(z[14])<<16)+(uint32_t(z[15])<<24);
+  constexpr size_t prefix=sizeof("CM-StepControl:NodeMCU:4M:OTA1")-1;
+  assert(48+pos+prefix<z.size()); z[48+pos+prefix]=0;
+  br_sha256_context sha; br_sha256_init(&sha);
+  br_sha256_update(&sha,z.data()+48,z.size()-48); br_sha256_out(&sha,z.data()+16);
+  Fixture f(z);f.deliver(z);f.reject();
+  puts("PASS missing TMC2209 marker rejected even with matching transfer hash");
+ }
  for(size_t n:{1,3,15,16,47,48,49,1001,2048}){
   Fixture f(x);f.deliver(x,n);
   assert(Update.active && Update.body.size()==x.size()-48-16);

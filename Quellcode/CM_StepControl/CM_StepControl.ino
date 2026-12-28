@@ -1,14 +1,19 @@
-// CM StepControl 1.4.0, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
-// Kein Dateisystem mounten. Zwei Sektoren im freien FS-Bereich sind reserviert.
-// D1, D2, D5, D6 auf IN1..IN4. GND gemeinsam. Motorversorgung 5 V am Treiber.
+// CM StepControl 1.9.0, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
+// Kein Dateisystem mounten. Drei Sektoren im freien FS-Bereich sind reserviert.
+// NEMA 17 mit TMC2209. D1 STEP, D2 DIR, D5 ENN (extern 4,7 kΩ an 3,3 V).
+// ULN2003 statt TMC: D1/D2/D5/D6 an IN1..IN4. Keine I²C-Initialisierung.
+// Nur TMC mit optionalem Licht: D6 SDA, D7 SCL, D4 Status-LED, D0 /OE. GND gemeinsam. Nur für unbelastet auslaufende Deko.
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
 #include <ESP8266WebServer.h>
 #include <interrupts.h>
 #include "Motion.h"
+#include "PyramidLight.h"
 #include "Config.h"
 #include "Page.h"
 #include "Settings.h"
+#include "InstallProfile.h"
+#include "StatusLed.h"
 #include "Network.h"
 #include "Infrared.h"
 #include "TimeControl.h"
@@ -17,9 +22,11 @@
 #include "ChristmasIcon.h"
 LocalUpdate otaUpload;
 #endif
+PyramidLight ledBoard;
 DeviceClock deviceClock;
 TimerPlan schedule;
-bool autoRun=false, updateWindow=false;
+bool autoRun=false, updateWindow=false, rebootNeeded=false;
+volatile bool outputsReady=false;
 uint32_t updateAt=0, planStarted=0;
 int8_t lightState=-1, lightTarget=-1;
 uint8_t pendingColor=255;
@@ -32,8 +39,7 @@ Step::Motor motor;
 SettingsStore store;
 StepNetwork net;
 StepIR ir;
-uint8_t learnId=255;
-static char replyBuffer[1220]; // nur aus den synchronen HTTP-Handlern verwenden
+static char replyBuffer[1550]; // nur aus den synchronen HTTP-Handlern verwenden
 ESP8266WebServer server(80);
 constexpr uint32_t countdownMs=10000;
 bool waiting=false, reconfig=false, fault=false, needFinish=false;
@@ -55,8 +61,8 @@ struct FlashInput {
     }
     if(down)return true;
     // Nach einer Abtastpause neu prüfen. Der langsamste Schritt braucht
-    // knapp 15 ms. Bei 25 ms sind mindestens drei LOW-Abfragen erforderlich.
-    if(!sensing || uint32_t(now-last)>20000U){
+    // knapp 19 ms. Bei 25 ms sind mindestens drei LOW-Abfragen erforderlich.
+    if(!sensing || uint32_t(now-last)>23500U){
       since=now;
       sensing=true;
     }
@@ -66,16 +72,55 @@ struct FlashInput {
   }
 } flashInput;
 
+void IRAM_ATTR releaseDriver() {
+  if(!outputsReady)return;
+  if(motor.uln){GPOC=Step::all;return;}
+  GPOS=Step::disableMask;
+  GPOC=Step::stepMask|Step::dirMask;
+}
+
+// Keine Signalausgabe vor einer gültigen Profilwahl. Für den TMC ist der
+// externe EN-Pull-up auch bei Reset und während der Profilumschaltung nötig.
+void idlePins(){
+  outputsReady=false;
+  ledBoard.inhibit();ledBoard.seen=false;
+  for(uint8_t p:{D1,D2,D5,D6,D7})pinMode(p,INPUT);
+}
+void activatePins(){
+  const Settings& s=store.cfg;
+  if(fault || !s.configured || rebootNeeded)return;
+  motor.prepare(s.driver==DriverProfile::ULN2003);
+  if(motor.uln){
+    for(uint8_t p:{D1,D2,D5,D6}){digitalWrite(p,LOW);pinMode(p,OUTPUT);}
+  }else{
+    digitalWrite(D5,HIGH);pinMode(D5,OUTPUT);digitalWrite(D5,HIGH);
+    for(uint8_t p:{D1,D2}){digitalWrite(p,LOW);pinMode(p,OUTPUT);}
+    ledBoard.begin();
+  }
+  outputsReady=true;
+  releaseDriver();
+}
 // Die Timer-ISR prüft den FLASH-Taster auch dann, wenn der Webserver wartet.
 void IRAM_ATTR timerStep() {
   const uint32_t now=micros();
   if(flashInput.sample(now,!(GPI&1U)) && motor.active)motor.halt(Step::BUTTON);
   const uint32_t interval=motor.tick(now);
-  if(!interval){GPOC=Step::all;return;}
-  const uint32_t mask=motor.masks[motor.phase];
-  GPOC=Step::all & ~mask;
-  GPOS=mask;
-  timer1_write(interval*5);
+  if(!interval){releaseDriver();return;}
+  if(motor.uln){
+    const uint32_t mask=motor.masks[motor.phase];
+    GPOC=Step::all & ~mask;
+    GPOS=mask;
+  }else{
+    // Aktive Flanke. Keine Heap-, Flash- oder Scheduler-Zugriffe während HIGH.
+    GPOS=Step::stepMask;
+    const uint32_t edge=ESP.getCycleCount();
+    while(uint32_t(ESP.getCycleCount()-edge)<4U*(F_CPU/1000000U)){}
+    GPOC=Step::stepMask;
+  }
+  // TIM_DIV16 zählt mit 5 MHz. ISR-Laufzeit abziehen, ohne nach einem
+  // überlangen Interrupt ganze Schritte im Schnelldurchlauf nachzuholen.
+  const uint32_t elapsed=micros()-now;
+  timer1_write((elapsed<interval/2 ? interval-elapsed : interval)*5);
 }
 
 bool saveSettings(const Settings& candidate) {
@@ -88,13 +133,13 @@ void finishRun(){
   // Eine Zeitfahrt ändert weder die manuellen Werte noch den Wiederanlauf.
   if(autoRun){
     autoRun=false;
-    motor.speed=store.cfg.rpm;
+    motor.speed=store.cfg.wheel100;
     motor.dir=store.cfg.dir;
     return;
   }
   Settings s=store.cfg;
   s.armed=false;
-  s.rpm=motor.speed;
+  s.wheel100=motor.speed;
   saveSettings(s);
 }
 void stopMotor(uint8_t why){
@@ -103,26 +148,32 @@ void stopMotor(uint8_t why){
     esp8266::InterruptLock lock;
     timer1_disable();
     motor.halt(why);
-    GPOC=Step::all;
+    releaseDriver();
   }
-  digitalWrite(LED_BUILTIN,HIGH);
   needFinish=true;
   finishRun();
 }
 bool runMotor(bool timed){
-  ir.cancel(); learnId=255;
   const Settings& s=store.cfg;
+  if(!outputsReady || rebootNeeded || !s.configured || !DriverProfile::compatible(s.driver,Step::stepsPerTurn))return false;
   bool started=false;
   {
     esp8266::InterruptLock lock;
     if(!fault && !pressed && !flashInput.down && (GPI&1U)){
-      started=timed ? motor.start(motor.key,s.plan.dir,s.plan.rpm,0,micros(),true)
-                    : motor.start(motor.key,s.dir,s.rpm,s.deg,micros(),s.freeRun);
+      started=timed ? motor.start(motor.key,s.plan.dir,s.plan.wheel100,0,micros(),true)
+                    : motor.start(motor.key,s.dir,s.wheel100,s.deg,micros(),s.freeRun);
       if(started){
         needFinish=true;
         autoRun=timed;
         if(timed)planStarted=millis();
-        GPOS=motor.masks[motor.phase];
+        if(motor.uln){
+          GPOS=motor.masks[motor.phase];
+        }else{
+          GPOC=Step::stepMask;
+          if(motor.dir>0)GPOS=Step::dirMask;
+          else GPOC=Step::dirMask;
+          GPOC=Step::disableMask;
+        }
         timer1_enable(TIM_DIV16,TIM_EDGE,TIM_SINGLE);
         timer1_write(Step::loadUs*5);
       }
@@ -134,7 +185,6 @@ bool runMotor(bool timed){
 void applyNetwork(bool window){
   updateWindow=false;
   const Settings& s=store.cfg;
-  ir.cancel(); learnId=255;
   net.begin(s.apkey,s.sta,s.ssid,s.psk,window,s.apname,s.openAP);
 }
 void serviceButton(){
@@ -152,15 +202,16 @@ void serviceButton(){
     else finishRun();
   }
   if(!apOpened && uint32_t(now-pressedAt)>=3000){
-    apOpened=true;ir.cancel();learnId=255;net.secureSetup();
+    apOpened=true;net.secureSetup();
     updateWindow=true;updateAt=now;
   }
   if(!restored && uint32_t(now-pressedAt)>=12000){
     restored=true;reconfig=false;
     updateWindow=false;lightState=-1;lightTarget=-1;pendingColor=255;
+    idlePins();rebootNeeded=false;
     const Settings clean=defaultSettings();
     if(saveSettings(clean)){
-      motor.speed=clean.rpm; motor.dir=clean.dir;
+      motor.speed=clean.wheel100; motor.dir=clean.dir;
       motor.done=0;motor.total=0;
       applyNetwork(true);
     }
@@ -170,10 +221,8 @@ void serviceMotor(){
   serviceButton();
   if(waiting){
     uint32_t elapsed=millis()-waitStart;
-    digitalWrite(LED_BUILTIN,(elapsed/250)&1);
     if(elapsed>=countdownMs){
       waiting=false;
-      digitalWrite(LED_BUILTIN,HIGH);
       if(store.cfg.armed && store.cfg.restart && store.cfg.freeRun && !fault)runMotor(false);
       else stopMotor(Step::MANUAL);
     }
@@ -193,6 +242,16 @@ bool number(const char* param,uint32_t& result){
   }
   result=val;
   return true;
+}
+// Einheiten nie vermischen. Die alten Namen akzeptieren nur Stufen 1 bis 8.
+bool speedArg(const char* direct,const char* legacy,uint32_t& result){
+  if(server.arg(direct).length()){
+    return !server.arg(legacy).length() && number(direct,result) && PyramidSpeed::valid(result);
+  }
+  uint32_t value=0;
+  if(!number(legacy,value))return false;
+  result=PyramidSpeed::fromMotor(value);
+  return result!=0;
 }
 bool flagArg(const char* name,bool& value){
   const String& s=server.arg(name);
@@ -229,7 +288,7 @@ bool allowed(){
   }
   if(!direct || (net.isOpen()&&!guestControl())){
     const String& h=server.header("Authorization");
-    if(h.length()<7||strncmp(h.c_str(),"Digest ",7)!=0||!server.authenticate("cm",store.cfg.apkey)){
+    if(h.length()<7||strncmp(h.c_str(),"Digest ",7)!=0||!server.authenticate(BENUTZER,store.cfg.apkey)){
       server.requestAuthentication(DIGEST_AUTH,"CM StepControl","Anmeldung erforderlich");
       return false;
     }
@@ -252,8 +311,8 @@ uint32_t updateSeconds(){
   return (300000u-elapsed+999)/1000;
 }
 bool allowUpdate(){
-  if(!updateSeconds() || !secureSetup() || motor.active || autoRun || waiting || pressed ||
-    fault || flashInput.down || !(GPI&1U) || store.cfg.armed || ir.listening() ||
+  if(rebootNeeded || !updateSeconds() || !secureSetup() || motor.active || autoRun || waiting || pressed ||
+    fault || flashInput.down || !(GPI&1U) || store.cfg.armed ||
     store.cfg.plan.motor.enabled || store.cfg.plan.light.enabled ||
     server.header("X-Step")!="1")return false;
   const String& host=server.hostHeader();
@@ -278,20 +337,24 @@ void state(int code){
   const Program& p=s.plan;
   unsigned left=(waiting&&elapsed<countdownMs)?(countdownMs-elapsed+999)/1000:0;
   snprintf(replyBuffer,sizeof(replyBuffer),
-    "{\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"done\":%lu,\"total\":%lu,"
+    "{\"fw\":\"1.9.0\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
     "\"free\":%d,\"restart\":%d,\"armed\":%d,\"wait\":%u,\"deg\":%u,\"fault\":%d,"
     "\"lan\":\"%s\",\"sta\":%d,\"ap\":%d,\"direct\":%d,\"ssid\":\"%s\",\"net\":%d,"
     "\"apname\":\"%s\",\"apcurrent\":\"%s\",\"open\":%d,\"public\":%d,\"setup\":%d,\"maintain\":%d,"
     "\"glitches\":%lu,\"flash\":%d,\"utc\":%lu,\"clock\":%d,\"light\":%d,\"autoRun\":%d,\"ota\":%lu,"
-    "\"me\":%d,\"ms\":%u,\"mt\":%u,\"md\":%u,\"pr\":%u,\"pd\":%d,"
+    "\"me\":%d,\"ms\":%u,\"mt\":%u,\"md\":%u,\"pr\":%u,\"plan100\":%u,\"pd\":%d,"
+    "\"pca\":%d,\"inside\":%u,\"candles\":%u,\"sceneI\":%u,\"sceneC\":%u,"
+    "\"driver\":%u,\"ledOn\":%d,\"ledPct\":%u,\"configured\":%d,\"rebootNeeded\":%d,"
     "\"le\":%d,\"ls\":%u,\"lt\":%u,\"ld\":%u,\"pc\":%u}",
-    (unsigned long)k,(unsigned long)stamp,why,dir,speed,(unsigned long)steps,(unsigned long)total,
+    (unsigned long)k,(unsigned long)stamp,why,dir,int(PyramidSpeed::legacyLevel(speed)),speed,(unsigned long)steps,(unsigned long)total,
     int(autoRun||s.freeRun),int(!autoRun&&s.restart),int(s.armed),left,unsigned(autoRun?0:s.deg),int(fault),
     net.lan().c_str(),int(s.sta),int(net.ap()),int(directConnection()),ssid,reconfig?5:net.status(),
     apname,current,int(s.openAP),int(s.openControls),int(secureSetup()),int(net.maintenance()),
     (unsigned long)glitches,flashDown,(unsigned long)deviceClock.utc(),deviceClock.source(),int(lightState),
     int(autoRun),(unsigned long)(secureSetup()?updateSeconds():0),
-    int(p.motor.enabled),unsigned(p.motor.start),unsigned(p.motor.stop),unsigned(p.motor.days),unsigned(p.rpm),int(p.dir),
+    int(p.motor.enabled),unsigned(p.motor.start),unsigned(p.motor.stop),unsigned(p.motor.days),unsigned(PyramidSpeed::legacyLevel(p.wheel100)),unsigned(p.wheel100),int(p.dir),
+    int(ledBoard.connected),unsigned(ledBoard.inside),unsigned(ledBoard.candles),unsigned(s.sceneI),unsigned(s.sceneC),
+    unsigned(s.driver),int(s.ledOn),unsigned(s.ledPct),int(s.configured),int(rebootNeeded),
     int(p.light.enabled),unsigned(p.light.start),unsigned(p.light.stop),unsigned(p.light.days),unsigned(p.color));
   server.sendHeader("Cache-Control","no-store");
   server.send(code,"application/json",String(replyBuffer));
@@ -316,7 +379,6 @@ void changeWifi(){
   }else{
     memset(s.ssid,0,sizeof(s.ssid));memset(s.psk,0,sizeof(s.psk));
   }
-  ir.cancel();learnId=255;
   s.armed=false;
   if(!saveSettings(s)){state(409);return;}
   motor.halt(Step::READY); reconfig=true; applyStart=millis();
@@ -343,11 +405,11 @@ void programRequest(const String& op){
   }else{
     Settings s=store.cfg;
     Program& p=s.plan;
-    uint32_t rpm,color;
+    uint32_t wheel100,color;
     if(!timeWindow(p.motor,"me","ms","mt","md") || !timeWindow(p.light,"le","ls","lt","ld")
-       || !number("pr",rpm)||rpm<1||rpm>8||!number("pc",color)||color>255
+       || !speedArg("plan100","pr",wheel100)||!number("pc",color)||color>255
        || (server.arg("pd")!="1" && server.arg("pd")!="-1")){state(400);return;}
-    p.rpm=rpm;p.dir=server.arg("pd")=="1"?1:-1;p.color=color;
+    p.wheel100=wheel100;p.dir=server.arg("pd")=="1"?1:-1;p.color=color;
     if(!validProgram(p)){state(400);return;}
     s.armed=false;
     if(!saveSettings(s)){state(409);return;}
@@ -358,22 +420,82 @@ void programRequest(const String& op){
   }
   state(200);
 }
+void dimmerRequest(const String& op){
+  // Keine Gastbedienung der fest verdrahteten Leuchten im offenen Funknetz.
+  if(guestControl()){state(403);return;}
+  if(!outputsReady || rebootNeeded || motor.uln){state(409);return;}
+  if(op=="lightProbe"){
+    if(motor.active||waiting||ledBoard.connected){state(409);return;}
+    state(ledBoard.begin()?200:503);
+    return;
+  }
+  uint32_t a,b;
+  if(!number("inside",a)||!number("candles",b)||a>100||b>100){state(400);return;}
+  if(op=="lightSave"){
+    if(!ledBoard.connected||motor.active||waiting||fault||!(GPI&1U)||flashInput.down){state(409);return;}
+    Settings s=store.cfg;
+    s.sceneI=a; s.sceneC=b;
+    state(saveSettings(s)?200:409);
+    return;
+  }
+  state(ledBoard.set(a,b)?200:503);
+}
+void statusDisplay(bool upload){
+  const Settings& s=store.cfg;
+  const auto pattern=upload ? StatusLed::Upload :
+      (fault || (ledBoard.seen && !ledBoard.connected) || net.status()==4) ? StatusLed::Error :
+      motor.active ? StatusLed::Running :
+      (net.status()==1 || reconfig) ? StatusLed::Joining : StatusLed::Ready;
+  StatusLed::service(pattern,s.ledOn,s.ledPct);
+}
+void hardwareRequest(){
+  if(directConnection() && !secureSetup()){state(403);return;}
+  if(rebootNeeded || motor.active || waiting || autoRun || fault || flashInput.down || !(GPI&1U)){state(409);return;}
+  uint32_t id,pct;
+  Settings s=store.cfg;
+  if(!number("driver",id) || !DriverProfile::compatible(id,Step::stepsPerTurn) ||
+     !flagArg("ledOn",s.ledOn) || !number("ledPct",pct) || !pct || pct>100){state(400);return;}
+  const bool change=!s.configured || s.driver!=id;
+  const bool pinChange=(motor.uln!=(id==DriverProfile::ULN2003));
+  if(change)InstallProfile::disarm(s);
+  s.driver=id; s.configured=true; s.ledPct=pct;
+  if(!saveSettings(s)){state(409);return;}
+  if(change){
+    schedule.prime(deviceClock.utc());motor.done=motor.total=0;
+    if(pinChange){
+      // Kein Umschalten zwischen Motorphasen und I²C im laufenden Aufbau.
+      idlePins();
+      lightTarget=-1;pendingColor=255;
+      rebootNeeded=true;
+    }else if(!outputsReady)activatePins();
+  }
+  motor.halt(Step::READY);
+  statusDisplay(false);
+  state(200);
+}
 void command(){
   if(!allowed())return;
   if(server.header("X-Step")!="1"){server.send(403,"text/plain","Ungültige Anfrage");return;}
   serviceButton();
   finishRun();
   const String& op=server.arg("op");
-  if(op=="stop"){stopMotor(Step::MANUAL);state(200);return;}
-  uint32_t k,at,rpm;
+  if(op=="stop"){
+    stopMotor(Step::MANUAL);
+    if(!fault && !outputsReady && !rebootNeeded && store.cfg.configured)activatePins();
+    state(200);return;
+  }
+  if(rebootNeeded){state(409);return;}
+  uint32_t k,at,wheel100;
   if(!number("k",k)||!number("at",at)){state(400);return;}
   if(k!=motor.key || uint32_t(millis()-at)>2500 || reconfig||pressed||waiting){state(409);return;}
+  if(op=="dim"||op=="lightSave"||op=="lightProbe"){dimmerRequest(op);return;}
+  if(op=="hardware"){hardwareRequest();return;}
   if(op=="wifi"){changeWifi();return;}
   if(op=="clock"||op=="lamp"||op=="program"){programRequest(op);return;}
   if(autoRun){state(409);return;}
-  if(!number("rpm",rpm)||rpm<1||rpm>8){state(400);return;}
+  if(!speedArg("wheel100","rpm",wheel100)){state(400);return;}
   if(op=="start"){
-    if(motor.active||fault||!(GPI&1U)){state(409);return;}
+    if(!outputsReady || rebootNeeded || !store.cfg.configured || motor.active||fault||!(GPI&1U)){state(409);return;}
     uint32_t deg;
     Settings s=store.cfg;
     if(!number("deg",deg)||deg>3600 || (server.arg("dir")!="1"&&server.arg("dir")!="-1")
@@ -381,7 +503,7 @@ void command(){
       state(400);return;
     }
     if(s.restart&&guestControl()){state(403);return;}
-    s.armed=s.restart; s.deg=deg; s.rpm=rpm;s.dir=server.arg("dir")=="1"?1:-1;
+    s.armed=s.restart; s.deg=deg; s.wheel100=wheel100;s.dir=server.arg("dir")=="1"?1:-1;
     if(!saveSettings(s)){state(409);return;}
     bool ok=runMotor(false);
     state(ok?200:409);return;
@@ -390,10 +512,10 @@ void command(){
     bool freeUpdate=op=="speed",ok=false;
     {
       esp8266::InterruptLock lock;
-      ok=motor.keep(k,rpm,micros(),freeUpdate);
+      ok=motor.keep(k,wheel100,micros(),freeUpdate);
     }
-    if(ok&&freeUpdate&&rpm!=store.cfg.rpm){
-      Settings s=store.cfg;s.rpm=rpm;
+    if(ok&&freeUpdate&&wheel100!=store.cfg.wheel100){
+      Settings s=store.cfg;s.wheel100=wheel100;
       if(!saveSettings(s)){stopMotor(Step::MANUAL);ok=false;}
     }
     state(ok?200:409);return;
@@ -408,13 +530,10 @@ uint32_t effectiveCode(uint8_t id){
 }
 void irReply(int status,uint8_t id){
   const uint32_t code=effectiveCode(id);
-  const bool activeLearn=secureSetup()&&learnId==id&&id<44;
-  char rx[10]={};
-  if(activeLearn&&ir.received())snprintf(rx,sizeof(rx),"%08lX",(unsigned long)ir.received());
   snprintf(replyBuffer,sizeof(replyBuffer),
     "{\"ok\":%d,\"id\":%u,\"code\":\"%08lX\",\"custom\":%d,\"listen\":%d,\"rx\":\"%s\",\"profile\":%u}",
     int(status==200),unsigned(id),(unsigned long)code,int(id<44&&store.cfg.irCodes[id]!=0),
-    int(activeLearn&&ir.listening()),rx,unsigned(store.cfg.irProfile));
+    0,"",unsigned(store.cfg.irProfile));
   server.sendHeader("Cache-Control","no-store");
   server.send(status,"application/json",String(replyBuffer));
 }
@@ -434,18 +553,17 @@ bool hexCode(const String& text,uint32_t& result){
 void irRequest(bool post){
   if(!allowed())return;
   if(post&&server.header("X-Step")!="1"){irReply(403,255);return;}
-  ir.loop();
   const String& op=server.arg("op");
   uint32_t id=255;
   bool has=number("id",id)&&id<44;
   if(post&&op=="cancel"){
     if(!secureSetup()){irReply(403,255);return;}
-    ir.cancel();learnId=255;irReply(200,has?id:255);return;
+    irReply(200,has?id:255);return;
   }
   if(!has){irReply(400,255);return;}
   if(!post){irReply(200,id);return;}
   serviceButton();
-  if(reconfig||pressed||waiting){irReply(409,id);return;}
+  if(reconfig||pressed||waiting||rebootNeeded){irReply(409,id);return;}
   if(op=="send"){
     bool sent=ir.send(effectiveCode(id));
     if(sent){
@@ -461,12 +579,11 @@ void irRequest(bool post){
   if(motor.active||fault){irReply(409,id);return;}
   finishRun();
   if(op=="learn"){
-    learnId=id;ir.listen();irReply(200,id);return;
+    irReply(410,id);return; // D7 ist jetzt SCL. Keine Interrupts auf der Taktleitung.
   }
   if(op=="save"){
     uint32_t value=0;
     if(!hexCode(server.arg("code"),value)){irReply(400,id);return;}
-    ir.cancel();learnId=255;
     Settings s=store.cfg;s.irCodes[id]=value;s.armed=false;
     const bool ok=saveSettings(s);
     irReply(ok?200:409,id);return;
@@ -503,28 +620,31 @@ void serviceProgram(){
   const ScheduleEvents e=schedule.poll(p,utc);
   if(autoRun && (!utc || fault || e.stopMotor || !p.motor.enabled || uint32_t(now-planStarted)>=90000000UL))
     stopMotor(Step::MANUAL);
-  if(fault || reconfig || pressed || !(GPI&1U))return;
-  if(e.startMotor && !motor.active && !waiting && !ir.listening())runMotor(true);
+  if(fault || reconfig || rebootNeeded || pressed || !(GPI&1U))return;
+  if(e.startMotor && outputsReady && !rebootNeeded && !motor.active && !waiting && store.cfg.configured)runMotor(true);
   if((e.startLight || e.stopLight) && lightState>=0){
-    ir.cancel();learnId=255;
     lightTarget=e.startLight?1:0;pendingColor=e.startLight?p.color:255;
     lightRequested=millis();
   }
 }
 void setup(){
+  rebootNeeded=false;
+  idlePins();
+  StatusLed::begin();
   autoRun=updateWindow=false;pendingColor=255;lightState=lightTarget=-1;
   lastPlanPoll=millis()-100;
   deviceClock.begin();schedule=TimerPlan{};
-  for(uint8_t p:{D1,D2,D5,D6}){digitalWrite(p,LOW);pinMode(p,OUTPUT);}
-  GPOC=Step::all;
   pinMode(0,INPUT_PULLUP);
-  digitalWrite(LED_BUILTIN,HIGH);pinMode(LED_BUILTIN,OUTPUT);
   Serial.begin(115200);
   ir.begin();
   timer1_isr_init();timer1_attachInterrupt(timerStep);
-  fault=!store.load();
+  fault=!store.load() || !InstallProfile::apply(store);
+  if(fault || !store.cfg.configured){
+    InstallProfile::disarm(store.cfg);
+    store.cfg.configured=false;
+  }else activatePins();
   const Settings& s=store.cfg;
-  motor.speed=s.rpm;motor.dir=s.dir;
+  motor.speed=s.wheel100;motor.dir=s.dir;
   if(s.armed){
     if(!fault && s.freeRun && s.restart && ESP.getResetInfoPtr()->reason==REASON_DEFAULT_RST && (GPI&1U)){
       waiting=true;
@@ -538,7 +658,8 @@ void setup(){
     if(!allowed())return;
     server.sendHeader("Cache-Control","no-store");
     server.sendHeader("X-Frame-Options","DENY");
-    server.sendHeader("Content-Security-Policy","default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+    server.sendHeader("Referrer-Policy","no-referrer");
+    server.sendHeader("Content-Security-Policy","default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
     server.send_P(200,PSTR("text/html; charset=utf-8"),PAGE);
   });
   server.on("/api",HTTP_GET,[](){if(allowed())state(200);});
@@ -554,29 +675,35 @@ void setup(){
     server.sendHeader("Connection","close");
     server.send(ok?200:access?400:403,"text/plain; charset=utf-8",otaUpload.message());
     if(ok){
+      ledBoard.inhibit();
       updateWindow=false;
       server.client().flush(1000);
       delay(650);
       ESP.restart();
     }
   },[](){
-    otaUpload.receive(server.upload(),allowUpdate());
+    const bool permit=allowUpdate();
+    if(permit && server.upload().status==UPLOAD_FILE_START)statusDisplay(true);
+    otaUpload.receive(server.upload(),permit);
   });
 #endif
   server.onNotFound([](){server.send(404,"text/plain","CM StepControl");});
   server.begin();
   waitStart=millis();
-  Serial.println(F("CM StepControl 1.4.0"));
+  if(!s.configured)Serial.println(F("CM StepControl 1.9.0 Profil auswaehlen"));
+  else if(motor.uln)Serial.println(F("CM StepControl 1.9.0 28BYJ-48 ULN2003"));
+  else Serial.println(F("CM StepControl 1.9.0 NEMA 17 TMC2209"));
 }
 void loop(){
   serviceMotor();
-  ir.loop();
   if(reconfig && uint32_t(millis()-applyStart)>=1500){
     reconfig=false;applyNetwork(true);
   }
   net.loop();
   serviceProgram();
   serviceLighting();
+  ledBoard.service();
+  statusDisplay(false);
   server.handleClient();
 #ifdef ESP8266
   otaUpload.reset();

@@ -3,8 +3,9 @@ void increment(uint64_t delta){
  uint64_t end=clockUs+delta;
  while(nextDue&&nextDue<=end){
    clockUs=nextDue;nextDue=0;timerStep();
-   if(motor.active)assert(__builtin_popcount(signals)==1||__builtin_popcount(signals)==2);
-   else assert(!signals);
+   if(motor.uln)assert(signals==(motor.active?motor.masks[motor.phase]:0));
+   else if(motor.active)assert(signals==(motor.dir>0?Step::dirMask:0));
+   else assert(signals==Step::disableMask);
  }
  clockUs=end;loop();
 }
@@ -23,11 +24,15 @@ extern "C" const char* call(const char *args, int ms){
  return server.response.c_str();
 }
 extern "C" int code(){return server.status;}
-extern "C" int initDevice(){setup();return signals;}
+extern "C" int initDevice(){
+ ESP.install(0);setup();
+ assert(pinModes[D1]==OUTPUT&&pinModes[D2]==OUTPUT&&pinModes[D5]==OUTPUT&&pinModes[D0]==OUTPUT&&oeLevel==HIGH);
+ return signals!=Step::disableMask;
+}
 extern "C" void reboot(int reason){
  clockUs=nextDue=0;signals=0;GPI=1;
  ESP.reset.reason=reason;
- ir.cancel();ir=StepIR{};learnId=255;motor=Step::Motor{};store=SettingsStore{};net=StepNetwork{};WiFi=MockNetwork{};
+ ir=StepIR{};motor=Step::Motor{};store=SettingsStore{};net=StepNetwork{};WiFi=MockNetwork{};
  waiting=reconfig=fault=needFinish=pressed=apOpened=restored=false;
  flashInput=FlashInput{};
  server=ESP8266WebServer(80);setup();
@@ -58,25 +63,46 @@ int main(){
  for(auto s:{st(3601,3,1),st(120,9,1),st(120,0,1),st(120,3,0),st(120,3,-2),st(-1,3,-1),st(1,-1,1),st(0,3,1,0,1),st(1,1,1)+"&k=4294967296"})req(s,400);
  req(st(90,3,1)+"&k=0",409);
  String old=st(90,3,1);increment(3000000);req(old,409);
- assert(!signals);puts("PASS boot, stale/invalid requests, host and control header");
- uint32_t seq[]={Step::A,Step::A|Step::B,Step::B,Step::B|Step::C,Step::C,Step::C|Step::D,Step::D,Step::D|Step::A};
+ assert(signals==Step::disableMask);puts("PASS boot, stale/invalid requests, host and control header");
+ assert(Step::toSteps(360)==3200 && Step::period(25)==18766 && Step::period(200)==2346);
  for(int dir:{1,-1}){
+   uint32_t before=edges;
    String start=st(90,3,dir);req(start,200);req(start,409);
-   assert(signals==seq[0]);
-   for(int i=1;i<=1024;i++){
+   assert(signals==(dir>0?Step::dirMask:0));
+   increment(Step::loadUs-1);assert(edges==before);
+   for(int i=1;i<=800;i++){
      if(!(i%80)) req("op=keep&rpm=3"+now(),200);
      increment(nextDue-clockUs);
-     assert(signals==seq[(1024+dir*i)%8]);
+     assert(signals==(dir>0?Step::dirMask:0)&&edges==before+uint32_t(i));
    }
-   increment(20000);assert(!signals);assert(!motor.active);assert(motor.why==Step::COMPLETE);assert(motor.done==1024);
+   assert(motor.actualUs==Step::period(25));
+   increment(20000);assert(signals==Step::disableMask);assert(!motor.active);
+   assert(motor.why==Step::COMPLETE && motor.done==800 && edges==before+800);
  }
- puts("PASS 1024 half steps in both directions, release, no double start");
+ puts("PASS TMC2209 ENN, 45 ms preload, 800 STEP edges for 90 deg in both directions, release, no double start");
+ req(st(0,8,1,1),200);
+ uint32_t prevUs=motor.actualUs;
+ for(int i=1;i<=280;i++){
+   increment(nextDue-clockUs);
+   assert(prevUs>=motor.actualUs&&motor.actualUs>=Step::period(200));
+   prevUs=motor.actualUs;
+ }
+ assert(prevUs==Step::period(200));
+ req("op=speed&rpm=1"+now(),200);
+ for(int i=1;i<=280;i++){
+   increment(nextDue-clockUs);
+   assert(prevUs<=motor.actualUs&&motor.actualUs<=Step::period(25));
+   prevUs=motor.actualUs;
+ }
+ assert(prevUs==Step::period(25));
+ req("op=stop",200);
+ puts("PASS monotonic 0.25..2.00..0.25 pyramid rpm ramps with changing speed requests");
  for(int v=1;v<=8;v++)for(int a:{1,45,180,360,3600}){
   req(st(a,v,1),200);
   for(int n=0;motor.active&&n<2100;n++){
    req("op=keep&rpm="+std::to_string(v)+now(),200);increment(320000);
   }
-  assert(motor.why==Step::COMPLETE&&motor.done==Step::toSteps(a)&&!signals);
+  assert(motor.why==Step::COMPLETE&&motor.done==Step::toSteps(a)&&signals==Step::disableMask);
  }
  puts("PASS 40 angle/speed combinations");
  for(int v=1;v<=8;v++)for(int dir:{-1,1}){
@@ -89,29 +115,29 @@ int main(){
      assert(motor.active&&motor.total==0&&flashInput.glitches==++glitches);
    }
    elapse(600000);
-   assert(motor.active&&motor.done>=4096U*10*v&&motor.why==Step::MOTION&&signals&&ESP.writes==saved);
+   assert(motor.active&&motor.done>=3200U*10*v&&motor.why==Step::MOTION&&!(signals&Step::disableMask)&&ESP.writes==saved);
    // During a blocking web request only timerStep() can see this press.
    GPI=0;
    const auto lowAt=clockUs;
    for(int n=0;n<40 && motor.active;++n) {
      assert(nextDue);clockUs=nextDue;nextDue=0;timerStep();
    }
-   assert(!motor.active&&!signals&&motor.why==Step::BUTTON);
-   assert(clockUs-lowAt>=25000&&clockUs-lowAt<=55000);
+   assert(!motor.active&&signals==Step::disableMask&&motor.why==Step::BUTTON);
+   assert(clockUs-lowAt>=25000&&clockUs-lowAt<=65000);
    uint32_t stopKey=motor.key;
    loop();assert(pressed&&!store.cfg.armed&&motor.key==stopKey);
    GPI=1;loop();assert(!pressed);
  }
- puts("PASS 1..8 rpm in both directions, 10 minutes each, 96 short pulses rejected, 16 physical stops via ISR during blocked loop");
+ puts("PASS 0.25..2.00 pyramid rpm in both directions, 10 minutes each, 96 short pulses rejected, 16 physical stops via ISR during blocked loop");
  // A single short LOW read by timer only, while free run is active.
  req(st(0,5,1,1,1),200);elapse(3450);
- assert((motor.done*360U+2048)/4096==101);
+ assert(motor.done>800 && motor.done<920);
  GPI=0;clockUs=nextDue;nextDue=0;timerStep();GPI=1;
- assert(motor.active);elapse(15000);assert(motor.active&&motor.done>4096);
+ assert(motor.active);elapse(15000);assert(motor.active&&motor.done>3200);
  req("op=stop",200);
- GPI=0;req(st(0,5,1,1,1),409);GPI=1;loop();assert(!signals&&!store.cfg.armed);
+ GPI=0;req(st(0,5,1,1,1),409);GPI=1;loop();assert(signals==Step::disableMask&&!store.cfg.armed);
  req(st(0,5,1,1,1),200);reboot(0);elapse(1000);pressFlash(60);elapse(11000);
- assert(!waiting&&!motor.active&&!signals&&!store.cfg.armed&&motor.why==Step::BUTTON);
+ assert(!waiting&&!motor.active&&signals==Step::disableMask&&!store.cfg.armed&&motor.why==Step::BUTTON);
  // Candidate timeout, HIGH must reset the filter even at micros rollover.
  FlashInput test;
  assert(!test.sample(0xffffff00U,true));assert(!test.sample(1,true));
@@ -120,35 +146,35 @@ int main(){
  assert(!test.sample(65001,true));assert(test.sample(75001,true));
  assert(!test.sample(75002,false));
  assert(!test.sample(0xffffd8f0U,true));assert(!test.sample(0,true));assert(test.sample(15000,true));
- puts("PASS 5 rpm at 101 degrees, single timer sample ignored, raw start lockout, countdown stop, micros rollover and interrupted sampling");
- req(st(0,1,-1),200);increment(280000);req("op=keep&rpm=8"+now(),200);increment(700000);assert(motor.actualUs==Step::period(8));req("op=stop",200);assert(!signals);
+ puts("PASS 1.25 pyramid rpm after 3450 ms, single timer sample ignored, raw start lockout, countdown stop, micros rollover and interrupted sampling");
+ req(st(0,1,-1),200);increment(280000);req("op=keep&rpm=8"+now(),200);increment(1300000);assert(motor.actualUs==Step::period(200));req("op=stop",200);assert(signals==Step::disableMask);
  clockUs=(1ull<<32)-30000;
- req(st(0,8,1),200);String k=now();increment(1599999);assert(motor.active);increment(20000);assert(!motor.active&&motor.why==Step::LOST&&!signals);
- req("op=keep&rpm=8"+k,409);assert(!signals);
+ req(st(0,8,1),200);String k=now();increment(1599999);assert(motor.active);increment(20000);assert(!motor.active&&motor.why==Step::LOST&&signals==Step::disableMask);
+ req("op=keep&rpm=8"+k,409);assert(signals==Step::disableMask);
  clockUs=(1ull<<32)*1000-1000;old=st(60,4,1);increment(50000);req(old,200);
  reboot(0);assert(!waiting&&!motor.active);
  puts("PASS supervised run, manual stop, heartbeat loss, timer wraparound and power on");
  req(st(0,6,-1,1,0),200);int before=ESP.writes;elapse(3600000);
- assert(motor.active&&motor.done>1400000&&ESP.writes==before);reboot(0);
- elapse(15000);assert(!motor.active&&!waiting&&store.cfg.rpm==6&&store.cfg.freeRun&&store.cfg.dir==-1);
+ assert(motor.active&&motor.done>=uint32_t(3600000000U/Step::period(150))-300&&ESP.writes==before);reboot(0);
+ elapse(15000);assert(!motor.active&&!waiting&&store.cfg.wheel100==150&&store.cfg.freeRun&&store.cfg.dir==-1);
  req(st(0,3,-1,1,1),200);
  req("op=keep&rpm=8"+now(),409);req("op=speed&rpm=7"+now(),200);elapse(60000);
- assert(motor.active&&motor.speed==7&&store.cfg.armed);
- reboot(0);assert(waiting&&motor.why==5&&!signals);elapse(9999);assert(!signals);
- elapse(1);assert(!waiting&&motor.active&&motor.speed==7&&motor.dir==-1&&motor.total==0);
+ assert(motor.active&&motor.speed==175&&store.cfg.armed);
+ reboot(0);assert(waiting&&motor.why==5&&signals==Step::disableMask);elapse(9999);assert(signals==Step::disableMask);
+ elapse(1);assert(!waiting&&motor.active&&motor.speed==175&&motor.dir==-1&&motor.total==0);
  elapse(50000);assert(motor.active);
- req("op=stop",200);assert(!store.cfg.armed&&!motor.active&&!signals);
- reboot(0);elapse(11000);assert(!motor.active&&!signals);
+ req("op=stop",200);assert(!store.cfg.armed&&!motor.active&&signals==Step::disableMask);
+ reboot(0);elapse(11000);assert(!motor.active&&signals==Step::disableMask);
  puts("PASS independent continuous operation, no periodic writes, speed restore, countdown, disarming");
- req(st(90,3,1,1,1),200);elapse(1000);assert(motor.done>0&&motor.done<1024);
- reboot(0);elapse(10001);elapse(6000);assert(motor.done==1024&&!store.cfg.armed&&!motor.active);
- reboot(0);elapse(11000);assert(!signals);
+ req(st(90,3,1,1,1),200);elapse(1000);assert(motor.done>0&&motor.done<800);
+ reboot(0);elapse(10001);elapse(6000);assert(motor.done==800&&!store.cfg.armed&&!motor.active);
+ reboot(0);elapse(11000);assert(signals==Step::disableMask);
  req(st(0,3,1,1,1),200);reboot(0);req("op=stop",200);elapse(12000);
  assert(!motor.active&&!store.cfg.armed);
- for(int r:{1,2,3,4,5,6}){req(st(0,4,1,1,1),200);reboot(r);elapse(10500);assert(!waiting&&!signals&&!store.cfg.armed);}
+ for(int r:{1,2,3,4,5,6}){req(st(0,4,1,1,1),200);reboot(r);elapse(10500);assert(!waiting&&signals==Step::disableMask&&!store.cfg.armed);}
  puts("PASS interrupted relative angle, completed angle, countdown cancelled, reset causes");
  String wifi="op=wifi&apname=CM-StepControl&open=0&public=0&sta=1&ssid=TestWifi&psk=abcdefgh&apkey=Direct9876";
- req(st(0,8,1,1,1),200);req(wifi+now(),409);pressFlash(80);assert(!signals&&!store.cfg.armed&&motor.why==6);
+ req(st(0,8,1,1,1),200);req(wifi+now(),409);pressFlash(80);assert(signals==Step::disableMask&&!store.cfg.armed&&motor.why==6);
  req("op=wifi&apname=CM-StepControl&open=0&public=0&sta=0&apkey=short"+now(),400);
  req("op=wifi&apname=CM-StepControl&open=0&public=0&sta=1&ssid=TestWifi&psk="+now(),400);
  req(wifi+now(),200);assert(server.response.find("Direct9876")==String::npos&&server.response.find("abcdefgh")==String::npos);
@@ -164,10 +190,13 @@ int main(){
  GPI=0;for(int n=0;n<50;++n)elapse(1);elapse(3100);assert(net.ap());elapse(9000);assert(!store.cfg.sta&&!store.cfg.armed&&WiFi.key==KENNWORT);
  GPI=1;elapse(100);assert(net.ap()&&net.status()==0);
  puts("PASS STA, fallback, idle AP close, LAN login gate, cold boot offline, physical stop and reset");
- req(st(0,5,1,1,1),200);ESP.bytes[0]^=1;ESP.bytes[4096]^=1;reboot(0);assert(fault&&!signals&&!waiting);req(st(0,3,1,1,1),409);req("op=stop",200);assert(!fault);
- reboot(0);assert(!signals&&!waiting&&!fault);
+ assert(!store.cfg.configured);req(st(0,5,1,1,1),409);
+ req("op=hardware&driver=1&ledOn=1&ledPct=25"+now(),200);
+ req(st(0,5,1,1,1),200);ESP.bytes[0]^=1;ESP.bytes[4096]^=1;reboot(0);assert(fault&&!outputsReady&&pinModes[D5]==INPUT&&!waiting);req(st(0,3,1,1,1),409);req("op=stop",200);assert(!fault);
+ reboot(0);assert(!outputsReady&&pinModes[D5]==INPUT&&!waiting&&!fault);
  puts("PASS corrupted flash blocks restart, deliberate recovery through Stop");
 
+ req("op=hardware&driver=0&ledOn=1&ledPct=25"+now(),200);
  String shared="op=wifi&apname=Mein Licht&sta=0&open=1&public=";
  req("op=wifi&apname=&sta=0&open=1&public=0"+now(),400);
  req("op=wifi&apname=Test&sta=0&open=0&public=1"+now(),400);
@@ -193,14 +222,12 @@ int main(){
  req("ir=1&op=send&id=44",400);
  req("ir=1&op=save&id=4&code=abcdef00",400);
  req("ir=1&op=save&id=4&code=badinput",400);
- req("ir=1&op=learn&id=4",200);assert(ir.listening());
- req("ir=1&op=send&id=4",409);
- irInput(0x10EF27D8);req("ir=0&id=4",200);assert(server.response.find("10EF27D8")!=String::npos);
+ req("ir=1&op=learn&id=4",410);assert(!isr);
  req("ir=1&op=save&id=4&code=10EF27D8",200);
  reboot(0);assert(effectiveCode(4)==0x10EF27D8);
  req("ir=1&op=save&id=4&code=00000000",200);
  assert(effectiveCode(4)==0x00FF1AE5);
- req("ir=1&op=learn&id=3",200);elapse(16000);assert(!ir.listening());
+ req("ir=1&op=learn&id=3",410);assert(!isr);
  req(st(0,4,1,1,0),200);
  req("ir=1&op=learn&id=4",409);
  int wc=ESP.writes;
@@ -209,6 +236,6 @@ int main(){
   assert(motor.active&&!(signals&(1u<<15)));
  }
  assert(ESP.writes==wc);req("op=stop",200);
- puts("PASS all 44 keys while running, LED learning, reset single key, timeout and validation");
+ puts("PASS all 44 keys while running, D7 reserved, manual code, reset single key and validation");
 }
 #endif

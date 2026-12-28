@@ -25,9 +25,9 @@ inline void oldSlot(int slot,uint32_t seq,bool retired,bool arm) {
   put32(184,retired?0:0xffffffffu);
 }
 inline void assertMigrated(const Settings& s) {
-  assert(!s.armed && s.restart && s.freeRun && s.sta);
+  assert(!s.armed && !s.restart && !s.freeRun && s.sta);
   assert(!strcmp(s.apkey,"legacy-password") && !strcmp(s.ssid,"legacy-network") && !strcmp(s.psk,"legacy-wifi-key"));
-  assert(s.rpm==6 && s.dir==-1 && s.deg==333);
+  assert(s.wheel100==150 && s.dir==-1 && s.deg==333);
   assert(!s.openAP && !s.openControls && !strcmp(s.apname,NETZ));
   assert(s.irProfile==0);
   for(auto code:s.irCodes)assert(!code);
@@ -50,11 +50,11 @@ inline void v2slot(int slot,uint32_t seq,bool retired,bool arm){
   put32(404,crc32(d,404));put32(408,0x5ca0c33cu);
   put32(412,retired?0:0xffffffffu);
 }
-inline void assertV2(const Settings& s,bool controls=true) {
-  assert(!s.armed && s.restart && s.freeRun && s.sta);
+inline void assertV2(const Settings& s,bool /*controls*/=false) {
+  assert(!s.armed && !s.restart && !s.freeRun && s.sta);
   assert(!strcmp(s.apkey,"legacy-password") && !strcmp(s.ssid,"legacy-network") && !strcmp(s.psk,"legacy-wifi-key"));
-  assert(s.rpm==6 && s.dir==-1 && s.deg==333);
-  assert(s.openAP==controls && s.openControls==controls && !strcmp(s.apname,"Weihnachtspyramide"));
+  assert(s.wheel100==150 && s.dir==-1 && s.deg==333);
+  assert(s.openAP==false && s.openControls==false && !strcmp(s.apname,"Weihnachtspyramide"));
   assert(s.irProfile==2);
   for(int i=0;i<48;i++)assert(s.irCodes[i]==0xF0001111u+i);
   assert(!s.plan.light.enabled && !s.plan.motor.enabled);
@@ -73,13 +73,13 @@ inline void migrateV2(){
     // Erste Speicherung, auch ohne geänderte Nutzdaten, hebt den alten Auftrag auf.
     Settings copy=x.cfg;
     assert(x.save(copy));assert(ESP.mutations==4);
-    assert(ESP.bytes[(1-slot)*4096+174]==3 && !ESP.bytes[slot*4096+412]);
+    assert(ESP.bytes[(1-slot)*4096+174]==6 && !ESP.bytes[slot*4096+412]);
     SettingsStore y;
     assert(y.load());assertV2(y.cfg);assert(ESP.mutations==4);
     assert(y.save(copy));assert(ESP.mutations==4);
     copy.plan.motor=TimeWindow{1361,42,79,true};
     copy.plan.light=TimeWindow{0,1439,6,true};
-    copy.plan.rpm=8;copy.plan.dir=-1;copy.plan.color=19;
+    copy.plan.wheel100=200;copy.plan.dir=-1;copy.plan.color=19;
     assert(y.save(copy)&&y.load()&&sameProgram(copy.plan,y.cfg.plan));
     assert(!memcmp(copy.irCodes,y.cfg.irCodes,sizeof(copy.irCodes)));
     assert(ESP.mutations==8);
@@ -115,10 +115,10 @@ inline void run() {
     if(seq!=1)oldSlot(1-slot,seq-1,true,false);
     oldSlot(slot,seq,false,arm);
     assert(x.load());assertMigrated(x.cfg);
-    assert(ESP.mutations==4 && ESP.bytes[(1-slot)*4096+174]==3 && !ESP.bytes[slot*4096+184]);
+    assert(ESP.mutations==4 && ESP.bytes[(1-slot)*4096+174]==6 && !ESP.bytes[slot*4096+184]);
     SettingsStore y;
     assert(y.load());assertMigrated(y.cfg);assert(ESP.mutations==4);
-    Settings command=y.cfg;command.armed=true;
+    Settings command=y.cfg;command.freeRun=command.restart=command.armed=true;
     command.openAP=true; command.openControls=true;
     command.irCodes[0]=0x1;command.irCodes[47]=0xffffffffu; command.irProfile=2;
     strcpy(command.apname,"Küche Süd ☀");

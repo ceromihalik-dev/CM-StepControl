@@ -39,7 +39,7 @@ case "$1" in
     full) i=0; while [ "$i" -lt 4194304 ]; do i=$((i+4096)); printf '%s (%s %%)\b\b\b\b' "$i" "$((i*100/4194304))"; done; printf '4194304 (100 %%)\n'; truncate -s 4194304 "$4";;
    esac;;
  write_flash) printf 'Writing at 0x1000 (50 %%)\r'; sleep 0.25;;
- verify_flash) echo '-- verify OK (digest matched)';;
+ verify_flash) test -s Treiberprofil.bin; echo '-- verify OK (digest matched)'; echo '-- verify OK (digest matched)';;
  *) exit 2;;
 esac
 `)
@@ -62,6 +62,7 @@ esac
 			if err := os.WriteFile(filepath.Join(dir, fwName), data, 0600); err != nil {
 				t.Fatal(err)
 			}
+			placeProfile(t, dir, bigtreetech)
 			g := &backupGate{}
 			lim := &limits{600 * time.Millisecond, 5 * time.Second, 10 * time.Millisecond, time.Second}
 			if mode == "timeout" {
@@ -73,7 +74,7 @@ esac
 			}
 			reached := false
 			last := -1
-			j := job{port: "COM8", dir: dir, backups: filepath.Join(dir, "saves"), backup: true, slow: true, gate: g, limits: lim}
+			j := job{profile: bigtreetech, port: "COM8", dir: dir, backups: filepath.Join(dir, "saves"), backup: true, slow: true, gate: g, limits: lim}
 			j.send = func(e event) {
 				if e.progress >= 0 {
 					if e.progress < last || e.progress > 100 {

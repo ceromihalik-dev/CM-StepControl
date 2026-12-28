@@ -55,8 +55,8 @@ func (g *backupGate) finish() bool {
 	return g.aborted
 }
 
-var errAborted = errors.New("Sicherung abgebrochen. Es wurde keine Firmware geschrieben. Vor dem nächsten Versuch den NodeMCU bei ausgeschalteter Motorversorgung neu verbinden.")
-var errSilent = errors.New("60 Sekunden ohne neue Sicherungsdaten. Die Übertragung wurde gestoppt. Es wurde keine Firmware geschrieben. Motorversorgung ausgeschaltet lassen und die USB-Verbindung prüfen.")
+var errAborted = errors.New("Sicherung abgebrochen. Es wurde keine Firmware geschrieben. Vor dem nächsten Versuch den NodeMCU bei vollständig getrenntem Treiber neu verbinden.")
+var errSilent = errors.New("60 Sekunden ohne neue Sicherungsdaten. Die Übertragung wurde gestoppt. Es wurde keine Firmware geschrieben. Motortreiber getrennt lassen und die USB-Verbindung prüfen.")
 var bytesRead = regexp.MustCompile(`^([0-9]+)\s+\(\s*([0-9]{1,3})\s*%\)$`)
 
 type limits struct {
@@ -181,7 +181,7 @@ func (j job) watch(tool string, args []string, line func(string)) (result error)
 				select {
 				case <-finished:
 				case <-time.After(lim.cleanup):
-					return errors.New("Das USB-Programm reagiert nicht. Motorversorgung aus lassen. Vor einem erneuten Versuch Windows neu starten.")
+					return errors.New("Das USB-Programm reagiert nicht. Motortreiber getrennt lassen. Vor einem erneuten Versuch Windows neu starten.")
 				}
 			}
 			if result != nil {

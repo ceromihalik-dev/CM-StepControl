@@ -26,3 +26,6 @@ Quellcode/Weihnachtspyramide-Vorschau.html
 Quellcode/pruefbau/
 tools/esptool.exe
 Quellcode/esptool-4.8.1-source.zip
+updates/latest.json.tmp
+*.log
+Quellcode/Tests/*-test

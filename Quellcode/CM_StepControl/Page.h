@@ -142,7 +142,7 @@ footer svg{width:44px;height:17px;color:#a88541}
  .connection{margin-top:1px;font-size:11.5px}.orn{height:12px}
  .dial{height:65%}.reading{top:55%}#mode{font-size:23px}
  nav{margin-bottom:8px}nav button{min-height:40px;padding-bottom:7px}
- .control{margin:6px 0 9px}.control .small{display:none}.slider{height:33px;margin-top:1px}
+ .control{margin:6px 0 9px}.control .small{font-size:11px}.slider{height:33px;margin-top:1px}
  .modes{margin-bottom:8px;padding:3px}.modes button{min-height:39px}
  .opts{margin:9px 0}.switch{min-height:44px}
  #angles button,.angle{min-height:43px}.action button,#stop{min-height:47px}
@@ -203,6 +203,95 @@ nav button{font-size:14px;gap:4px}nav button svg{width:18px;height:18px}
 #updater input{font-size:14px;max-width:100%}
 #updater input::file-selector-button{margin-right:8px;color:var(--green);background:#f8eaca;border:0;border-radius:5px;padding:6px}
 footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:block;color:#67583a}
+
+#pwmLight{padding:0 0 15px;border-bottom:1px solid var(--line);margin:0 0 15px}
+#pwmLight .control{margin:11px 1px 5px}
+#pwmLight label{font:650 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0}
+#pwmLight output{font-size:19px;color:var(--wine);font-weight:700}
+#pwmLight h2{margin:0;font:700 23px/1.25 var(--serif)}
+#pwmLight .lampTag{font-size:12px;line-height:1.6;border-radius:20px;padding:3px 9px;background:#dfead7;color:#235742;font-weight:700}
+#pwmLight .lampTag.off{background:#e7dfca;color:#5a5143}
+#pwmLight .track{background:linear-gradient(to right,#a96b24 var(--v),#e2d5b8 var(--v))}
+#pwmLight .ball{background:radial-gradient(circle at 36% 31%,#ffe8a6,#d69e37 57%,#9f6523);border:1px solid #ac772f;color:#704008}
+#pwmLight button{min-height:44px;font-size:15px}
+#pwmLight .pwmButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#pwmScene{background:var(--green);color:var(--paper)}
+#pwmLight #pwmSave{width:100%;margin-top:8px;background:transparent}
+#pwmLight #pwmInfo{font-size:13px;margin:9px 0 0}
+#pwmLight #pwmProbe{margin-top:8px;width:100%}
+#controller .control label{font-size:clamp(16px,5vw,21px)}
+#controller #value{white-space:nowrap;font-size:clamp(20px,5.9vw,25px)}
+#controller .row.small{font-variant-numeric:tabular-nums}
+#schedule #motorTimes label{overflow-wrap:anywhere}
+@media(max-width:365px){#schedule #motorTimes .timePair:last-child{grid-template-columns:1fr}}
+
+/* Platine und Motortreiber */
+nav{grid-template-columns:1fr .8fr 1.15fr 1fr 1.65fr}
+nav button{flex-direction:column;font-size:clamp(12px,3.35vw,14px);gap:2px;line-height:1.15;padding:6px 0 8px;min-height:45px}
+nav button svg{width:18px;height:18px}
+@media(max-height:610px){#previewBanner{padding-block:1px!important}nav button{padding-block:3px 6px;min-height:40px}}
+@media(max-height:610px){header:not(.compact){height:128px}}
+#firstRun:not([hidden])~#stop,#restartBoard:not([hidden])~#stop{position:static}
+#restartBoard{padding:10px 12px;background:#fae3d4;color:#80242a;border-radius:10px;font-size:14px;line-height:1.45}
+#restartBoard button{width:100%;margin-top:8px}
+.connection{gap:7px;letter-spacing:.015em}
+#activeProfile{color:#ffe6ad;overflow-wrap:anywhere}
+.compact #activeProfile{display:none}
+@media(max-width:370px){.connection:before,.connection:after{width:12px}.connection{font-size:11px;gap:6px}}
+#irOnly{color:var(--muted);font-size:14px}
+#hardware p{margin:6px 0}
+#hardware .choice{padding:8px 10px;min-height:44px}
+#hardware .choice span{min-width:0}
+#hardware p,#firstRun{font-size:14px;line-height:1.42;color:var(--muted);margin:8px 0}
+#hardware p:empty{display:none}
+#hardware h2{margin:18px 0 12px}
+#hardware .formBlock{margin:10px 0;padding:14px}
+#hardware fieldset{margin:0;padding:0;border:0;min-width:0}
+#hardware legend{padding:0;font:700 21px/1.2 var(--serif)}
+#hardware .choice{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25;font-weight:600;background:#fffdf6;border:1px solid #d6bd92;border-radius:10px;margin:9px 0 0;padding:10px;cursor:pointer;min-height:49px}
+#hardware .choice:has(:checked){background:#e8f0df;color:#104331;border-color:var(--green)}
+#hardware .choice input{margin:0;width:19px;height:19px;min-height:0;flex-shrink:0;padding:0;accent-color:var(--green)}
+#hardware .switch{font:700 21px/1.2 var(--serif);min-height:32px}
+#ledSpot{width:11px;height:11px;flex-shrink:0;border-radius:50%;background:#2860df;box-shadow:0 0 0 4px #367ce82d}
+#ledSpot.off{background:#908d7e;box-shadow:0 0 0 4px #908d7e22}
+#hardware #ledPct{padding:0;min-height:0;border:none}
+#hardware label[for=ledPct]{margin:0}
+#hardware .row{margin-top:14px}
+#hardware .ball{background:radial-gradient(circle at 38% 25%,#5097e4,#244ca0 80%);color:white;border-color:#264c85}
+#hardware .track{background:linear-gradient(to right,#365faa var(--v),#dfd5bc var(--v))}
+#ledPctValue{font-weight:700;color:#244a95}
+#hardware details{font-size:14px;line-height:1.4;margin-top:3px}
+#hardware summary{cursor:pointer;padding:7px 0;font-weight:600}
+#hardware dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:5px 0;color:var(--muted)}
+#hardware dd{margin:0}#driverHelp{border-top:1px solid var(--line);padding-top:2px}#driverHelp dl{grid-template-columns:42% 1fr;overflow-wrap:anywhere}
+#hardware dt{font-weight:600;color:var(--ink)}
+#hardware .warn:not(:empty),#firstRun{padding:10px 12px;background:#fae3d4;color:#80242a;border-radius:10px}
+#hardware .ok{padding:10px 12px;background:#e5efdc;color:#104331;border-radius:10px}
+#firstRun button,#saveHardware{background:var(--green);color:var(--paper);width:100%;margin-top:9px;border-color:var(--green)}
+#saveHardware{min-height:49px;margin-top:3px}
+#hardware .wiring{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+@media(max-width:365px){#hardware .formBlock{padding:11px}#hardware .choice{font-size:14px;padding:8px;gap:8px}}
+#updater{padding:15px}
+#updater .updateHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#updater h3{margin:0}
+#currentFw{padding:3px 9px;border-radius:20px;background:#e6eedc;font-size:13px;font-weight:700;color:#205443}
+#updater #driverVersion{margin-top:5px;font-size:13px}
+#updater button{min-height:45px;padding:8px 10px;width:100%;margin:4px 0}
+#ghCheck,#ghInstall{background:var(--green);color:var(--paper);border-color:#123d32}
+#ghPanel{margin:9px 0 15px}
+#updater #ghHint{font-size:13px;margin:6px 0 10px}
+#ghRelease{border-left:3px solid #498363;padding-left:12px;margin:10px 0 8px}
+#ghNotes{white-space:pre-wrap;overflow-wrap:anywhere}
+#ghDetails summary{font-weight:600;cursor:pointer;font-size:14px;padding-block:6px}
+#ghDigest{font-size:12px;line-height:1.55;display:block;word-break:break-all;color:#365445}
+#ghDetails{margin:6px 0}
+#updater #ghMessage:empty{display:none}
+#updater #ghMessage.ok{padding:9px 11px;background:#e5efdc;color:#104331;border-radius:10px}
+#updater #ghMessage.warn{padding:9px 11px;background:#fae3d4;color:#8e2020;border-radius:10px}
+#updater .installHead{padding-top:11px;border-top:1px solid var(--line);font-size:16px;font-weight:650}
+#updater #ghInstall{border-color:var(--wine);background:var(--wine)}
+#updater #ghChecked{margin:8px 0;font-weight:600;color:#154e39}
+#updater #manualFile{border-top:1px solid var(--line);padding-top:4px;margin-top:8px}
 </style></head>
 <body><main>
 <header>
@@ -243,7 +332,7 @@ footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:
 </svg></div>
 <svg class="sprigs" aria-hidden="true" viewBox="0 0 410 85"><use href="#sprig"/><use href="#sprig" transform="translate(410 0) scale(-1 1)"/></svg>
 <h1 aria-label="Weihnachtspyramide"><span>Weihnachtspyramide</span><svg aria-hidden="true" viewBox="18.0 -220.0 2284.0 306.0"><path fill="currentColor" d="M148 0 109 -163Q106 -174 103 -179Q100 -184 94 -184Q94 -184 94 -186Q94 -188 94 -188Q100 -188 107 -187Q114 -187 119 -187Q127 -187 133 -187Q138 -188 142 -188Q144 -188 144 -186Q144 -184 142 -184Q138 -184 137 -181Q136 -178 139 -166L170 -34L151 -4L226 -153Q232 -166 230 -175Q228 -184 217 -184Q216 -184 216 -186Q216 -188 217 -188Q224 -188 230 -187Q236 -187 246 -187Q254 -187 260 -187Q265 -188 273 -188Q274 -188 274 -186Q274 -184 273 -184Q267 -184 261 -182Q255 -180 249 -173Q243 -166 236 -152L157 0Q156 1 152 1Q149 1 148 0ZM78 0 39 -163Q36 -174 32 -179Q28 -184 21 -184Q20 -184 20 -186Q20 -188 21 -188Q27 -188 35 -187Q43 -187 49 -187Q59 -187 66 -187Q74 -188 79 -188Q80 -188 80 -186Q80 -184 79 -184Q74 -184 70 -180Q66 -176 69 -166L100 -34L80 -4L134 -110L139 -102L86 0Q86 1 82 1Q79 1 78 0ZM144 -102 139 -110 161 -153Q169 -169 169 -176Q169 -184 160 -184Q159 -184 159 -186Q159 -188 160 -188Q165 -188 169 -187Q174 -187 182 -187Q188 -187 193 -187Q197 -188 203 -188Q204 -188 204 -186Q204 -184 203 -184Q198 -184 193 -182Q189 -180 183 -173Q178 -166 170 -152ZM287 4Q270 4 260 -5Q250 -14 248 -27Q245 -41 247 -56Q250 -67 256 -79Q262 -90 272 -99Q282 -109 294 -114Q306 -120 320 -120Q333 -120 339 -116Q345 -111 344 -104Q344 -96 336 -88Q329 -81 317 -76Q305 -70 291 -66Q276 -62 261 -60L262 -64Q283 -68 298 -75Q312 -83 314 -97Q315 -104 313 -108Q310 -112 305 -112Q298 -112 292 -105Q287 -99 283 -89Q279 -78 277 -65Q274 -50 276 -38Q278 -25 286 -17Q293 -10 305 -10Q311 -10 318 -12Q326 -14 332 -19Q333 -20 334 -18Q335 -17 334 -16Q323 -5 311 -1Q298 4 287 4ZM380 3Q370 3 367 -5Q364 -12 367 -27L379 -89Q382 -104 375 -104Q372 -104 367 -101Q363 -98 358 -92Q356 -91 355 -92Q354 -93 355 -94Q366 -107 374 -113Q383 -118 392 -118Q401 -118 404 -112Q407 -105 405 -93L392 -27Q391 -18 392 -15Q394 -13 396 -13Q399 -13 403 -16Q407 -19 412 -23Q413 -24 414 -23Q416 -22 414 -21Q405 -10 397 -3Q389 3 380 3ZM400 -150Q392 -150 387 -154Q383 -159 383 -167Q383 -174 387 -179Q392 -183 400 -183Q408 -183 412 -179Q416 -174 416 -167Q416 -150 400 -150ZM442 2Q436 2 434 2Q432 1 432 0Q432 -1 433 -8Q435 -14 436 -22L464 -177Q467 -191 463 -194Q459 -197 447 -191Q446 -191 445 -193Q445 -194 446 -195L492 -218Q494 -218 495 -217Q496 -216 496 -215L458 -4Q457 2 442 2ZM519 3Q509 3 507 -5Q504 -12 506 -27L515 -74Q518 -89 516 -96Q513 -103 507 -103Q499 -103 489 -91Q480 -80 472 -58Q464 -36 458 -4L453 -4Q459 -40 469 -66Q480 -92 493 -106Q507 -120 522 -120Q535 -120 540 -110Q545 -100 542 -80L532 -27Q530 -18 531 -15Q533 -13 536 -13Q539 -13 543 -16Q547 -19 551 -23Q552 -24 554 -23Q555 -22 554 -21Q544 -10 536 -3Q528 3 519 3ZM663 3Q653 3 651 -5Q648 -12 650 -27L659 -74Q664 -103 651 -103Q643 -103 633 -91Q624 -80 616 -58Q608 -36 602 -4L597 -4Q603 -40 613 -66Q624 -92 637 -106Q651 -120 666 -120Q679 -120 684 -110Q689 -100 686 -80L676 -27Q674 -18 675 -15Q677 -13 680 -13Q683 -13 687 -16Q691 -19 695 -23Q696 -24 698 -23Q699 -22 698 -21Q688 -10 680 -3Q672 3 663 3ZM586 2Q580 2 578 2Q576 1 576 0Q576 -1 577 -8Q579 -14 580 -22L592 -89Q595 -104 588 -104Q585 -104 581 -101Q576 -98 571 -92Q570 -91 568 -92Q567 -93 568 -94Q579 -107 588 -113Q596 -118 605 -118Q614 -118 617 -112Q620 -105 618 -93L602 -4Q601 2 586 2ZM730 4Q720 4 714 -3Q709 -11 711 -27Q713 -43 721 -59Q730 -75 742 -89Q754 -103 768 -111Q781 -120 794 -120Q800 -120 806 -117Q812 -115 817 -110Q822 -105 822 -97L804 -107Q809 -108 815 -112Q820 -116 824 -122Q825 -123 827 -122Q828 -122 828 -121L811 -27Q808 -13 814 -13Q817 -13 821 -15Q825 -18 830 -23Q831 -24 832 -23Q833 -22 832 -21Q823 -10 815 -3Q807 3 799 3Q789 3 786 -4Q782 -11 785 -27L792 -69L799 -74Q791 -49 780 -32Q769 -14 756 -5Q743 4 730 4ZM750 -18Q757 -18 764 -24Q771 -29 777 -38Q784 -47 788 -57Q792 -68 794 -76Q796 -89 792 -97Q788 -105 779 -105Q770 -105 762 -98Q754 -91 748 -79Q742 -67 739 -52Q736 -33 740 -25Q743 -18 750 -18ZM888 4Q875 4 866 -2Q858 -8 853 -17Q849 -26 848 -38Q847 -49 849 -61Q852 -79 863 -92Q874 -105 888 -112Q902 -120 916 -120Q923 -120 930 -118Q936 -116 941 -111Q945 -107 944 -100Q944 -94 940 -90Q936 -86 929 -86Q921 -86 918 -90Q915 -95 914 -100Q913 -104 911 -108Q909 -111 903 -111Q897 -111 892 -106Q886 -101 883 -92Q879 -83 877 -71Q874 -55 876 -41Q878 -27 886 -19Q893 -11 907 -11Q913 -11 921 -14Q928 -16 933 -20Q934 -21 935 -20Q936 -18 935 -17Q924 -6 912 -1Q899 4 888 4ZM964 2Q958 2 956 2Q954 1 954 0Q954 -1 956 -8Q957 -14 958 -22L987 -177Q989 -191 985 -194Q982 -197 969 -191Q968 -191 968 -193Q967 -194 968 -195L1015 -218Q1016 -218 1017 -217Q1018 -216 1018 -215L981 -4Q979 2 964 2ZM1042 3Q1032 3 1029 -5Q1026 -12 1029 -27L1037 -74Q1040 -89 1038 -96Q1036 -103 1029 -103Q1021 -103 1012 -91Q1002 -80 994 -58Q986 -36 981 -4L975 -4Q981 -40 992 -66Q1002 -92 1016 -106Q1029 -120 1045 -120Q1057 -120 1062 -110Q1067 -100 1064 -80L1054 -27Q1052 -18 1054 -15Q1055 -13 1058 -13Q1061 -13 1065 -16Q1069 -19 1074 -23Q1075 -24 1076 -23Q1077 -22 1076 -21Q1067 -10 1059 -3Q1051 3 1042 3ZM1122 4Q1114 4 1108 1Q1102 -1 1099 -8Q1096 -15 1098 -28L1110 -92Q1112 -102 1110 -105Q1108 -108 1100 -108Q1099 -108 1099 -110Q1099 -112 1100 -112Q1114 -112 1123 -121Q1132 -129 1138 -139Q1138 -140 1141 -140Q1144 -139 1144 -138L1125 -33Q1123 -23 1127 -18Q1130 -13 1140 -13Q1146 -13 1152 -16Q1158 -18 1165 -24Q1166 -25 1167 -23Q1168 -22 1167 -21Q1154 -8 1143 -2Q1132 4 1122 4ZM1167 -101Q1167 -101 1161 -102Q1156 -103 1148 -104Q1140 -105 1132 -105L1132 -113Q1142 -113 1151 -114Q1159 -115 1166 -115Q1172 -116 1175 -116Q1177 -116 1177 -115Q1178 -113 1177 -112Q1177 -110 1174 -105Q1171 -101 1167 -101ZM1208 3Q1195 3 1185 -3Q1176 -9 1177 -18Q1178 -24 1182 -27Q1186 -31 1191 -31Q1197 -31 1200 -27Q1203 -23 1206 -19Q1209 -14 1212 -10Q1216 -7 1222 -7Q1228 -7 1230 -10Q1233 -13 1234 -19Q1235 -28 1230 -35Q1226 -42 1219 -48Q1212 -53 1205 -59Q1198 -64 1194 -72Q1190 -79 1192 -88Q1194 -96 1200 -103Q1206 -110 1215 -114Q1225 -119 1237 -119Q1251 -119 1259 -114Q1267 -109 1266 -101Q1265 -95 1261 -92Q1257 -88 1253 -88Q1246 -88 1243 -92Q1240 -95 1238 -99Q1236 -104 1234 -107Q1231 -110 1224 -110Q1219 -110 1216 -107Q1214 -104 1213 -101Q1212 -93 1216 -86Q1220 -80 1228 -74Q1235 -68 1242 -62Q1249 -56 1253 -49Q1257 -42 1255 -32Q1254 -25 1248 -16Q1241 -8 1231 -2Q1221 3 1208 3ZM1252 82Q1251 83 1251 81Q1250 79 1251 79Q1257 77 1260 75Q1263 74 1264 69Q1266 64 1268 56L1298 -116Q1298 -117 1302 -119Q1305 -121 1310 -124Q1315 -127 1319 -131Q1323 -135 1324 -139Q1325 -140 1327 -140Q1328 -140 1328 -139L1294 53Q1292 65 1295 68Q1298 71 1308 70Q1309 70 1310 71Q1310 73 1309 73ZM1316 0Q1308 0 1301 -1Q1293 -2 1289 -2L1292 -21Q1298 -16 1306 -12Q1315 -9 1327 -9Q1337 -9 1344 -16Q1351 -24 1355 -37Q1359 -50 1361 -66Q1362 -76 1361 -84Q1359 -92 1353 -98Q1348 -103 1337 -103Q1324 -103 1310 -97Q1295 -90 1278 -78Q1277 -77 1276 -78Q1275 -80 1276 -81Q1295 -97 1316 -107Q1337 -118 1358 -118Q1376 -118 1383 -107Q1391 -96 1388 -76Q1386 -61 1379 -47Q1372 -33 1362 -22Q1352 -12 1340 -6Q1328 0 1316 0ZM1390 84Q1383 84 1377 81Q1372 77 1373 66Q1376 52 1390 52Q1397 52 1402 55Q1407 58 1412 59Q1418 61 1425 56Q1431 51 1440 40Q1449 29 1459 15Q1468 2 1477 -13Q1486 -27 1492 -39Q1498 -51 1499 -57Q1502 -68 1500 -75Q1499 -81 1496 -85Q1493 -89 1491 -93Q1488 -97 1488 -104Q1488 -110 1493 -115Q1498 -119 1505 -119Q1513 -119 1517 -114Q1521 -108 1521 -98Q1521 -88 1516 -74Q1511 -59 1503 -42Q1494 -25 1483 -7Q1472 10 1460 27Q1448 43 1435 56Q1422 69 1411 77Q1400 84 1390 84ZM1444 40Q1446 -28 1437 -65Q1429 -102 1414 -102Q1410 -102 1406 -99Q1403 -96 1400 -92Q1400 -91 1398 -92Q1396 -92 1397 -93Q1402 -105 1413 -112Q1423 -118 1432 -118Q1442 -118 1449 -109Q1456 -99 1461 -82Q1466 -65 1468 -43Q1470 -20 1468 5ZM1572 -4 1569 -4Q1572 -20 1576 -36Q1580 -52 1585 -67Q1589 -82 1595 -93Q1601 -105 1607 -112Q1614 -118 1622 -118Q1626 -118 1631 -116Q1636 -113 1640 -109Q1643 -105 1642 -100Q1642 -96 1638 -92Q1635 -88 1629 -88Q1624 -88 1621 -90Q1618 -92 1615 -94Q1612 -97 1609 -97Q1606 -97 1601 -90Q1597 -84 1593 -73Q1588 -63 1584 -50Q1580 -38 1577 -26Q1574 -13 1572 -4ZM1556 2Q1550 2 1548 2Q1546 1 1546 0Q1546 -1 1547 -8Q1549 -14 1550 -22L1563 -89Q1564 -94 1563 -97Q1563 -100 1562 -102Q1560 -104 1558 -104Q1555 -104 1551 -101Q1546 -98 1541 -92Q1540 -91 1538 -92Q1537 -93 1538 -94Q1549 -107 1558 -113Q1567 -118 1575 -118Q1582 -118 1585 -116Q1588 -112 1589 -107Q1590 -101 1588 -93L1572 -4Q1571 2 1556 2ZM1666 4Q1655 4 1650 -3Q1644 -11 1646 -27Q1648 -43 1656 -59Q1665 -75 1677 -89Q1689 -103 1703 -111Q1716 -120 1729 -120Q1735 -120 1741 -117Q1748 -115 1752 -110Q1757 -105 1757 -97L1739 -107Q1744 -108 1750 -112Q1756 -116 1760 -122Q1760 -123 1762 -122Q1763 -122 1763 -121L1746 -27Q1743 -13 1749 -13Q1752 -13 1756 -15Q1760 -18 1765 -23Q1766 -24 1767 -23Q1768 -22 1768 -21Q1758 -10 1750 -3Q1742 3 1734 3Q1724 3 1721 -4Q1718 -11 1720 -27L1727 -69L1734 -74Q1726 -49 1715 -32Q1704 -14 1691 -5Q1678 4 1666 4ZM1685 -18Q1692 -18 1699 -24Q1706 -29 1713 -38Q1719 -47 1723 -57Q1727 -68 1729 -76Q1731 -89 1727 -97Q1723 -105 1714 -105Q1706 -105 1697 -98Q1689 -91 1683 -79Q1677 -67 1674 -52Q1671 -33 1675 -25Q1678 -18 1685 -18ZM1940 3Q1930 3 1928 -5Q1925 -12 1927 -27L1936 -74Q1939 -89 1937 -96Q1935 -103 1929 -103Q1922 -103 1913 -92Q1904 -81 1896 -59Q1888 -37 1883 -4L1877 -4Q1883 -40 1894 -66Q1904 -92 1917 -106Q1930 -120 1945 -120Q1956 -120 1961 -110Q1966 -100 1962 -80L1953 -27Q1951 -18 1953 -15Q1954 -13 1957 -13Q1960 -13 1964 -16Q1967 -19 1972 -23Q1973 -24 1975 -23Q1976 -22 1975 -21Q1965 -10 1957 -3Q1949 3 1940 3ZM1799 2Q1794 2 1792 2Q1790 1 1790 0Q1790 -1 1791 -8Q1793 -14 1794 -22L1806 -89Q1809 -104 1802 -104Q1799 -104 1794 -101Q1790 -98 1784 -92Q1784 -91 1782 -92Q1781 -93 1782 -94Q1793 -107 1802 -113Q1810 -118 1819 -118Q1828 -118 1831 -112Q1834 -105 1832 -93L1816 -4Q1815 2 1799 2ZM1866 2Q1860 2 1858 2Q1856 1 1856 0Q1856 -1 1858 -8Q1859 -14 1861 -22L1870 -75Q1873 -90 1871 -96Q1868 -103 1862 -103Q1855 -103 1846 -91Q1837 -79 1829 -57Q1821 -35 1816 -4L1811 -4Q1816 -40 1827 -66Q1837 -92 1850 -106Q1863 -120 1878 -120Q1890 -120 1895 -110Q1900 -101 1897 -81L1883 -4Q1882 2 1866 2ZM2014 3Q2004 3 2001 -5Q1998 -12 2001 -27L2014 -89Q2017 -104 2009 -104Q2006 -104 2002 -101Q1997 -98 1992 -92Q1991 -91 1990 -92Q1988 -93 1989 -94Q2000 -107 2009 -113Q2018 -118 2026 -118Q2036 -118 2038 -112Q2042 -105 2039 -93L2026 -27Q2025 -18 2026 -15Q2028 -13 2030 -13Q2034 -13 2038 -16Q2042 -19 2046 -23Q2048 -24 2049 -23Q2050 -22 2049 -21Q2039 -10 2031 -3Q2023 3 2014 3ZM2034 -150Q2026 -150 2022 -154Q2017 -159 2017 -167Q2017 -174 2022 -179Q2026 -183 2034 -183Q2042 -183 2046 -179Q2051 -174 2051 -167Q2051 -150 2034 -150ZM2090 4Q2083 4 2076 0Q2069 -4 2066 -13Q2062 -22 2065 -38Q2068 -54 2076 -69Q2085 -83 2096 -95Q2108 -106 2121 -113Q2134 -120 2146 -120Q2156 -120 2164 -115Q2171 -110 2172 -100L2157 -74Q2148 -51 2138 -34Q2127 -16 2115 -6Q2103 4 2090 4ZM2105 -17Q2114 -17 2121 -24Q2129 -30 2135 -40Q2141 -50 2146 -60Q2150 -70 2151 -78Q2153 -92 2146 -98Q2139 -105 2130 -105Q2116 -105 2106 -92Q2096 -78 2091 -54Q2088 -35 2092 -26Q2096 -17 2105 -17ZM2155 3Q2144 3 2142 -5Q2139 -12 2141 -27L2169 -177Q2171 -191 2168 -194Q2164 -197 2152 -191Q2150 -191 2150 -193Q2149 -194 2150 -195L2197 -218Q2198 -218 2200 -217Q2201 -216 2200 -215L2167 -27Q2165 -18 2167 -15Q2168 -13 2170 -13Q2174 -13 2178 -16Q2182 -19 2186 -23Q2188 -24 2189 -23Q2190 -22 2189 -21Q2180 -10 2171 -3Q2163 3 2155 3ZM2242 4Q2225 4 2215 -5Q2206 -14 2203 -27Q2200 -41 2203 -56Q2205 -67 2211 -79Q2218 -90 2227 -99Q2237 -109 2249 -114Q2261 -120 2276 -120Q2288 -120 2294 -116Q2300 -111 2300 -104Q2299 -96 2291 -88Q2284 -81 2272 -76Q2260 -70 2246 -66Q2231 -62 2216 -60L2217 -64Q2238 -68 2253 -75Q2267 -83 2269 -97Q2270 -104 2268 -108Q2265 -112 2260 -112Q2253 -112 2247 -105Q2242 -99 2238 -89Q2234 -78 2232 -65Q2229 -50 2231 -38Q2234 -25 2241 -17Q2248 -10 2260 -10Q2266 -10 2273 -12Q2281 -14 2287 -19Q2288 -20 2289 -18Q2290 -17 2289 -16Q2278 -5 2266 -1Q2254 4 2242 4Z"/></svg></h1>
-<div class="connection"><span id="conn" role="status">Verbinde …</span></div>
+<div class="connection"><span id="conn" role="status">Verbinde …</span><span id="activeProfile"></span></div>
 <div class="drive" id="drive">
 <div class="dial"><svg viewBox="0 0 200 172" aria-hidden="true">
 <ellipse cx="100" cy="162" rx="75" ry="5" fill="#465338" opacity=".19"/>
@@ -277,14 +366,17 @@ footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:
 <button id="tabLed" aria-controls="lighting" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15c0-3-3-3-3-7a6 6 0 1112 0c0 4-3 4-3 7zM9 18h6m-5 3h4M12 15V9m-2-1 2 2 2-2"/></svg>LED</button>
 <button id="tabTime" aria-controls="schedule" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Zeitplan</button>
 <button id="tabWifi" aria-controls="network" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5.5 12a10.5 10.5 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>WLAN</button>
+<button id="tabSettings" aria-controls="hardware" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h4m4 0h10"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="19" r="2"/></svg>Einstellungen</button>
 </nav>
+<div id="firstRun" hidden><strong>Vor dem ersten Motorstart</strong><br>Vor dem Umstecken alle Versorgungen und USB trennen. Den Motor abstecken und die Hinweise zum Treiberprofil beachten.<button id="goSettings">Treiberprofil wählen</button></div>
+<div id="restartBoard" hidden role="alert"><strong>Neustart erforderlich</strong><br>USB abziehen und die Module bei abgeschalteter Versorgung gemäß dem gewählten Profil anschließen. Danach die Steuerung neu starten. Motor und Lichtmodul bleiben bis dahin gesperrt.</div>
 <section id="controller">
-<div class="control"><div class="row"><label for="rpm">Drehzahl</label><strong id="value"><span id="num">3</span> <small>U/min</small></strong></div>
-<div class="slider"><input type="range" min="1" max="8" value="3" id="rpm" step="1" disabled><div class="track" aria-hidden="true"><div class="ball"><svg viewBox="-11 -11 22 22"><use href="#frost"/></svg></div></div></div>
-<div class="row small"><span>1 U/min</span><span>8 U/min</span></div></div>
-<div class="pair modes"><button id="relative" aria-pressed="true" disabled>Drehwinkel</button><button id="endless" aria-pressed="false" disabled>Dauerlauf</button></div>
-<div id="angles"><button data-angle="45" disabled>45°</button><button data-angle="90" aria-pressed="true" disabled>90°</button><button data-angle="180" disabled>180°</button><div class="custom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg><input type="number" inputmode="numeric" min="1" max="3600" value="90" class="angle" aria-label="Eigener Winkel in Grad" id="degrees" disabled><span>°</span></div></div>
-<div id="continuous" hidden>Dauerlauf mit der Taste Stopp beenden.</div>
+<div class="control"><div class="row"><label for="rpm">Pyramidendrehzahl</label><strong id="value"><span id="num">1,00</span> <small>U/min</small></strong></div>
+<div class="slider"><input type="range" min="0.25" max="2" value="1" id="rpm" step="0.05" disabled><div class="track" aria-hidden="true"><div class="ball"><svg viewBox="-11 -11 22 22"><use href="#frost"/></svg></div></div></div>
+<div class="row small"><span id="rpmMin">0,25</span><span id="wheel"></span><span id="rpmMax">2,00</span></div></div>
+<div class="pair modes"><button id="relative" aria-pressed="true" disabled>Motorwinkel</button><button id="endless" aria-pressed="false" disabled>Dauerlauf</button></div>
+<div id="angles"><button data-angle="45" disabled>45°</button><button data-angle="90" aria-pressed="true" disabled>90°</button><button data-angle="180" disabled>180°</button><div class="custom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg><input type="number" inputmode="numeric" min="1" max="3600" value="90" class="angle" aria-label="Eigener Motorwinkel in Grad" id="degrees" disabled><span>°</span></div></div>
+<div id="continuous" hidden>Sollwert für Ø 31,3 / 120 mm. Mit Stopp beenden.</div>
 <div class="opts">
 <label class="switch" for="free"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M10 5h4"/></svg>Ohne Smartphone weiterlaufen<input id="free" type="checkbox" role="switch" disabled></label>
 <label class="switch" for="restart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5a8.6 8.6 0 1 0 10 0M12 2v10"/></svg>Wiederanlauf nach Stromausfall<input id="restart" type="checkbox" role="switch" disabled></label>
@@ -295,24 +387,35 @@ footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:
 </div>
 </section>
 <section id="lighting" hidden>
+<p id="irOnly" hidden>Beim ULN2003 steuert der IR-Sender an D8 die RGB-Box. D6 ist für den Motor belegt.</p>
+<div id="pwmLight" hidden>
+<div class="row"><h2>Pyramidenlicht</h2><span id="pwmStatus" class="lampTag off">Prüfe …</span></div>
+<div class="control"><div class="row"><label for="inside">Innenlicht</label><output id="insideValue" for="inside">0 %</output></div>
+<div class="slider"><input id="inside" type="range" min="0" max="100" step="1" value="0" disabled><div class="track" aria-hidden="true"><div class="ball"><svg viewBox="-11 -11 22 22"><use href="#frost"/></svg></div></div></div></div>
+<div class="control"><div class="row"><label for="candles">LED-Kerzen</label><output id="candlesValue" for="candles">0 %</output></div>
+<div class="slider"><input id="candles" type="range" min="0" max="100" step="1" value="0" disabled><div class="track" aria-hidden="true"><div class="ball"><svg viewBox="-11 -11 22 22"><use href="#frost"/></svg></div></div></div></div>
+<div class="pwmButtons"><button id="pwmScene" disabled>Lichtszene</button><button id="pwmOff" disabled>Beide aus</button></div>
+<button id="pwmSave" disabled>Als Lichtszene speichern</button>
+<p id="pwmInfo" role="status">Die Leuchten bleiben beim Einschalten der Pyramide aus.</p>
+<button id="pwmProbe" hidden>Modul erneut suchen</button>
+</div>
 <div class="remoteHead">
-<div class="row"><h2>RGB-Fernbedienung</h2><button id="irEdit" aria-pressed="false">Anlernen</button></div>
+<div class="row"><h2>RGB-Fernbedienung</h2><button id="irEdit" aria-pressed="false">Codes</button></div>
 <div id="irMsg" role="status">IR-Sender an D8 erforderlich.</div>
 </div>
 <div id="irBox" class="formBlock" hidden>
 <h3 id="irTitle">Taste wählen</h3>
 <p id="irDetail"></p>
-<div class="pair"><button id="irListen">Empfangen</button><button id="irCancel">Abbrechen</button></div>
-<p>Richte die Fernbedienung auf den zusätzlichen TSOP38238 an D7 und drücke die Taste. Alternativ gib den Code von Hand ein.</p>
 <label for="irCode">NEC-Code · 8 Hex-Zeichen</label>
 <input id="irCode" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. 00FF1AE5">
 <div class="pair"><button id="irSave">Speichern</button><button id="irReset">Standardcode</button></div>
+<button id="irCancel" style="width:100%;margin-top:8px">Abbrechen</button>
 </div>
 <div id="remote" role="group" aria-label="44 Infrarottasten"></div>
 <p id="irLock"></p>
 <details><summary>Hinweise zum IR-Sender</summary>
 <p>Richte die IR-LED an D8 auf den Empfänger der RGB-Box. Die LED benötigt eine Transistorstufe und einen Vorwiderstand. Niemals 12 V an den NodeMCU anschließen.</p>
-<p>Die Box gibt keine Rückmeldung. „Gesendet“ bestätigt nur den Sendebefehl. Reagiert die Box anders als erwartet, kannst du einzelne Tasten anlernen.</p></details>
+<p>Die Box gibt keine Rückmeldung. „Gesendet“ bestätigt nur den Sendebefehl. Über „Codes“ kannst du die NEC-Codes einzelner Tasten eingeben.</p></details>
 </section>
 <section id="schedule" hidden>
 <div class="netStatus">
@@ -329,13 +432,13 @@ footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:
 <div id="motorTimes" hidden>
 <div class="timePair"><label>Start<input id="ms" type="time" value="16:00" required></label><label>Stopp<input id="mt" type="time" value="22:00" required></label></div>
 <div class="days" id="md" role="group" aria-label="Starttage für den Motor"></div>
-<div class="timePair"><label>Drehzahl<select id="pr"></select></label><label>Drehrichtung<select id="pd"><option value="1">Rechts</option><option value="-1">Links</option></select></label></div>
+<div class="timePair"><label><span id="planUnit">Pyramidendrehzahl</span><select id="pr"></select></label><label>Drehrichtung<select id="pd"><option value="1">Rechts</option><option value="-1">Links</option></select></label></div>
 <p>Der Motor läuft bis zur Stoppzeit auch ohne Handy. „Stopp“ beendet den Lauf bis zum nächsten Starttermin. Manuell gestartete Fahrten bleiben unabhängig.</p>
 </div>
 <p class="saved" id="motorSummary"></p>
 </div>
 <div class="formBlock">
-<label class="switch" for="le"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15c0-3-3-3-3-7a6 6 0 1112 0c0 4-3 4-3 7zM9 18h6m-5 3h4M12 15V9m-2-1 2 2 2-2"/></svg>Beleuchtung<input id="le" type="checkbox" role="switch" disabled></label>
+<label class="switch" for="le"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15c0-3-3-3-3-7a6 6 0 1112 0c0 4-3 4-3 7zM9 18h6m-5 3h4M12 15V9m-2-1 2 2 2-2"/></svg>RGB-Licht über IR<input id="le" type="checkbox" role="switch" disabled></label>
 <div id="lightTimes" hidden>
 <div class="timePair"><label>Ein<input id="ls" type="time" value="16:00" required></label><label>Aus<input id="lt" type="time" value="22:00" required></label></div>
 <div class="days" id="ld" role="group" aria-label="Starttage für das Licht"></div>
@@ -356,16 +459,82 @@ footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:
 <button id="saveProgram" disabled>Zeitplan speichern</button>
 <p id="planMsg" role="status"></p>
 </section>
+<section id="hardware" hidden>
+<h2>Einstellungen</h2>
+<p id="hwLock" class="warn"></p>
+<p id="hwFirst" class="warn" hidden>Wähle den eingebauten Treiber und speichere das Profil. Bis dahin bleibt der Motor gesperrt. Nur über USB versorgen. Beim unveränderten ULN2003 mit IR genügt es, zuvor stromlos den Motorstecker und die externen Netzteile zu trennen. Für TMC2209 oder einen Umbau alle Module abklemmen.</p>
+<div class="formBlock">
+<fieldset><legend>Treiberprofil</legend>
+<label class="choice"><input name="driver" type="radio" value="0" disabled>Watterott SilentStepStick TMC2209&nbsp;V2</label>
+<label class="choice"><input name="driver" type="radio" value="1" disabled>BIGTREETECH TMC2209 V1.3</label>
+<label class="choice"><input name="driver" type="radio" value="2" disabled>ULN2003 · 28BYJ-48 (5 V)</label>
+</fieldset>
+<p id="tmcHint">STEP/DIR mit 1/16-Mikroschritten. Den Motorstrom am Modul einstellen. Die Steuerung nutzt kein UART.</p>
+<p id="ulnHint" hidden>4.096 Halbschritte pro Umdrehung der Getriebewelle. D6 ist für IN4 reserviert. Kein PCA9685 anschließen.</p>
+<details id="driverHelp" hidden><summary>Anschlüsse für dieses Profil</summary>
+<dl id="ulnPins" hidden><dt>IN1 / IN2</dt><dd>D1 / D2</dd><dt>IN3 / IN4</dt><dd>D5 / D6</dd><dt>IR-Sender</dt><dd>D8</dd><dt>D7</dt><dd>Frei lassen</dd></dl>
+<dl id="tmcPins"><dt>STEP / DIR / EN</dt><dd>D1 / D2 / D5</dd><dt>MS1 und MS2</dt><dd>Beide an VIO (3,3 V)</dd><dt>Motorpaare</dt><dd id="motorPairs"></dd><dt id="driverPin"></dt><dd id="driverWire"></dd></dl>
+</details>
+</div>
+<div class="formBlock">
+<label class="switch" for="ledOn"><span id="ledSpot" aria-hidden="true"></span>Status-LED am ESP<input id="ledOn" type="checkbox" role="switch" disabled></label>
+<div class="row"><label for="ledPct">Helligkeit</label><output id="ledPctValue" for="ledPct"></output></div>
+<div class="slider"><input id="ledPct" type="range" min="1" max="100" step="1" value="25" disabled><div class="track" aria-hidden="true"><div class="ball"><svg viewBox="-11 -11 22 22"><use href="#frost"/></svg></div></div></div>
+<p id="hwOff" hidden>Die Helligkeit bleibt beim Ausschalten gespeichert.</p>
+<details><summary>Was zeigt die blaue LED an?</summary>
+<dl><dt>Alle 3 s kurz</dt><dd>Betriebsbereit</dd><dt>Langsam</dt><dd>Motor wird angesteuert</dd><dt>Schnell</dt><dd>WLAN verbindet sich</dd><dt>Dreimal</dt><dd>Speicherfehler, Ausfall eines erkannten Lichtmoduls oder WLAN-Adresskonflikt</dd><dt>Dauerlicht</dt><dd>Firmware wird übertragen</dd></dl>
+</details>
+</div>
+<p id="hwChanging" class="warn" hidden>Beim Profilwechsel werden der automatische Wiederanlauf und der Motorzeitplan ausgeschaltet.</p>
+<button id="saveHardware" disabled>Einstellungen speichern</button>
+<p id="hwMsg" role="status"></p>
+<p class="wiring"><span id="pcaHint"><strong>Optionales Lichtmodul PCA9685</strong><br>Falls vorhanden, SCL von D4 auf D7 umstecken. SDA an D6 und /OE an D0 lassen. </span><span id="ulnWiring" hidden><strong>ULN2003 mit 28BYJ-48</strong><br>IN1 bis IN4 an D1, D2, D5 und D6. D7 bleibt frei. </span>D4 ist für die interne LED reserviert. Den IR-Sender an D8 lassen und einen eventuell vorhandenen IR-Empfänger an D7 entfernen. Verdrahtung nur im spannungsfreien Zustand ändern.</p>
+</section>
 <section id="network" hidden>
 <div class="netStatus">
 <div class="eyebrow" id="via">NETZWERK</div>
 <h2 id="netHead">Verbindung prüfen</h2>
 <p id="netDetail"></p><p id="apStatus"></p>
 <div id="lanInfo" hidden><p>Im Heimnetz erreichst du die Steuerung unter <strong id="ip"></strong> oder <strong>http://cm-stepcontrol.local</strong>, wenn dein Gerät lokale Namen erkennt.</p>
-<p>Benutzername <strong>cm</strong> und gespeichertes Gerätepasswort.</p></div>
+<p>Benutzername <strong>admin</strong> und gespeichertes Gerätepasswort.</p></div>
 <p id="flashInfo" hidden></p>
 </div>
 <p id="netLock" class="warn"></p>
+<div id="updater" class="formBlock">
+<div class="updateHead"><h3>Firmware-Update</h3><span id="currentFw">1.9.0</span></div>
+<p id="driverVersion"></p>
+<div id="ghPanel" hidden>
+<button id="ghCheck" disabled>Auf GitHub nach Updates suchen</button>
+<p id="ghHint">Dein Browser braucht Internet. Die Suche startet nur auf Knopfdruck.</p>
+<div id="ghRelease" hidden>
+<strong id="ghVersion"></strong>
+<p id="ghNotes"></p>
+<p id="ghSize"></p>
+</div>
+<p id="ghMessage" role="status"></p>
+<button id="ghFetch" hidden>Update laden und prüfen</button>
+<div id="ghResult" hidden>
+<details id="ghDetails"><summary>SHA-256 der CMU-Datei</summary><code id="ghDigest"></code></details>
+<button id="ghSave">CMU-Datei speichern</button>
+<p>Speichere die Datei vor dem WLAN-Wechsel. Im geschützten Motor-WLAN kannst du sie unten auswählen. Beim Neuladen geht der Zwischenspeicher verloren.</p>
+</div>
+</div>
+<div class="installHead">Am Gerät installieren</div>
+<p id="updateHelp"></p>
+<div id="uploadForm" hidden>
+<p>Nur passende CM-StepControl-Updates für diese Steuerung verwenden. Zuerst alle Netzteile und USB trennen. Beim unveränderten ULN2003 mit IR den Motorstecker abziehen. Bei TMC2209 oder Treiberwechsel alle Module abklemmen. Dann nur per USB versorgen.</p>
+<div id="ghDirect" hidden>
+<p id="ghChecked"></p>
+<button id="ghInstall" disabled>Geprüftes Update installieren</button>
+</div>
+<div id="manualFile">
+<label for="firmware">Lokale Update-Datei (.cmu)</label>
+<input id="firmware" type="file" accept=".cmu">
+<button id="installUpdate" disabled>Datei installieren</button>
+</div>
+</div>
+<p id="updateMsg" role="status"></p>
+</div>
 <div id="netForm" hidden>
 <div class="formBlock">
 <h3>Motor-WLAN</h3>
@@ -377,7 +546,7 @@ footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:
 <p id="warning"></p>
 <p>Zum Ändern der Einstellungen später FLASH am laufenden NodeMCU 3 Sekunden halten und loslassen. Verbinde dich mit dem geschützten WLAN mit dem Zusatz „-Setup“.</p>
 </div>
-<p>Das Gerätepasswort gilt für das geschützte WLAN und die Anmeldung als <strong>cm</strong>. Lasse beide Passwortfelder leer, um es zu behalten.</p>
+<p>Das Gerätepasswort gilt für das geschützte WLAN und die Anmeldung als <strong>admin</strong>. Nach einer Erstinstallation oder einem Werksreset gilt 12345678. Ändere dieses Passwort nach der Einrichtung. Leere Felder behalten das bisherige Passwort bei.</p>
 <label for="apkey">Neues Gerätepasswort</label><input id="apkey" type="password" maxlength="63" autocomplete="new-password" placeholder="8 bis 63 Zeichen">
 <label for="apkey2">Passwort wiederholen</label><input id="apkey2" type="password" maxlength="63" autocomplete="new-password">
 <p>Verwende Buchstaben ohne Umlaute, Ziffern, Leerzeichen oder ASCII-Sonderzeichen.</p>
@@ -394,31 +563,24 @@ footer .credit{line-height:1.55;text-align:center}footer .credit strong{display:
 <button id="saveWifi">WLAN speichern</button>
 </div>
 <p id="wifiMsg" role="status"></p>
-<div id="updater" class="formBlock">
-<h3>Firmware-Update</h3>
-<p>Installiert · Version 1.4.0</p>
-<p id="updateHelp"></p>
-<div id="uploadForm" hidden>
-<label for="firmware">Update für diese Pyramide (.cmu)</label>
-<input id="firmware" type="file" accept=".cmu">
-<p>Nur Dateien aus vertrauenswürdiger Quelle verwenden. Lass das Gerät während des Updates am Strom und die Motorversorgung aus.</p>
-<button id="installUpdate" disabled>Update installieren</button>
-</div>
-<p id="updateMsg" role="status"></p>
-</div>
-
 </section>
 <button id="stop">Stopp</button>
 <div id="notice" role="status">Die Seite während der Fahrt geöffnet lassen.</div>
-<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.4.0<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
+<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.9.0<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const presets=Array.from(document.querySelectorAll('[data-angle]'));
+const wheelRatio=29.6/118.3; // Wirkdurchmesser der Riemenscheiben
+const isUln=s=>!!s&&s.driver===2;
+const stepCount=s=>isUln(s)?4096:3200;
+const speedUnit=s=>isUln(s)?25:100;
+const moveReady=s=>!!s&&s.configured&&!s.rebootNeeded;
+const hasPwm=s=>moveReady(s)&&!isUln(s);
 const rpm=$('rpm'), deg=$('degrees'), free=$('free'), restart=$('restart'), sta=$('sta');
 const ssid=$('ssid'), psk=$('psk'), apkey=$('apkey'), apkey2=$('apkey2');
 const apname=$('apname'), openAP=$('openAP'), openControls=$('openControls');
-let led=false, timing=false, motorDirty=false;
+let settings=false, led=false, timing=false, motorDirty=false;
 let continuous=false, data=null, mine=0, online=false, pending='', epoch=0, timer=0, received=0;
 let wifi=false, netDirty=false, editingSpeed=false, startingSupervised=false, switchUntil=0, note='', noteUntil=0;
 function info(message,warn=false){
@@ -448,19 +610,22 @@ function setupHelp(s){
 }
 function switchTab(view){
  if(led&&view!=='led')clearIR();
+ settings=view==='settings';
+ $('hardware').hidden=!settings;
+ $('tabSettings').setAttribute('aria-pressed',String(settings));
  led=view==='led';wifi=view==='wifi';timing=view==='time';
  $('tabTime').setAttribute('aria-pressed',String(timing));
  $('schedule').hidden=!timing;
  $('tabWifi').setAttribute('aria-pressed',String(wifi));
  $('tabLed').setAttribute('aria-pressed',String(led));
- $('tabMotor').setAttribute('aria-pressed',String(!wifi&&!led&&!timing));
- document.querySelector('header').classList.toggle('compact',wifi||led||timing);
- $('controller').hidden=wifi||led||timing;$('network').hidden=!wifi;$('lighting').hidden=!led;
+ $('tabMotor').setAttribute('aria-pressed',String(!settings&&!wifi&&!led&&!timing));
+ document.querySelector('header').classList.toggle('compact',settings||wifi||led||timing);
+ $('controller').hidden=settings||wifi||led||timing;$('network').hidden=!wifi;$('lighting').hidden=!led;
  render();window.scrollTo(0,0);
 }
 function networkView(s){
  const changing=Date.now()<switchUntil||(s&&s.net===5);
- const ready=!!s&&online&&s.setup&&!busy(s)&&!changing&&!s.fault;
+ const ready=!!s&&!s.rebootNeeded&&online&&s.setup&&!busy(s)&&!changing&&!s.fault;
  const text=['Nur Motor-WLAN','Verbinde mit Heimnetz …','Im Heimnetz verbunden','Motor-WLAN als Rückfall','Adresskonflikt','WLAN wird umgestellt …'];
  $('via').textContent=!online?'NETZWERK':(s.direct?(s.maintain?'GESCHÜTZTE EINRICHTUNG':'DIREKTVERBINDUNG'):'HEIMNETZ');
  $('netHead').textContent=changing?'WLAN wird umgestellt …':(!online?'Kein Kontakt':text[s.net]||'Status prüfen');
@@ -468,7 +633,7 @@ function networkView(s){
   (s.net===4?'Heimnetz und Motor-WLAN haben überlappende Adressen. Prüfe das Netz des Routers.':
   s.net===3?'Keine Verbindung zu „'+s.ssid+'“. Prüfe WLAN-Name, Passwort und Empfang.':
   s.sta?'Heimnetz „'+s.ssid+'“':'Eine Verbindung zum Router ist optional.');
- const auth=s&&s.open&&!s.maintain?(s.public?'Offen, Bedienung ohne Anmeldung.':'Offen, Anmeldung im Browser mit cm und Gerätepasswort.'):'Passwortgeschützt.';
+ const auth=s&&s.open&&!s.maintain?(s.public?'Offen, Bedienung ohne Anmeldung.':'Offen, Anmeldung im Browser mit admin und Gerätepasswort.'):'Passwortgeschützt.';
  $('apStatus').textContent=!online?'':s.ap?'„'+directName(s)+'“ ist aktiv. '+auth+' Öffne im Motor-WLAN http://192.168.4.1.':
   'Das Motor-WLAN „'+s.apname+'“ ist aus. Bei Verbindungsproblemen wird es wieder eingeschaltet.';
  $('lanInfo').hidden=!(s&&s.lan&&online);
@@ -480,56 +645,61 @@ function networkView(s){
    !s.setup?setupHelp(s):s.maintain?'Du bist im geschützten Einrichtungsmodus. Speichere die Einstellungen, um zurückzukehren.':'';
  $('homeFields').hidden=!sta.checked;
  $('openOpts').hidden=!openAP.checked;
- $('warning').textContent=openControls.checked?'Jeder in Funkreichweite kann Motor und LEDs ohne Anmeldung steuern. Das gilt auch beim WLAN-Rückfall.':'Die Verbindung ist unverschlüsselt. Im Browser bleibt die Anmeldung mit cm und Gerätepasswort erforderlich.';
+ $('warning').textContent=openControls.checked?'Jeder in Funkreichweite kann Motor und IR-Box ohne Anmeldung steuern. Das gilt auch beim WLAN-Rückfall.':'Die Verbindung ist unverschlüsselt. Im Browser bleibt die Anmeldung mit admin und Gerätepasswort erforderlich.';
  $('saveWifi').disabled=!!pending||!ready;
  for(const el of [sta,ssid,psk,apkey,apkey2,apname,openAP,openControls])el.disabled=!ready||!!pending;
 }
-// Das Flügelrad folgt ausschließlich den gemeldeten Halbschritten.
+// Das Flügelrad folgt ausschließlich den gemeldeten STEP-Impulsen und der nominalen Übersetzung.
 // Bei einem neuen Start den Zähler ohne Rückwärtsdrehung zurücksetzen.
 let lastSteps=-1,rotorDirection=0;
 function showRotor(s,moving){
  const axis=$('axis');
  if(lastSteps===s.done&&rotorDirection===s.dir)return;
- const jump=lastSteps<0||s.done<lastSteps||rotorDirection!==s.dir||s.done-lastSteps>2048;
+ const jump=lastSteps<0||s.done<lastSteps||rotorDirection!==s.dir||s.done-lastSteps>stepCount(s)/2;
  axis.style.transitionDuration=jump||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'0s':moving?(s.free?'.65s':'.38s'):'.14s';
- axis.style.transform='rotate('+(s.dir*s.done*360/4096)+'deg)';
+ axis.style.transform='rotate('+(s.dir*s.done*360/stepCount(s)*(isUln(s)?1:wheelRatio))+'deg)';
  lastSteps=s.done;rotorDirection=s.dir;
 }
 function render(){
  const s=data, moving=s&&s.reason===1, awaiting=s&&s.reason===5;
- const running=busy(s), locked=running||!!pending||!online||s.net===5||Date.now()<switchUntil;
+ const running=busy(s), locked=!moveReady(s)||running||!!pending||!online||s.net===5||Date.now()<switchUntil;
  $('conn').textContent=online?'Verbunden':'Getrennt';
  $('conn').className=online?'ok':'';
- $('left').disabled=$('right').disabled=locked||!valid()||!!(s&&(s.fault||s.flash));
+ $('left').disabled=$('right').disabled=locked||!valid()||!!(s&&(!s.configured||s.fault||s.flash));
  for(let el of [$('relative'),$('endless'),deg,free,...presets]) el.disabled=locked;
  const untrusted=anonymous(s);
  if(untrusted&&!running)restart.checked=false;
  restart.disabled=locked||!free.checked||untrusted;
- rpm.disabled=!online||!!pending||!!awaiting||!!(s&&s.autoRun)||!!(moving&&!mine&&!s.free);
+ rpm.disabled=!moveReady(s)||!online||!!pending||!!awaiting||!!(s&&s.autoRun)||!!(moving&&!mine&&!s.free);
  $('angles').hidden=continuous;$('continuous').hidden=!continuous;
  $('relative').setAttribute('aria-pressed',String(!continuous));
  $('endless').setAttribute('aria-pressed',String(continuous));
  for(let el of presets)el.setAttribute('aria-pressed',String(+el.dataset.angle===+deg.value));
- $('stop').textContent=led||wifi||timing?'Motor stoppen':'Stopp';
- $('stop').hidden=(wifi||led||timing)&&online&&!running&&!s.fault&&pending!=='start';
- $('notice').hidden=(wifi||led||timing)&&online&&!running&&!s.fault&&s.reason!==6;
+ $('stop').textContent=settings||led||wifi||timing?'Motor stoppen':'Stopp';
+ $('stop').hidden=(settings||wifi||led||timing)&&online&&!running&&!s.fault&&pending!=='start';
+ $('notice').hidden=(settings||wifi||led||timing)&&online&&!running&&!s.fault&&s.reason!==6;
  if(wifi){networkView(s);updateView(s)}
+ $('restartBoard').hidden=!online||!s||!s.rebootNeeded;
+ $('firstRun').hidden=!s||!online||!!s.configured||settings;
+ if(settings)hardwareView(s);
  if(timing)timeView(s);
  if(led)lightView(s);
  if(!online){
   $('mode').textContent='Kein Kontakt';$('progress').textContent='Status unbekannt';
   info('Verbindung prüfen. Der Motor kann weiterlaufen. Bei Bedarf FLASH am NodeMCU drücken.',true);return;
  }
- const angle=Math.round(s.done*360/4096);
+ const angle=Math.round(s.done*360/stepCount(s));
  showRotor(s,moving);
- const name=moving?(s.dir===1?'Rechtslauf':'Linkslauf'):awaiting?'Start in '+s.wait+' s':
+ const name=s.rebootNeeded?'Neustart nötig':!s.configured?'Profil fehlt':moving?(s.dir===1?'Rechtslauf':'Linkslauf'):awaiting?'Start in '+s.wait+' s':
   ['Bereit','','Fahrt beendet','Gestoppt','Signal verloren','','Lokal gestoppt'][s.reason]||'Bereit';
  if($('mode').textContent!==name){$('mode').textContent=name;$('mode').classList.toggle('long',name.length>11)}
- $('progress').textContent=awaiting?((s.dir===1?'Rechts':'Links')+' · '+(s.deg?s.deg+'°':'Dauerlauf')):
+ $('progress').textContent=awaiting?((s.dir===1?'Rechts':'Links')+' · '+(s.deg?'Motor '+s.deg+'°':'Dauerlauf')):
   s.reason===6?'FLASH · GPIO0':
-  moving&&!s.total?'Dauerlauf · ≈ '+angle+'°':
-  (s.done||moving?('≈ '+angle+'°'+(s.total?' von '+Math.round(s.total*360/4096)+'°':'')):'Motor steht');
+  moving&&!s.total?'Motor ≈ '+angle+'°':
+  (s.done||moving?('Motor ≈ '+angle+'°'+(s.total?' von '+Math.round(s.total*360/stepCount(s))+'°':'')):'Motor steht');
  if(s.fault)info('Speicherfehler. Motorversorgung ausschalten. Mit Stopp die Einstellungen prüfen und den Speicher neu initialisieren.',true);
+ else if(s.rebootNeeded)info('Neu starten, damit die Steuerung die neue Pinbelegung übernimmt.',true);
+ else if(!s.configured)info('Bestätige vor dem ersten Start das Treiberprofil in den Einstellungen.',true);
  else if(awaiting)info('Automatischer Start in '+s.wait+' s. Tippe auf Stopp, um den Wiederanlauf abzubrechen.',true);
  else if(s.reason===6)info('Stopp über FLASH (D3/GPIO0)'+(s.done?' nach etwa '+angle+'°':'')+'. Ab etwa 25 ms gilt ein LOW-Signal als Tastendruck. '+(s.flash?'Lass die Taste los.':'Bei unerwartetem Stopp prüfe die Taste und die Verdrahtung an D3.'),true);
  else if(Date.now()<noteUntil)info(note,true);
@@ -542,11 +712,17 @@ function render(){
  else if(untrusted)info('Offene Bedienung. Jeder in Reichweite kann den Motor steuern. Für den Wiederanlauf ist ein geschützter Zugang nötig.',true);
  else if(restart.checked)info('Wiederanlauf erst nach dem nächsten Start aktiv. '+(continuous?'Stopp hebt ihn auf.':'Bei Stromrückkehr beginnt der volle Drehwinkel erneut.'),true);
  else if(free.checked)info('Nach dem Start darfst du die Seite schließen. Bei Stromausfall bleibt der Motor anschließend aus.');
- else info('Für diese Fahrt muss die Seite offen bleiben. Winkel und Drehzahl sind Sollwerte.');
+ else info('Für diese Fahrt muss die Seite offen bleiben. Der Winkel gilt am Motor. '+(isUln(s)?'Die Drehzahl gilt an der Getriebewelle.':'Die Pyramidendrehzahl ist ein Sollwert.'));
 }
 function sync(s,force=false){
  const changed=!data||data.k!==s.k;
  const starting=busy(s)&&(!busy(data)||changed);
+ const familyChanged=!data||isUln(s)!==isUln(data);
+ if(familyChanged){motorDirty=editingSpeed=false;loadedPlan='';lastSteps=-1;setUnits(s)}
+ const profile=s.configured?['Watterott TMC2209 V2','BIGTREETECH TMC2209 V1.3','ULN2003 · 28BYJ-48'][s.driver]:'Profil fehlt';
+ $('activeProfile').textContent=profile;
+ $('driverVersion').textContent=profile;
+ if((familyChanged||s.rebootNeeded)&&planDirty)$('pr').value=String(s.plan100/speedUnit(s));
  // Auch Stopp und WLAN-Speichern ändern k. Erst beim Start gilt die gemeldete Fahrt.
  if(!data||busy(s))motorDirty=false;
  if(!motorDirty&&(changed||force||starting)){
@@ -556,8 +732,8 @@ function sync(s,force=false){
   restart.checked=!!s.free&&!!s.restart;
   editingSpeed=false;
  }
- if(!motorDirty&&!editingSpeed&&(changed||force||starting||(busy(s)&&!mine))){
-  rpm.value=s.rpm;setReading();
+ if(!motorDirty&&!editingSpeed&&(familyChanged||changed||force||starting||(busy(s)&&!mine))){
+  rpm.value=s.wheel100/speedUnit(s);setReading(s);
  }
  if(!netDirty){
   if(apname.value!==s.apname)apname.value=s.apname;
@@ -566,7 +742,7 @@ function sync(s,force=false){
   sta.checked=!!s.sta;
   if(ssid.value!==(s.ssid||''))ssid.value=s.ssid||'';
  }
- loadProgram(s);data=s;online=true;received=Date.now();
+ loadHardware(s);loadProgram(s);data=s;online=true;received=Date.now();
 }
 async function request(args){
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),args&&args.op==='wifi'?5200:1800);
@@ -598,7 +774,7 @@ async function exchange(op,fields={}){
  }else if(op==='stop'){
   mine=0;startingSupervised=false;pending=op;noteUntil=0;render();params={op};
  }else if(mine&&online&&data&&data.reason===1&&!data.free){
-  params={op:'keep',k:mine,at:data.time,rpm:rpm.value};
+  params={op:'keep',k:mine,at:data.time,wheel100:wheelValue()};
  }
  try{
   if(pending&&op!=='stop'&&Date.now()-received>950){
@@ -623,7 +799,7 @@ async function exchange(op,fields={}){
    if(ok){
     const changedKey=!!fields.apkey||fields.apname!==data.apname||fields.open!==data.open;
     clearPasswords();netDirty=false;switchUntil=Date.now()+2600;
-    message('Einstellungen gespeichert. Verbinde dich mit „'+fields.apname+'“. '+(fields.open?(fields.public?'Die Bedienung ist offen.':'Anmeldung im Browser mit cm und Gerätepasswort.'):fields.apkey?'Nutze das neue Gerätepasswort.':'Nutze das gespeicherte Passwort.')+(changedKey?' Prüfe, ob dein WLAN-QR-Code noch passt.':''),true);
+    message('Einstellungen gespeichert. Verbinde dich mit „'+fields.apname+'“. '+(fields.open?(fields.public?'Die Bedienung ist offen.':'Anmeldung im Browser mit admin und Gerätepasswort.'):fields.apkey?'Nutze das neue Gerätepasswort.':'Nutze das gespeicherte Passwort.')+(changedKey?' Prüfe, ob dein WLAN-QR-Code noch passt.':''),true);
    }else message('Speichern abgelehnt. Prüfe die Eingaben, den Motorstatus und die Direktverbindung.');
   }
   pending='';sync(s,op==='speed'||op==='start'&&ok);render();
@@ -643,12 +819,12 @@ async function exchange(op,fields={}){
  if(id===epoch)plan(online?(mine?380:650):1000);
 }
 function start(dir){
- if(!online||pending||busy(data)||!valid()||document.hidden||!data||data.fault||data.flash)return;
+ if(!online||pending||busy(data)||!valid()||document.hidden||!moveReady(data)||data.fault||data.flash)return;
  const auto=free.checked&&restart.checked&&!anonymous(data);
  if(auto&&!window.confirm('Wiederanlauf aktivieren? Nach Stromrückkehr startet der Motor nach 10 Sekunden selbstständig. '+
   (continuous?'Der Dauerlauf wird fortgesetzt.':'Bei einer Unterbrechung dreht der Motor den gesamten Winkel von '+Number(deg.value)+'° erneut. Die verbleibende Strecke ist unbekannt.')+
   ' Nur starten, wenn die Bewegung gefahrlos möglich ist.'))return;
- exchange('start',{dir,rpm:rpm.value,deg:continuous?0:Number(deg.value),free:Number(free.checked),restart:Number(auto)});
+ exchange('start',{dir,wheel100:wheelValue(),deg:continuous?0:Number(deg.value),free:Number(free.checked),restart:Number(auto)});
 }
 function saveNetwork(){
  if(!online||pending||busy(data)||!data.setup||data.fault)return;
@@ -662,11 +838,12 @@ function saveNetwork(){
   if(psk.value&&(bytes(psk.value)<8||bytes(psk.value)>63))return message('Das Routerpasswort muss 8 bis 63 Byte lang sein.');
  }
  const allow=openAP.checked&&openControls.checked;
- if(openAP.checked&&!window.confirm('Das Motor-WLAN „'+apname.value+'“ ist dann unverschlüsselt. '+(allow?'Jeder in Reichweite kann Motor und LEDs ohne Anmeldung bedienen und den Motor starten. Wirklich freigeben?':'Die Bedienung im Browser erfordert weiterhin den Benutzer cm und das Gerätepasswort. Offenes WLAN aktivieren?')))return;
+ if(openAP.checked&&!window.confirm('Das Motor-WLAN „'+apname.value+'“ ist dann unverschlüsselt. '+(allow?'Jeder in Reichweite kann Motor und IR-Box ohne Anmeldung bedienen und den Motor starten. Wirklich freigeben?':'Die Bedienung im Browser erfordert weiterhin den Benutzer admin und das Gerätepasswort. Offenes WLAN aktivieren?')))return;
  message('Einstellungen werden gespeichert …',true);
  exchange('wifi',{apname:apname.value,open:Number(openAP.checked),public:Number(allow),sta:Number(sta.checked),ssid:sta.checked?ssid.value:'',psk:sta.checked?psk.value:'',apkey:apkey.value});
 }
 function suspend(){
+ ++dimSerial;dimNext=null;clearTimeout(dimTimer);
  if(uploading)return;
  if(planOps.includes(pending))planFeedback(pending,'Nach dem Verbinden bitte den Status prüfen.','warn');
  clearIR();
@@ -680,16 +857,30 @@ window.addEventListener('pagehide',suspend);
 window.addEventListener('pageshow',resume);
 window.addEventListener('offline',()=>{suspend();plan(600)});
 window.addEventListener('online',resume);
-function setReading(){
- $('num').textContent=rpm.value;
- rpm.setAttribute('aria-valuetext',rpm.value+(rpm.value==='1'?' Umdrehung':' Umdrehungen')+' pro Minute');
- rpm.parentNode.style.setProperty('--v',(Number(rpm.value)-1)*100/7+'%');
+const wheelValue=()=>Math.round(speedUnit(data)*Number(rpm.value));
+function decimal(x){return Number(x).toFixed(2).replace('.',',')}
+function setUnits(s){
+ const unit=speedUnit(s),uln=isUln(s);
+ rpm.min=25/unit;rpm.max=200/unit;rpm.step=5/unit;
+ $('rpmMin').textContent=decimal(rpm.min);
+ $('rpmMax').textContent=decimal(rpm.max);
+ document.querySelector('label[for=rpm]').textContent=$('planUnit').textContent=uln?'Motordrehzahl':'Pyramidendrehzahl';
+ $('continuous').textContent=uln?'Drehzahl an der Getriebewelle. Mit Stopp beenden.':'Sollwert für Ø 31,3 / 120 mm. Mit Stopp beenden.';
+ $('pr').options.length=0;
+ for(let n=25;n<=200;n+=5)$('pr').add(new Option(decimal(n/unit)+' U/min',String(n/unit)));
+}
+function setReading(s=data){
+ const turns=+rpm.value;
+ $('num').textContent=decimal(turns);
+ $('wheel').textContent=isUln(s)?'28BYJ-48 · 5 V':'Motor ≈ '+decimal(turns/wheelRatio)+' U/min';
+ rpm.setAttribute('aria-valuetext',decimal(turns)+' Umdrehungen pro Minute an der '+(isUln(s)?'Getriebewelle':'Pyramide'));
+ rpm.parentNode.style.setProperty('--v',(turns*speedUnit(s)-25)*100/175+'%');
 }
 setReading();
 rpm.oninput=()=>{if(!busy(data))motorDirty=true;editingSpeed=true;setReading()};
 rpm.onchange=()=>{
  editingSpeed=false;
- if(data&&data.reason===1&&data.free&&online&&!pending&&+rpm.value!==data.rpm)exchange('speed',{rpm:rpm.value});
+ if(data&&data.reason===1&&data.free&&online&&!pending&&wheelValue()!==data.wheel100)exchange('speed',{wheel100:wheelValue()});
 };
 rpm.onblur=()=>{editingSpeed=false};
 function editMotor(){motorDirty=true;render()}
@@ -707,6 +898,7 @@ $('tabMotor').onclick=()=>switchTab('motor');
 $('tabLed').onclick=()=>switchTab('led');
 $('tabTime').onclick=()=>switchTab('time');
 $('tabWifi').onclick=()=>switchTab('wifi');
+$('tabSettings').onclick=$('goSettings').onclick=()=>switchTab('settings');
 for(const el of [sta,ssid,psk,apkey,apkey2,apname,openAP,openControls])el.oninput=()=>{netDirty=true;message('')};
 openAP.onchange=()=>{netDirty=true;if(!openAP.checked)openControls.checked=false;render()};
 openControls.onchange=()=>{netDirty=true;render()};
@@ -748,28 +940,100 @@ const irKeys=irNames.map((name,i)=>{
  b.onclick=()=>pressIR(i);$('remote').appendChild(b);return b;
 });
 const irCode=$('irCode'),irEdit=$('irEdit');
-let editingIR=false, selected=-1, listening=false, irEpoch=0, irPoll=0, irBusy=false;
+let editingIR=false, selected=-1, irEpoch=0, irBusy=false;
 let jobs=[],sending=false;
 function irInfo(text,warn=false){
  $('irMsg').textContent=text;$('irMsg').className=warn?'warn':'';
 }
-function irReady(){return !!(online&&data&&!pending&&data.net!==5&&Date.now()>=switchUntil)}
+function irReady(){return !!(online&&data&&!data.rebootNeeded&&!pending&&data.net!==5&&Date.now()>=switchUntil)}
 function irCanEdit(){return !!(irReady()&&data.setup&&!busy(data)&&!data.fault)}
+
+const dimIDs=['inside','candles'];
+let dimBusy=false,dimNext=null,dimTimer=0,dimNotice='',dimUntil=0,dimSerial=0;
+function dimRead(){
+ for(const id of dimIDs){
+  const el=$(id);
+  $(id+'Value').textContent=el.value+' %';
+  el.parentNode.style.setProperty('--v',el.value+'%');
+  el.setAttribute('aria-valuetext',el.value+' Prozent');
+ }
+}
+function dimView(s){
+ $('pwmLight').hidden=!hasPwm(s);
+ $('irOnly').hidden=!isUln(s);
+ if(!hasPwm(s))return;
+ const ready=!!(s&&online&&!anonymous(s)&&!pending&&!uploading&&!s.wait&&!s.flash);
+ const found=!!(s&&s.pca&&online);
+ if(!dimNext&&!dimBusy&&online&&s){
+  for(const id of dimIDs)$(id).value=s[id]||0;
+ }
+ dimRead();
+ const on=!!(s&&(s.inside||s.candles));
+ $('pwmStatus').className='lampTag'+(found&&on?'':' off');
+ $('pwmStatus').textContent=!online?'Offline':!found?'Optional':on?'Aktiv':'Aus';
+ for(const id of [...dimIDs,'pwmScene','pwmOff'])$(id).disabled=!found||!ready;
+ $('pwmSave').disabled=!found||!ready||busy(s)||s.fault||dimBusy||!!dimNext||!on;
+ $('pwmProbe').hidden=found||!online||anonymous(s);
+ $('pwmProbe').disabled=!ready||busy(s)||dimBusy;
+ $('pwmInfo').textContent=!online?'Warte auf die Verbindung zur Pyramide.':
+  anonymous(s)?'Für das Pyramidenlicht ist eine geschützte Verbindung erforderlich.':
+  !found?'Das optionale Lichtmodul PCA9685 wurde nicht erkannt. Der IR-Sender funktioniert unabhängig davon.':
+  dimBusy||dimNext?'Licht wird eingestellt …':
+  Date.now()<dimUntil?dimNotice:
+  'Szene · Innenlicht '+s.sceneI+' %, Kerzen '+s.sceneC+' %. '+(busy(s)?'Zum Speichern Motor anhalten.':'Beim Neustart bleibt das Licht aus.');
+}
+function dimQueue(op='dim',delay=0){
+ if(!online||!hasPwm(data)||anonymous(data)||document.hidden)return;
+ clearTimeout(dimTimer);
+ dimNext={op,inside:+$('inside').value,candles:+$('candles').value};
+ dimRead();dimView(data);
+ dimTimer=setTimeout(dimFlush,delay);
+}
+async function dimFlush(){
+ if(dimBusy||!dimNext)return;
+ const item=dimNext, serial=dimSerial;
+ dimBusy=true;dimNext=null;
+ try{
+  if(!online||!hasPwm(data)||document.hidden||pending||uploading)throw Error();
+  const ret=await request({...item,k:data.k,at:data.time});
+  if(serial!==dimSerial)return;
+  if(ret.s.k===data.k)for(const id of ['pca','inside','candles','sceneI','sceneC'])data[id]=ret.s[id];
+  if(!ret.ok)throw Error();
+  dimNotice=item.op==='lightSave'?'Lichtszene gespeichert.':item.op==='lightProbe'?'Modul gefunden. Beide Kanäle sind aus.':'';
+  dimUntil=dimNotice?Date.now()+2800:0;
+ }catch(e){
+  dimNotice='Änderung nicht bestätigt. Bitte Werte prüfen und erneut versuchen.';dimUntil=Date.now()+4200;
+ }finally{
+  dimBusy=false;
+  if(led)dimView(data);
+  if(dimNext)dimTimer=setTimeout(dimFlush,90);
+ }
+}
+for(const id of dimIDs){
+ $(id).oninput=()=>dimQueue('dim',125);
+ $(id).onchange=()=>dimQueue('dim');
+}
+$('pwmOff').onclick=()=>{$('inside').value=0;$('candles').value=0;dimQueue()};
+$('pwmScene').onclick=()=>{$('inside').value=data.sceneI;$('candles').value=data.sceneC;dimQueue()};
+$('pwmSave').onclick=()=>dimQueue('lightSave');
+$('pwmProbe').onclick=()=>dimQueue('lightProbe');
+
 function lightView(s){
+ dimView(s);
  const ready=irReady(), editor=irCanEdit();
  if(editingIR&&!editor)clearIR();
  irEdit.disabled=!editor||sending||irBusy;
- irEdit.textContent=editingIR?'Fertig':'Anlernen';irEdit.setAttribute('aria-pressed',String(editingIR));
+ irEdit.textContent=editingIR?'Fertig':'Codes';irEdit.setAttribute('aria-pressed',String(editingIR));
  $('irBox').hidden=!editingIR||selected<0;
  for(const b of irKeys){
-  b.disabled=!ready||(editingIR&&(irBusy||listening));
+  b.disabled=!ready||(editingIR&&(irBusy));
   if(editingIR)b.setAttribute('aria-pressed',String(+b.dataset.ir===selected));
   else b.removeAttribute('aria-pressed');
  }
- for(const el of [irCode,$('irSave'),$('irReset'),$('irListen')])el.disabled=!editor||irBusy||listening;
+ for(const el of [irCode,$('irSave'),$('irReset')])el.disabled=!editor||irBusy;
  $('irCancel').disabled=!editingIR||irBusy;
  $('irLock').hidden=!online||editor;
- if(online&&!editor)$('irLock').textContent=busy(s)?'Du kannst Lichtbefehle senden. Zum Anlernen zuerst den Motor stoppen.':!s.setup?setupHelp(s):'';
+ if(online&&!editor)$('irLock').textContent=busy(s)?'Du kannst Lichtbefehle senden. Zum Bearbeiten der Codes zuerst den Motor stoppen.':!s.setup?setupHelp(s):'';
 }
 async function irFetch(id,op='',code=''){
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),1600);
@@ -782,20 +1046,18 @@ async function irFetch(id,op='',code=''){
  }finally{clearTimeout(timeout)}
 }
 function clearIR(){
- const cancel=listening;
- ++irEpoch;clearTimeout(irPoll);jobs.length=0;sending=false;irBusy=false;
- editingIR=false;listening=false;selected=-1;irCode.value='';
- if(cancel)irFetch(0,'cancel').catch(()=>{});
+ ++irEpoch;jobs.length=0;sending=false;irBusy=false;
+ editingIR=false;selected=-1;irCode.value='';
  irInfo('IR-Sender an D8 erforderlich.');
 }
 function pressIR(i){
  if(!irReady())return;
  if(editingIR){
-  if(!irCanEdit()||listening||irBusy)return;
+  if(!irCanEdit()||irBusy)return;
   selected=i;irCode.value='';$('irTitle').textContent='Taste '+(i+1)+' · '+irNames[i];
   $('irDetail').textContent='Lade den Tastencode …';
   irInfo(irNames[i]+' ausgewählt.');editIR('read');
-  window.scrollTo(0,0);return;
+  $('irBox').scrollIntoView({block:'center'});return;
  }
  if(jobs.length>=3){irInfo('Bitte kurz warten.',true);return}
  jobs.push(i);
@@ -832,32 +1094,19 @@ async function editIR(op){
   }
  }
  if(op==='reset')value='00000000';
- clearTimeout(irPoll);
+ 
  const ticket=++irEpoch;
  irBusy=true;
- if(op==='learn'){listening=true;irCode.value='';irInfo('Drücke jetzt die Taste der Fernbedienung.')}
- if(op==='cancel')listening=false;
  lightView(data);
  try{
-  const r=await irFetch(i,op==='read'||op==='poll'?'':op==='reset'?'save':op,op==='save'||op==='reset'?value:'');
+  const r=await irFetch(i,op==='read'?'':op==='reset'?'save':op,op==='save'||op==='reset'?value:'');
   if(ticket!==irEpoch)return;
   describeIR(r);
-  if(op==='read'||op==='save'||op==='reset'||op==='cancel'){
-   irCode.value=r.code==='00000000'?'':r.code;
-   listening=false;
-   irInfo(op==='save'?'Tastencode gespeichert.':op==='reset'?'Standardcode wiederhergestellt.':op==='cancel'?'Empfang abgebrochen.':'Tippe auf „Empfangen“ oder gib den Code ein.');
-  }else if(r.rx&&r.rx!=='00000000'){
-   irCode.value=r.rx;listening=false;
-   irInfo('Code empfangen. Zum Übernehmen speichern.');
-  }else if(r.listen){
-   listening=true;
-   irPoll=setTimeout(()=>editIR('poll'),430);
-  }else{
-   listening=false;irInfo('Kein Code empfangen. Bitte erneut versuchen.',true);
-  }
+  irCode.value=r.code==='00000000'?'':r.code;
+  irInfo(op==='save'?'Tastencode gespeichert.':op==='reset'?'Standardcode wiederhergestellt.':'Gib den NEC-Code der Taste ein.');
  }catch(e){
   if(ticket!==irEpoch)return;
-  listening=false;irInfo('Aktion nicht bestätigt. Prüfe die Verbindung und den Motorstatus.',true);
+  irInfo('Aktion nicht bestätigt. Prüfe die Verbindung und den Motorstatus.',true);
  }finally{
   if(ticket===irEpoch){irBusy=false;lightView(data)}
  }
@@ -867,14 +1116,12 @@ irEdit.onclick=()=>{
  else if(irCanEdit()){editingIR=true;irInfo('Wähle die Taste, die du ändern möchtest.')}
  lightView(data);
 };
-$('irListen').onclick=()=>editIR('learn');
 $('irSave').onclick=()=>editIR('save');
 $('irReset').onclick=()=>editIR('reset');
 $('irCancel').onclick=()=>{
- if(listening)editIR('cancel');
- else{selected=-1;irInfo('Wähle eine Taste.');lightView(data)}
+ selected=-1;irInfo('Wähle eine Taste.');lightView(data)
 };
-const days=['Mo','Di','Mi','Do','Fr','Sa','So'], planOps=['program','clock','lamp'];
+const days=['Mo','Di','Mi','Do','Fr','Sa','So'], planOps=['program','clock','lamp','hardware'];
 let planDirty=false, loadedPlan='', uploading=false;
 const localClock=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const timeText=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -884,25 +1131,84 @@ for(const id of ['md','ld'])days.forEach((name,i)=>{
  b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));editProgram()};
  $(id).append(b);
 });
-for(let n=1;n<=8;n++)$('pr').add(new Option(n+' U/min',n));
+
 for(let n=4;n<24;n++)$('pc').add(new Option(irNames[n],n));
 function loadProgram(s){
- const key=[s.me,s.ms,s.mt,s.md,s.le,s.ls,s.lt,s.ld,s.pr,s.pd,s.pc].join('/');
+ const key=[s.me,s.ms,s.mt,s.md,s.le,s.ls,s.lt,s.ld,s.plan100,s.pd,s.pc].join('/');
  if(planDirty||loadedPlan===key||s.me==null)return;
  for(const p of ['m','l']){
   $(p+'e').checked=!!s[p+'e'];
   for(const t of ['s','t'])$(p+t).value=timeText(s[p+t]);
   for(const b of $(p+'d').children)b.setAttribute('aria-pressed',String(!!(s[p+'d']&(1<<b.dataset.day))));
  }
- for(const id of ['pr','pd','pc'])$(id).value=s[id];
+ $('pr').value=String(s.plan100/speedUnit(s));
+ for(const id of ['pd','pc'])$(id).value=s[id];
  loadedPlan=key;
 }
 function reply(id,text,style=''){
  $(id).textContent=text;$(id).className=style;
 }
 function planReady(s){
- return online&&s&&!pending&&(s.setup||!s.direct)&&!busy(s)&&!s.fault&&!s.flash&&s.net!==5&&Date.now()>=switchUntil;
+ return online&&s&&!s.rebootNeeded&&!pending&&(s.setup||!s.direct)&&!busy(s)&&!s.fault&&!s.flash&&s.net!==5&&Date.now()>=switchUntil;
 }
+const driverChoices=Array.from(document.querySelectorAll('input[name=driver]'));
+const statusOn=$('ledOn'),statusPct=$('ledPct');
+let hardwareKey='';
+function loadHardware(s){
+ const key=[s.configured,s.driver,s.ledOn,s.ledPct,s.rebootNeeded].join('/');
+ if(hardwareKey===key)return;
+ if(hardwareKey){
+  reply('hwMsg','');
+  if(!s.configured||data&&s.driver!==data.driver){restart.checked=false;$('me').checked=!!s.me}
+ }
+ hardwareKey=key;
+ for(const el of driverChoices)el.checked=!!s.configured&&+el.value===s.driver;
+ statusOn.checked=!!s.ledOn;
+ statusPct.value=s.ledPct;
+}
+function hardwareFields(){
+ const selectedDriver=driverChoices.find(el=>el.checked);
+ return {driver:selectedDriver?+selectedDriver.value:-1,ledOn:Number(statusOn.checked),ledPct:+statusPct.value};
+}
+function hardwareView(s){
+ const ready=planReady(s),f=hardwareFields(),on=!!f.ledOn;
+ $('hwFirst').hidden=!online||!s||!!s.configured;
+ $('hwLock').textContent=!online?'Keine Verbindung zur Pyramide.':busy(s)?'Stoppe den Motor, um die Einstellungen zu ändern.':
+  s.flash?'Lass FLASH los.':s.fault?'Speicherfehler. Einstellungen gesperrt.':
+  s.direct&&!s.setup?'Ändern nur im geschützten Motor-WLAN oder nach Anmeldung im Heimnetz. '+setupHelp(s):'';
+ for(const el of [...driverChoices,statusOn])el.disabled=!ready;
+ statusPct.disabled=!ready||!on;
+ const uln=f.driver===2;
+ $('tmcHint').hidden=$('tmcPins').hidden=uln||f.driver<0;
+ $('ulnHint').hidden=$('ulnPins').hidden=$('ulnWiring').hidden=!uln;
+ $('pcaHint').hidden=uln||f.driver<0;
+ $('driverHelp').hidden=f.driver<0;
+ if($('driverHelp').dataset.profile!==String(f.driver)){
+  $('driverHelp').dataset.profile=f.driver;
+  $('motorPairs').textContent=f.driver===1?'A1/A2 und B1/B2':'M1A/M1B und M2A/M2B';
+  $('driverPin').textContent=f.driver===1?'UART_RX / UART_TX':'SPREAD';
+  $('driverWire').textContent=f.driver===1?'Beide frei lassen':'An GND';
+ }
+ $('hwChanging').hidden=!s||!s.configured||f.driver===s.driver||f.driver<0;
+ $('hwOff').hidden=on;
+ $('ledSpot').classList.toggle('off',!on);
+ $('ledSpot').style.opacity=on?Math.sqrt(f.ledPct/100):1;
+ $('ledPctValue').textContent=f.ledPct+' %';
+ statusPct.parentNode.style.setProperty('--v',(f.ledPct-1)*100/99+'%');
+ statusPct.setAttribute('aria-valuetext',f.ledPct+' Prozent');
+ $('saveHardware').disabled=!ready||f.driver<0||!!(s&&s.configured&&f.driver===s.driver&&f.ledOn===s.ledOn&&f.ledPct===s.ledPct);
+ $('saveHardware').textContent=s&&!s.configured?'Profil bestätigen und speichern':'Einstellungen speichern';
+}
+for(const el of [...driverChoices,statusOn,statusPct])el.oninput=el.onchange=()=>{
+ hardwareView(data);
+ reply('hwMsg',!$('saveHardware').disabled?'Änderungen noch nicht gespeichert.':'');
+};
+$('saveHardware').onclick=()=>{
+ if(!planReady(data)||$('saveHardware').disabled)return;
+ const f=hardwareFields();
+ if((!data.configured||isUln(data)!==isUln(f))&&!window.confirm(!data.configured&&isUln(f)?'Ist ein ULN2003 ohne PCA9685 angeschlossen? Motorstecker und externe Netzteile müssen getrennt sein. Nur USB verwenden. Profil speichern?':'Sind alle Module abgeklemmt und ist nur der NodeMCU über USB angeschlossen? Vor dem Umstecken auch USB abziehen. Profil speichern?'))return;
+ exchange('hardware',f);
+};
 function summary(s,p){
  if(!s[p+'e'])return 'Zeitplan aus';
  const start=s[p+'s'],end=s[p+'t'],mask=s[p+'d'];
@@ -926,6 +1232,7 @@ function timeView(s){
  $('lampOn').setAttribute('aria-pressed',String(s.light===1));
  $('lampOff').setAttribute('aria-pressed',String(s.light===0));
  const needs=[];
+ if(motor&&!s.configured)needs.push('Bestätige zuerst das Treiberprofil in den Einstellungen.');
  if((motor||light)&&!s.utc)needs.push('Ohne Uhrzeit ruht die Zeitsteuerung.');
  if(light&&s.light<0)needs.push('Für das Licht zuerst den Zustand bestätigen.');
  $('timeCaution').textContent=needs.join(' ');
@@ -935,10 +1242,11 @@ function editProgram(){
 }
 for(const el of document.querySelectorAll('#scheduleForm input,#scheduleForm select'))el.oninput=el.onchange=editProgram;
 function planFeedback(op,msg,style){
- reply(op==='program'?'planMsg':op==='clock'?'clockMsg':'lampMsg',msg,style);
+ reply(op==='hardware'?'hwMsg':op==='program'?'planMsg':op==='clock'?'clockMsg':'lampMsg',msg,style);
 }
 function planReply(op,ok,s){
  if(!ok)return planFeedback(op,'Nicht übernommen. Bitte Verbindung und Motorstatus prüfen.','warn');
+ if(op==='hardware'){loadHardware(s);if(s.rebootNeeded)window.scrollTo(0,0);return planFeedback(op,'Treiberprofil und Status-LED gespeichert.','ok')}
  if(op==='program'){planDirty=false;loadedPlan=''}
  planFeedback(op,op==='clock'?'Gerätezeit aktualisiert.':op==='lamp'?'Lichtzustand übernommen.':s.me||s.le?'Zeitplan gespeichert.':'Beide Zeitpläne sind ausgeschaltet.','ok');
 }
@@ -947,7 +1255,7 @@ $('lampOn').onclick=()=>{if(planReady(data))exchange('lamp',{light:1})};
 $('lampOff').onclick=()=>{if(planReady(data))exchange('lamp',{light:0})};
 $('saveProgram').onclick=()=>{
  if(!planReady(data))return;
- const f={pr:+$('pr').value,pd:+$('pd').value,pc:+$('pc').value};
+ const f={plan100:Math.round(speedUnit(data)*Number($('pr').value)),pd:+$('pd').value,pc:+$('pc').value};
  for(const p of ['m','l']){
   f[p+'e']=Number($(p+'e').checked);
   const title=p==='m'?'den Motor':'das Licht';
@@ -963,37 +1271,214 @@ $('saveProgram').onclick=()=>{
   if(badTime){f[p+'s']=data[p+'s'];f[p+'t']=data[p+'t']}
   f[p+'d']=mask||data[p+'d'];
  }
- if(f.me&&!window.confirm('Motor automatisch starten? '+summary(f,'m')+' · '+f.pr+' U/min · '+(f.pd===1?'Rechts':'Links')+'. Der Motor startet auch ohne Handy. Prüfe, dass die Pyramide frei drehen kann.'))return;
+ if(f.me&&!data.configured)return reply('planMsg','Bestätige zuerst das Treiberprofil in den Einstellungen.','warn');
+ if(f.me&&!window.confirm('Motor automatisch starten? '+summary(f,'m')+' · '+decimal(f.plan100/speedUnit(data))+' U/min an der '+(isUln(data)?'Getriebewelle':'Pyramide')+' · '+(f.pd===1?'Rechts':'Links')+'. Der Motor startet auch ohne Handy. Prüfe, dass die Pyramide frei drehen kann.'))return;
  exchange('program',f);
 };
-function canUpload(s){return planReady(s)&&s.setup&&s.ota>0&&!s.me&&!s.le}
+/* @noble/hashes 1.8.0, SHA-256, https://github.com/paulmillr/noble-hashes
+ * Browser-Bundle mit esbuild 0.25.0 aus folgender ES-Modul-Datei hash.js
+ * import {sha256} from "@noble/hashes/sha2"; export function digest(bytes){return sha256(bytes)}
+ * esbuild hash.js --bundle --platform=browser --target=es2019 --minify --format=iife --global-name=cmSha --legal-comments=none
+The MIT License (MIT)
+
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+var cmSha=(()=>{var B=Object.defineProperty;var G=Object.getOwnPropertyDescriptor;var V=Object.getOwnPropertyNames;var T=Object.prototype.hasOwnProperty;var k=(e,t)=>{for(var s in t)B(e,s,{get:t[s],enumerable:!0})},O=(e,t,s,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let r of V(t))!T.call(e,r)&&r!==s&&B(e,r,{get:()=>t[r],enumerable:!(n=G(t,r))||n.enumerable});return e};var W=e=>O(B({},"__esModule",{value:!0}),e);var J={};k(J,{digest:()=>R});function M(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"}function A(e,...t){if(!M(e))throw new Error("Uint8Array expected");if(t.length>0&&!t.includes(e.length))throw new Error("Uint8Array expected of length "+t+", got length="+e.length)}function L(e,t=!0){if(e.destroyed)throw new Error("Hash instance has been destroyed");if(t&&e.finished)throw new Error("Hash#digest() has already been called")}function C(e,t){A(e);let s=t.outputLen;if(e.length<s)throw new Error("digestInto() expects output buffer of length at least "+s)}function g(...e){for(let t=0;t<e.length;t++)e[t].fill(0)}function w(e){return new DataView(e.buffer,e.byteOffset,e.byteLength)}function a(e,t){return e<<32-t|e>>>t}function j(e){if(typeof e!="string")throw new Error("string expected");return new Uint8Array(new TextEncoder().encode(e))}function E(e){return typeof e=="string"&&(e=j(e)),A(e),e}var y=class{};function _(e){let t=n=>e().update(E(n)).digest(),s=e();return t.outputLen=s.outputLen,t.blockLen=s.blockLen,t.create=()=>e(),t}function K(e,t,s,n){if(typeof e.setBigUint64=="function")return e.setBigUint64(t,s,n);let r=BigInt(32),f=BigInt(4294967295),o=Number(s>>r&f),i=Number(s&f),h=n?4:0,x=n?0:4;e.setUint32(t+h,o,n),e.setUint32(t+x,i,n)}function D(e,t,s){return e&t^~e&s}function F(e,t,s){return e&t^e&s^t&s}var H=class extends y{constructor(t,s,n,r){super(),this.finished=!1,this.length=0,this.pos=0,this.destroyed=!1,this.blockLen=t,this.outputLen=s,this.padOffset=n,this.isLE=r,this.buffer=new Uint8Array(t),this.view=w(this.buffer)}update(t){L(this),t=E(t),A(t);let{view:s,buffer:n,blockLen:r}=this,f=t.length;for(let o=0;o<f;){let i=Math.min(r-this.pos,f-o);if(i===r){let h=w(t);for(;r<=f-o;o+=r)this.process(h,o);continue}n.set(t.subarray(o,o+i),this.pos),this.pos+=i,o+=i,this.pos===r&&(this.process(s,0),this.pos=0)}return this.length+=t.length,this.roundClean(),this}digestInto(t){L(this),C(t,this),this.finished=!0;let{buffer:s,view:n,blockLen:r,isLE:f}=this,{pos:o}=this;s[o++]=128,g(this.buffer.subarray(o)),this.padOffset>r-o&&(this.process(n,0),o=0);for(let c=o;c<r;c++)s[c]=0;K(n,r-8,BigInt(this.length*8),f),this.process(n,0);let i=w(t),h=this.outputLen;if(h%4)throw new Error("_sha2: outputLen should be aligned to 32bit");let x=h/4,u=this.get();if(x>u.length)throw new Error("_sha2: outputLen bigger than state");for(let c=0;c<x;c++)i.setUint32(4*c,u[c],f)}digest(){let{buffer:t,outputLen:s}=this;this.digestInto(t);let n=t.slice(0,s);return this.destroy(),n}_cloneInto(t){t||(t=new this.constructor),t.set(...this.get());let{blockLen:s,buffer:n,length:r,finished:f,destroyed:o,pos:i}=this;return t.destroyed=o,t.finished=f,t.length=r,t.pos=i,r%s&&t.buffer.set(n),t}clone(){return this._cloneInto()}},d=Uint32Array.from([1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225]);var N=Uint32Array.from([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),b=new Uint32Array(64),U=class extends H{constructor(t=32){super(64,t,8,!1),this.A=d[0]|0,this.B=d[1]|0,this.C=d[2]|0,this.D=d[3]|0,this.E=d[4]|0,this.F=d[5]|0,this.G=d[6]|0,this.H=d[7]|0}get(){let{A:t,B:s,C:n,D:r,E:f,F:o,G:i,H:h}=this;return[t,s,n,r,f,o,i,h]}set(t,s,n,r,f,o,i,h){this.A=t|0,this.B=s|0,this.C=n|0,this.D=r|0,this.E=f|0,this.F=o|0,this.G=i|0,this.H=h|0}process(t,s){for(let c=0;c<16;c++,s+=4)b[c]=t.getUint32(s,!1);for(let c=16;c<64;c++){let p=b[c-15],l=b[c-2],S=a(p,7)^a(p,18)^p>>>3,m=a(l,17)^a(l,19)^l>>>10;b[c]=m+b[c-7]+S+b[c-16]|0}let{A:n,B:r,C:f,D:o,E:i,F:h,G:x,H:u}=this;for(let c=0;c<64;c++){let p=a(i,6)^a(i,11)^a(i,25),l=u+p+D(i,h,x)+N[c]+b[c]|0,m=(a(n,2)^a(n,13)^a(n,22))+F(n,r,f)|0;u=x,x=h,h=i,i=o+l|0,o=f,f=r,r=n,n=l+m|0}n=n+this.A|0,r=r+this.B|0,f=f+this.C|0,o=o+this.D|0,i=i+this.E|0,h=h+this.F|0,x=x+this.G|0,u=u+this.H|0,this.set(n,r,f,o,i,h,x,u)}roundClean(){g(b)}destroy(){this.set(0,0,0,0,0,0,0,0),g(this.buffer)}};var I=_(()=>new U);function R(e){return I(e)}return W(J);})();
+// Nur der Browser fragt GitHub ab. Die Prüfung umfasst die gesamte Datei
+// aus dem Manifest und anschließend den eingebetteten CMU-Nutzinhalt.
+const updateBase='https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/';
+const maxCMU=1024*1024+48;
+const hex=b=>Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');
+const updateVersion=v=>typeof v==='string'&&/^(?:0|[1-9]\d{0,7})(?:\.(?:0|[1-9]\d{0,7})){2}$/.test(v);
+function compareVersions(a,b){
+ const left=a.split('.').map(Number),right=b.split('.').map(Number);
+ for(let i=0;i<3;i++)if(left[i]!==right[i])return left[i]-right[i];
+ return 0;
+}
+class UpdateError extends Error{}
+function releaseData(bytes){
+ let m;
+ try{m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}
+ catch(_){throw new UpdateError('Die Versionsdatei ist nicht lesbar.')}
+ const valid=(item,suffix,lo,hi)=>item&&item.file==='CM-StepControl-'+m.version+suffix&&
+  Number.isSafeInteger(item.size)&&item.size>=lo&&item.size<=hi&&
+  typeof item.sha256==='string'&&/^[a-f0-9]{64}$/.test(item.sha256);
+ if(!m||m.schema!==1||m.target!=='CM-StepControl-ESP8266-4M-D7'||!updateVersion(m.version)||
+    typeof m.notes!=='string'||Array.from(m.notes).length>500||
+    !valid(m.cmu,'.cmu',8240,maxCMU)||!valid(m.setup,'-Setup.exe',1024*1024,32*1024*1024))
+  throw new UpdateError('Ungültige Versionsdatei oder anderes Gerätemodell. Kein Update übernommen.');
+ return m;
+}
+async function githubBytes(path,limit,ms){
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),ms);
+ try{
+  const url=updateBase+path;
+  const r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',
+   referrerPolicy:'no-referrer',signal:ctrl.signal});
+  if(r.redirected||r.url!==url||r.status!==200||!r.body)throw new UpdateError(r.status===404?
+   'Die angeforderte Datei ist auf GitHub noch nicht verfügbar.':'GitHub konnte die Datei nicht liefern. Bitte später erneut versuchen.');
+  const reader=r.body.getReader(),out=new Uint8Array(limit);
+  let length=0;
+  while(true){
+   const {value,done}=await reader.read();
+   if(done)break;
+   if(length+value.length>limit){ctrl.abort();throw new UpdateError('Datei größer als erwartet. Download abgebrochen.')}
+   out.set(value,length);length+=value.length;
+  }
+  return out.subarray(0,length);
+ }catch(e){
+  if(e instanceof UpdateError)throw e;
+  throw new UpdateError(ctrl.signal.aborted?'Zeitüberschreitung beim Abruf. Bitte erneut versuchen.':
+   'GitHub ist nicht erreichbar. Prüfe den Internetzugang oder lade die CMU-Datei im Heimnetz herunter.');
+ }finally{clearTimeout(timeout)}
+}
+function verifiedCMU(file,m){
+ if(file.length!==m.cmu.size)throw new UpdateError('Unvollständige CMU-Datei. Bitte erneut laden.');
+ if(hex(cmSha.digest(file))!==m.cmu.sha256)throw new UpdateError('SHA-256 stimmt nicht mit GitHub überein. Datei verworfen.');
+ const view=new DataView(file.buffer,file.byteOffset,file.byteLength);
+ const n=view.getUint32(8,true),marker=view.getUint32(12,true),bin=file.subarray(48);
+ const matches=(a,start,text)=>Array.from(text).every((ch,i)=>a[start+i]===ch.charCodeAt(0));
+ if(!matches(file,0,'CM4OTA1\0')||n!==bin.length||n%16||marker<0x1018||
+    !matches(bin,marker,'CM-StepControl:NodeMCU:4M:OTA1:TMC2209\0D7-PROFILES')||
+    !matches(bin,0,'\xe9\x02\x02\x40')||!matches(bin,4096,'\xe9\x05\x02\x40')||
+    view.getUint32(48+0x1010,true)!==n||hex(cmSha.digest(bin))!==hex(file.subarray(16,48)))
+  throw new UpdateError('Die CMU-Datei passt nicht zu dieser Steuerung oder ist beschädigt.');
+ const identifier='CM StepControl '+m.version+' ';
+ let found=false;
+ for(let pos=bin.indexOf(67,0x1018);pos>=0;pos=bin.indexOf(67,pos+1)){
+  if(matches(bin,pos,identifier)){found=true;break}
+ }
+ if(!found)throw new UpdateError('Die Firmware-Version stimmt nicht mit der Versionsdatei überein.');
+ return new File([file],m.cmu.file,{type:'application/octet-stream'});
+}
+let ghBusy=false,release=null,checkedFile=null,checkedFor='';
+const releaseAccess=s=>s&&!anonymous(s)&&(s.setup||!s.direct);
+const ghReady=s=>planReady(s)&&releaseAccess(s)&&updateVersion(s.fw)&&!ghBusy&&!uploading;
+function dropRelease(){
+ release=checkedFile=null;checkedFor='';
+ $('ghDetails').open=false;
+ reply('ghMessage','');
+}
+function githubView(s){
+ const access=!!releaseAccess(s);
+ if(!access||checkedFor&&s.fw!==checkedFor)dropRelease();
+ const canRead=ghReady(s),canUse=!!checkedFile&&!!release&&access&&s.fw===checkedFor;
+ $('currentFw').textContent=s&&updateVersion(s.fw)?s.fw:'1.9.0';
+ $('ghPanel').hidden=!access;
+ $('ghCheck').disabled=!canRead;
+ $('ghRelease').hidden=!release;
+ $('ghFetch').hidden=!release||!!checkedFile;
+ $('ghFetch').disabled=!canRead;
+ $('ghResult').hidden=!canUse;
+ $('ghSave').disabled=!canUse||ghBusy||uploading;
+ $('ghDirect').hidden=!canUse||!canUpload(s);
+ $('ghInstall').disabled=!canUse||!canUpload(s)||ghBusy;
+ $('ghHint').textContent=!online?'Warte auf die Verbindung zur Steuerung.':busy(s)?'Für die Suche zuerst den Motor stoppen.':
+  'Dein Browser braucht Internet. Die Suche startet nur auf Knopfdruck.';
+}
+async function githubAction(download){
+ if(!ghReady(data)||download&&!release)return;
+ const fw=data.fw;
+ if(!download)dropRelease();
+ const candidate=release;
+ ghBusy=true;
+ reply('ghMessage',download?'CMU-Datei wird geladen und geprüft …':'Suche auf GitHub …');
+ githubView(data);
+ try{
+  if(download){
+   const bytes=await githubBytes(candidate.cmu.file,candidate.cmu.size,45000);
+   const file=verifiedCMU(bytes,candidate);
+   if(release!==candidate||!releaseAccess(data)||data.fw!==fw)return;
+   checkedFile=file;
+   $('ghDigest').textContent=candidate.cmu.sha256;
+   $('ghChecked').textContent='Version '+candidate.version+' aus GitHub · geprüft';
+   reply('ghMessage','Dateigröße, SHA-256 und Gerätemodell geprüft. Die Firmware wurde noch nicht installiert.','ok');
+  }else{
+   const m=releaseData(await githubBytes('updates/latest.json',16384,12000));
+   if(!releaseAccess(data)||data.fw!==fw)return;
+   const difference=compareVersions(m.version,fw);
+   checkedFor=fw;
+   if(difference<=0){
+    reply('ghMessage',difference===0?'Version '+fw+' ist aktuell.':'Die installierte Version ist neuer als die auf GitHub.','ok');return;
+   }
+   release=m;
+   $('ghVersion').textContent='Version '+m.version+' verfügbar';
+   $('ghNotes').textContent=m.notes;
+   $('ghSize').textContent=m.cmu.file+' · '+Math.ceil(m.cmu.size/1024)+' KiB';
+   reply('ghMessage','');
+  }
+ }catch(e){
+  checkedFile=null;
+  reply('ghMessage',e instanceof UpdateError?e.message:'Die Datei konnte nicht geprüft werden. Bitte erneut versuchen.','warn');
+ }finally{ghBusy=false;githubView(data)}
+}
+$('ghCheck').onclick=()=>githubAction(false);
+$('ghFetch').onclick=()=>githubAction(true);
+$('ghSave').onclick=()=>{
+ if(!checkedFile||!releaseAccess(data)||data.fw!==checkedFor||ghBusy||uploading)return;
+ const anchor=document.createElement('a'),url=URL.createObjectURL(checkedFile);
+ anchor.href=url;anchor.download=checkedFile.name;
+ document.body.append(anchor);anchor.click();anchor.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+$('ghInstall').onclick=()=>{
+ if(ghReady(data)&&checkedFile&&release&&data.fw===checkedFor&&canUpload(data))uploadFile(checkedFile);
+};
+function unlocked(s){
+ return !!s&&s.direct&&s.setup&&s.ota>0&&!s.me&&!s.le&&!s.armed&&!s.flash&&!s.fault&&!s.rebootNeeded&&!busy(s)&&s.net!==5;
+}
+function canUpload(s){return planReady(s)&&unlocked(s)}
 function updateView(s){
+ githubView(s);
  const show=canUpload(s)||uploading;
  $('uploadForm').hidden=!show;
  $('firmware').disabled=uploading;
  $('installUpdate').disabled=!canUpload(s)||!$('firmware').files.length;
  $('updateHelp').textContent=uploading?'Übertragung läuft. Lass diese Seite geöffnet.':
-  !online?'Keine Verbindung.':busy(s)?'Stoppe zuerst den Motor.':s.fault?'Speicherfehler. Nutze das USB-Setup.':
+  !online?'Keine Verbindung.':anonymous(s)?'Updates sind im Gastmodus gesperrt.':s.rebootNeeded?'Starte die Steuerung neu.':busy(s)?'Stoppe zuerst den Motor.':s.fault?'Speicherfehler. Nutze das USB-Setup.':
   s.me||s.le?'Schalte beide Zeitpläne aus und speichere die Änderung.':
   s.flash?'Lass FLASH los. Nach 12 Sekunden werden alle Einstellungen zurückgesetzt.':!s.setup||!s.ota?'Halte FLASH am laufenden NodeMCU 3 Sekunden gedrückt und lasse los. Nach 12 Sekunden werden alle Einstellungen zurückgesetzt. Verbinde dich innerhalb von 5 Minuten mit dem geschützten Motor-WLAN und öffne http://192.168.4.1.':
   'Freigegeben für '+Math.floor(s.ota/60)+':'+String(s.ota%60).padStart(2,'0')+' min.';
 }
 $('firmware').onchange=()=>{reply('updateMsg','');updateView(data)};
 $('installUpdate').onclick=()=>uploadFile();
-async function uploadFile(){
- if(uploading||!canUpload(data))return;
- const file=$('firmware').files[0];
+async function uploadFile(verified=null){
+ if(uploading||!canUpload(data)||verified&&(verified!==checkedFile||data.fw!==checkedFor))return;
+ const file=verified||$('firmware').files[0];
  if(!file||!file.size||!file.name.toLowerCase().endsWith('.cmu'))return reply('updateMsg','Wähle eine gültige .cmu-Datei.','warn');
- if(!window.confirm('Firmware ersetzen? Motorversorgung ausschalten. Der NodeMCU muss während des Updates am Strom bleiben.'))return;
+ if(!window.confirm((isUln(data)?'Motorstecker und externe Versorgungen getrennt? ':'Motortreiber und alle Module getrennt? ')+'Firmware durch „'+file.name+'“ ersetzen? USB während des Updates angeschlossen lassen.'))return;
  ++epoch;clearTimeout(timer);uploading=true;pending='update';render();
  reply('updateMsg','Datei wird übertragen …');
  const body=new FormData();body.append('firmware',file,file.name.slice(0,-4)+'.cmu');
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),120000);
  try{
-  const res=await fetch('/update',{method:'POST',headers:{'X-Step':'1'},body,signal:ctl.signal});
+  // Der Dialog kann länger offen sein als die Freigabe am Gerät.
+  const fresh=await request(null);
+  if(!fresh.ok||!unlocked(fresh.s)||verified&&fresh.s.fw!==checkedFor){
+   sync(fresh.s,true);reply('updateMsg','Freigabe abgelaufen oder Zustand geändert. Prüfe die Steuerung erneut.','warn');return;
+  }
+  const res=await fetch('/update',{redirect:'error',method:'POST',headers:{'X-Step':'1'},body,signal:ctl.signal});
   const text=await res.text();
   if(!res.ok){reply('updateMsg',text||'Update abgelehnt. Bitte Datei und Freigabe prüfen.','warn');return}
-  $('firmware').value='';
+  $('firmware').value='';dropRelease();
   reply('updateMsg','Update angenommen. Nach dem Neustart erneut verbinden und Seite neu laden.','ok');
   switchUntil=Date.now()+10000;
  }catch(e){reply('updateMsg','Keine Bestätigung. Strom angeschlossen lassen und nach dem Neustart die Version prüfen.','warn')}

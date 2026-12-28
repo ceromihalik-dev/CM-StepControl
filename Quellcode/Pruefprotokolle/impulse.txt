@@ -1,0 +1,3 @@
+1.25 pyramid rpm, continuous, autonomous, 1 ms low at 1600 ms, angle 41 deg, reason 1 rejected 1
+1.25 pyramid rpm, continuous, autonomous, 1 ms low at 3450 ms, angle 96 deg, reason 1 rejected 2
+1.25 pyramid rpm, continuous, autonomous, 1 ms low at 4150 ms, angle 117 deg, reason 1 rejected 3

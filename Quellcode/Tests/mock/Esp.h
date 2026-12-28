@@ -7,20 +7,28 @@ struct FakeEsp {
   static uint32_t getCycleCount(){static uint32_t c=0;return c+=40;}
   static constexpr uint32_t base=0x3f8000;
   std::array<uint8_t,8192> bytes;
+  std::array<uint8_t,16> marker;
+  bool failMarkerRead=false,failMarkerWrite=false;
+  void install(uint8_t id){
+    memcpy(marker.data(),"CMSTEP180USB",12);
+    marker[12]=id;marker[13]=255-id;marker[14]=165;marker[15]=90;
+  }
   struct ResetInfo { uint32_t reason=0; } reset;
   ResetInfo* getResetInfoPtr(){return &reset;}
   uint32_t capacity=0x400000;
   int reads=0, writes=0, erases=0;
   int failOp=-1, partial=0, mutations=0, failRead=-1;
-  FakeEsp(){bytes.fill(0xff);}
+  FakeEsp(){bytes.fill(0xff);marker.fill(0xff);}
   uint32_t getFlashChipRealSize()const{return capacity;}
   uint32_t getFlashChipSize()const{return capacity;}
   bool flashRead(uint32_t pos,uint32_t *p,size_t n){
+    if(pos==0x3f7000){assert(n==4||n==16);if(failMarkerRead)return false;memcpy(p,marker.data(),n);return true;}
     assert(pos>=base&&pos+n<=base+bytes.size()&&!(pos%4)&&!(n%4));
     if(++reads==failRead) return false;
     memcpy(p,bytes.data()+pos-base,n);return true;
   }
   bool flashWrite(uint32_t pos, const uint32_t *p, size_t n){
+    if(pos==0x3f7000){assert(n==4 && !*p);if(failMarkerWrite)return false;memset(marker.data(),0,n);return true;}
     assert(pos>=base&&pos+n<=base+bytes.size()&&!(pos%4)&&!(n%4));
     ++writes;
     bool complete=++mutations!=failOp;

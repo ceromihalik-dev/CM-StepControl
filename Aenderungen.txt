@@ -1,0 +1,73 @@
+﻿CM StepControl 1.9.0  |  28.12.2026
+
+• Der Reiter WLAN zeigt die installierte Firmware-Version. Bei stehendem
+  Motor lässt sich über den Browser nach neuen Versionen auf GitHub suchen.
+  Der Browser prüft Dateiname, Länge, SHA-256, Gerätemodell, CMU-Kopf,
+  Firmware-Prüfsumme und Versionskennung. Der ESP braucht kein Internet.
+• Die geprüfte CMU lässt sich für den WLAN-Wechsel speichern oder nach
+  Freigabe direkt übertragen. Die Bestätigung prüft die Freigabe erneut.
+  Manuelle lokale Updates bleiben möglich. Der Gastzugriff bleibt gesperrt.
+• Das Windows-Setup sucht auch ohne ESP nach einem neueren Setup. Erst nach
+  Bestätigung lädt es die EXE, prüft Größe, SHA-256 und Windows-x64-Format
+  und legt sie in einem neuen Ordner ab. Es startet keine heruntergeladene
+  Datei. Die USB-Installation funktioniert weiterhin offline.
+• Beide verwenden updates/latest.json auf main. Die Suche findet nur auf
+  Anforderung statt. Das Format der Einstellungen bleibt auf Version 6.
+  Die Profile und die Pinbelegung aus 1.8.0 gelten weiter.
+
+CM StepControl 1.8.0  |  Änderungen gegenüber 1.7.0
+
+Treiber
+• Windows-Setup mit verpflichtender Profilauswahl. Neue Einstellungen in
+  der Weboberfläche mit gespeicherter Auswahl und Anschlusshilfe je Modul.
+• BIGTREETECH TMC2209 V1.3 und Watterott SilentStepStick TMC2209 V2
+  verwenden STEP/DIR für einen 1,8°-Motor mit 1/16-Mikroschritten.
+  Beide benötigen 3.200 Impulse pro Umdrehung. Der Treiberstrom wird am
+  Modul eingestellt. Der Controller benutzt keine UART-Leitung.
+  D1 = STEP, D2 = DIR, D5 = EN, externer 4,7-kΩ-Pull-up nach 3,3 V an EN.
+  MS1 und MS2 jeweils an 3,3 V (VIO). Bei BIGTREETECH V1.3 die UART-Pins
+  frei lassen. Bei Watterott V2 für stealthChop SPREAD an GND.
+  Die Anzeige verwendet die wirksamen Riemendurchmesser 29,6 und 118,3 mm.
+  Der Sollwert der Pyramide beträgt 0,25 bis 2,00 U/min in 0,05er-Schritten.
+• ULN2003 mit 28BYJ-48 aus dem früheren Aufbau. Die Firmware schaltet die
+  Phasen über IN1 bis IN4 in Halbschritten. 4.096 Halbschritte je Umdrehung
+  sind ein Nennwert. Die Drehzahl von 1 bis 8 U/min in 0,2er-Schritten
+  bezieht sich auf die Getriebewelle. Ein zusätzlicher Riemenantrieb ist
+  in diesem Profil nicht eingerechnet. Die Winkelangabe gilt an der
+  jeweiligen Motorwelle bzw. Getriebewelle.
+• Beim Wechsel zwischen ULN2003 und TMC2209 werden die gemeinsamen Pins
+  bis zum Neustart freigegeben. Bei jeder Profiländerung werden
+  Motorzeitplan und automatischer Wiederanlauf deaktiviert. Der USB-Import
+  sperrt beide Funktionen ebenfalls. Eine reine LED-Änderung behält sie bei.
+
+Licht
+• LED an D4/GPIO2, aktiv LOW. Helligkeit per Sigma-Delta-Hardware.
+  Kurzer Impuls alle 3 s bedeutet bereit, langsames Blinken Motoransteuerung,
+  schnelles Blinken WLAN-Aufbau, drei Impulse Fehler. Dauerlicht bei einem
+  Web-Upload unter 1.8.0. Abschalten behält die letzte Helligkeit.
+• Fehleranzeige bei Speicherfehler, WLAN-Adresskonflikt oder bei Ausfall eines
+  zuvor erkannten PCA9685. Fehlt das Modul schon beim Start, ist es optional.
+• PCA9685 nur mit TMC2209. D6 SDA, D7 SCL statt D4, D0 /OE, Adresse 0x40.
+  Bei bisheriger Verdrahtung den IR-Empfänger vor dem Umstecken entfernen.
+  VCC und I²C-Pull-ups ausschließlich an 3,3 V. Die bisherige /OE-Beschaltung
+  und die externen MOSFET-Stufen bleiben erforderlich.
+• Der IR-Sender an D8, manuelle NEC-Codes und gespeicherte Tasten bleiben.
+  Die bisherige Lernfunktion über den optionalen IR-Empfänger an D7 entfällt.
+  Bei ULN2003 ist der PCA-Bereich ausgeblendet und der I²C-Bus deaktiviert.
+
+Daten und Zugang
+• Administrativer Benutzer admin, Gerätepasswort ab Werk 12345678.
+  Ein bereits gespeichertes Passwort bleibt erhalten. Der Benutzername ist
+  fest vorgegeben. Der geschützte Direktzugang nutzt das WLAN-Passwort.
+• Flash-Format 6. Die Software übernimmt ältere Datensätze. Bei Versionen
+  bis 1.4.0 werden alte automatische Freigaben, der Gastzugriff und die
+  Zeitpläne deaktiviert. Nach dem Wechsel das Profil und alle Sollwerte
+  kontrollieren. Für die Rückkehr zu älterer Firmware die vorherige
+  vollständige Sicherung und die jeweils passende Verdrahtung verwenden.
+
+Technische Unterlagen
+https://joy-it.net/files/files/Produkte/SBC-Moto1/SBC-Moto1_Manual_2024-05-08.pdf
+https://github.com/bigtreetech/BIGTREETECH-Stepper-Motor-Driver/blob/master/TMC2209/V1.3/Schematic/TMC2209%20V1.3-SCH.pdf
+https://learn.watterott.com/de/silentstepstick/pinconfig/tmc2209/
+https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts
+https://github.com/esp8266/Arduino/blob/3.1.2/cores/esp8266/sigma_delta.h

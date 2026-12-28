@@ -23,7 +23,7 @@ func write(name string, b []byte) { must(os.WriteFile(name, b, 0600)) }
 // Unprivilegierte Ausführung, kein Installieren von USB-Treibern.
 const manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-<assemblyIdentity name="CM.StepControl.Setup" processorArchitecture="amd64" type="win32" version="1.4.0.0"/>
+<assemblyIdentity name="CM.StepControl.Setup" processorArchitecture="amd64" type="win32" version="1.9.0.0"/>
 <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
 <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
 </requestedPrivileges></security></trustInfo>
@@ -134,9 +134,7 @@ func main() {
 	assets := filepath.Join(temp, "assets")
 	must(os.Mkdir(assets, 0700))
 	fw := read("../../CM_StepControl.bin")
-	if len(fw) < 4096 || len(fw) > 4*1024*1024 || !bytes.Equal(fw[:4], []byte{0xe9, 2, 2, 0x40}) {
-		panic("ESP8266-Firmware prüfen")
-	}
+	must(validFirmware(fw))
 	tool := read("../../tools/esptool.exe")
 	toolHash := fmt.Sprintf("%x", sha256.Sum256(tool))
 	if toolHash != "069db0f1e4d8f929f36d0f60243499eb670626c03a686376728998aaaad2f664" {
@@ -145,8 +143,14 @@ func main() {
 	fwHash := fmt.Sprintf("%x", sha256.Sum256(fw))
 	write(filepath.Join(assets, "CM_StepControl.bin"), fw)
 	write(filepath.Join(assets, "esptool.exe"), tool)
-	out, e := filepath.Abs("../../CM-StepControl-1.4.0-Setup.exe")
+	// Falls das Quellverzeichnis über einen symbolischen Link geöffnet ist,
+	// zuerst den physischen Pfad auflösen. Sonst kann filepath.Abs die
+	// beiden Parent-Verzeichnisse gegen den Link statt das Ziel auswerten.
+	cwd, e := os.Getwd()
 	must(e)
+	physical, e := filepath.EvalSymlinks(cwd)
+	must(e)
+	out := filepath.Join(physical, "..", "..", "CM-StepControl-1.9.0-Setup.exe")
 	run := func(args ...string) {
 		c := exec.Command("go", args...)
 		c.Dir = temp

@@ -1,0 +1,14 @@
+width 320 Stopp bottom 538.75
+width 360 Stopp bottom 604.046875
+width 390 Stopp bottom 738.9375
+PASS initial state and phone sizes
+PASS input and completion
+PASS supervised heartbeat during IR operation and motor stop in LED view
+PASS continuous, speed, direction lock, manual stop
+PASS pagehide
+PASS network loss and reconnection without automatic start
+PASS autonomous run, page closed and re-opened, persisted speed
+PASS cold boot countdown, restore, stop persists
+PASS manual NEC validation, save, send and reset override from mobile browser
+PASS WLAN form validation, direct password, hidden credentials, fallback and router join
+PASS rename and explicit public operation, restricted restart, physical maintenance window

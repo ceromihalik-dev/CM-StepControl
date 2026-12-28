@@ -1,0 +1,2 @@
+PASS HTML demo 4 viewport widths, both white channels, off, scene recall, monitored motion and stop
+PASS Page.h + simulated CM controller 4 viewport widths, both white channels, off, scene recall, monitored motion and stop

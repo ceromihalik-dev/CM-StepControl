@@ -1,4 +1,4 @@
-"""Dauerlauf mit 5 U/min. Echtes Web-UI und Firmware, simulierte Zeit und Pins."""
+"""Dauerlauf mit 1,25 U/min. Echtes Web-UI und Firmware, simulierte Zeit und Pins."""
 import ctypes
 import json
 import os
@@ -19,7 +19,7 @@ for fn in [lib.elapse, lib.pressFlash]:
 assert lib.initDevice() == 0
 source = Path('../CM_StepControl/Page.h').read_text().split('CMWEB(')[1].split(')CMWEB')[0]
 address = 'http://192.168.4.1/'
-headers = {'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}
+headers = {'Content-Security-Policy': "default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}
 errors, calls, pending = [], [], []
 last = time.monotonic()
 
@@ -81,22 +81,22 @@ with sync_playwright() as pw:
     tap('endless')
     tap('free')
     page.locator('#rpm').evaluate("""e => {
-        e.value = 5;
+        e.value = 1.25;
         e.dispatchEvent(new Event('input'));
         e.dispatchEvent(new Event('change'));
     }""")
     tap('stop')
     status('Gestoppt')
     expect(page.locator('#endless')).to_have_attribute('aria-pressed', 'true')
-    expect(page.locator('#rpm')).to_have_value('5')
+    expect(page.locator('#rpm')).to_have_value('1.25')
     expect(page.locator('#free')).to_be_checked()
     expect(page.locator('#restart')).not_to_be_checked()
     tap('right')
     status('Rechtslauf')
     start, state, code = next(row for row in calls if row[0].get('op') == 'start')
     assert code == 200 and state['total'] == 0
-    assert [start[k] for k in ['dir', 'rpm', 'deg', 'free', 'restart']] == ['1', '5', '0', '1', '0']
-    print('PASS Dauerlauf, 5 U/min, free=1, restart=0 retained through idle Stop')
+    assert [start[k] for k in ['dir', 'wheel100', 'deg', 'free', 'restart']] == ['1', '125', '0', '1', '0']
+    print('PASS Dauerlauf, 1,25 U/min, free=1, restart=0 retained through idle Stop')
 
     page.close()
     for ms in [1, 2, 5, 8, 10]:
@@ -106,10 +106,10 @@ with sync_playwright() as pw:
     page = open_page()
     status('Rechtslauf')
     state = calls[-1][1]
-    assert state['done'] > 8192 and state['total'] == 0 and state['glitches'] > 0
-    assert state['free'] and not state['armed'] and not state['flash'] and state['rpm'] == 5
+    assert state['done'] > 6400 and state['total'] == 0 and state['glitches'] > 0
+    assert state['free'] and not state['armed'] and not state['flash'] and state['wheel100'] == 125
     page.screenshot(path='Dauerlauf.png', full_page=True)
-    print('PASS closed browser, short GPIO0 inputs, still running after', state['done'], 'half steps, rejected', state['glitches'])
+    print('PASS closed browser, short GPIO0 inputs, still running after', state['done'], 'STEP edges, rejected', state['glitches'])
 
     lib.pressFlash(120)
     status('Lokal gestoppt')
@@ -131,8 +131,8 @@ with sync_playwright() as pw:
     lib.elapse(5000)
     status('Fahrt beendet')
     angle = calls[-1][1]
-    assert angle['reason'] == 2 and angle['done'] == angle['total'] == 1024
+    assert angle['reason'] == 2 and angle['done'] == angle['total'] == 800
     assert not errors, errors
     assert all(c == 200 for _, _, c in calls)
-    print('PASS 90 degrees still stop at 1,024 half steps, reason 2. No browser errors.')
+    print('PASS 90 degrees still stop at 800 STEP edges, reason 2. No browser errors.')
     browser.close()

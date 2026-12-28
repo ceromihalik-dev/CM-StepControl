@@ -1,0 +1,42 @@
+﻿CM StepControl 1.9.0  |  Softwareprüfung am 28.12.2026
+
+Bestanden
+• Firmware für NodeMCU mit 4 MB, 515.040 Byte. Die CMU enthält dieselbe BIN
+  mit einem 48-Byte-Kopf. Die EXE enthält genau diese BIN und esptool 4.8.1.
+  Die Motor-Interruptfunktionen liegen im IRAM. Der Arduino-Core meldet zwei
+  Python-Syntaxwarnungen zu regulären Ausdrücken in elf2bin.py. Firmware,
+  Längenprüfung, Segmentprüfungen und CRC erfolgreich.
+• GitHub-Suche mit simuliertem Server. Browser und Windows-Setup erkennen
+  neuere Versionen, verwerfen fehlerhafte Downloads, falsche Zielgeräte und
+  unerwartete Weiterleitungen. Getestet wurden unter anderem Abbruch, eine
+  abgelaufene Freigabe, lokale Installation und gesperrter Gastzugriff.
+• Der Browser hat das kompilierte CMU-Paket mit simulierten Versionsdaten
+  über die lokale HTTP-Oberfläche geprüft. Das Setup hat die gebaute EXE mit
+  simulierten Online-Antworten geladen und bytegenau verglichen. 22 Go-Tests
+  mit 102 Untertests, auch mit Race-Erkennung. Beide EXE-Builds bytegleich.
+• Softwaretests für die Motorsteuerung, WLAN, Zeitpläne, Einstellungen, USB-
+  Profilauswahl, Neustartsperre, IR-Sender und das optionale Lichtmodul.
+  Die Messwerte stammen aus simulierten GPIO- und Zeitabläufen.
+• ULN2003 mit je 4.096 Halbschritten in beiden Richtungen. 36 Geschwindigkeiten
+  im Dauerlauf und 72 Positionierungen mit 90°. Kein Zugriff auf D6 als I²C
+  im ULN-Profil. IR während der Fahrt, Abbruch, Verlust der Verbindung und
+  Profilwechsel in beide Richtungen getestet.
+• TMC2209 mit 36 Drehzahlstufen in beiden Richtungen. Kurzimpulse auf FLASH,
+  Richtungswechsel, Anfahrrampe und Verlust der Bedienverbindung geprüft.
+• Hundert Helligkeitswerte und Aus, fünf Statusmuster, Beibehalten nach Reset
+  der Stromversorgung, getrennte Lichtkanäle und fehlendes PCA9685 geprüft.
+• 7 Browserprüfungen mit Chromium, 41 bestandene Prüfgruppen. Tests mit
+  Offline-Vorschau und der Weboberfläche mit simulierter Firmware.
+• Die unveränderten Web-Updater aus 1.4.0, 1.7.0 und 1.8.0 haben das neue Paket
+  in der Simulation akzeptiert. Der Updater 1.9.0 hat die alte CMU aus 1.7.0
+  zurückgewiesen. Die neue CMU enthält dieselbe Firmware wie das Setup.
+• Die Installationstests umfassen den esptool-Aufruf mit simuliertem
+  USB-Transport, einen nachgebildeten 4-MB-Speicher und den Profilimport in
+  die Firmware. Details in Quellcode/Einzelsetup-Test.txt und den Protokollen.
+
+Nicht geprüft
+Die Windows-Oberfläche wurde nicht interaktiv ausgeführt. Es fand kein
+Flashen eines echten Geräts statt. Spannung, Motorstrom, Verdrahtung,
+Drehmoment, Drehrichtung, Helligkeit, mechanischer Lauf und die Wirkung der
+IR-Befehle am Empfänger müssen am Aufbau geprüft werden. Die enthaltene EXE
+ist unsigniert. Die Prüfsummen belegen Dateigleichheit, keine Urheberschaft.

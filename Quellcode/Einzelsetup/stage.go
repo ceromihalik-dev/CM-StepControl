@@ -7,11 +7,15 @@ import (
 	"path/filepath"
 )
 
-// Beide Dateien werden bei jedem Auftrag frisch in einem eigenen Ordner angelegt.
+// Die Dateien werden bei jedem Auftrag frisch in einem eigenen Ordner angelegt.
 // Es werden keine gleichnamigen Dateien im Programmordner gesucht oder verändert.
 func (j job) fromBundle(parent string, fw, tool []byte) error {
 	if !comName.MatchString(j.port) {
 		return fmt.Errorf("Bitte einen gültigen COM-Anschluss auswählen.")
+	}
+	marker, err := j.profile.marker()
+	if err != nil {
+		return err
 	}
 	if !filepath.IsAbs(parent) {
 		return fmt.Errorf("Der temporäre Benutzerordner ist nicht verfügbar.")
@@ -31,6 +35,9 @@ func (j job) fromBundle(parent string, fw, tool []byte) error {
 	}()
 	if err := os.Mkdir(filepath.Join(d, "tools"), 0700); err != nil {
 		return fmt.Errorf("Temporärer Werkzeugordner: %w", err)
+	}
+	if err := writeNew(filepath.Join(d, profileName), marker, 0600); err != nil {
+		return fmt.Errorf("Treiberprofil vorbereiten: %w", err)
 	}
 	if err := writeNew(filepath.Join(d, fwName), fw, 0600); err != nil {
 		return fmt.Errorf("Firmware vorbereiten: %w", err)

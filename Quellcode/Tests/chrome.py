@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
-from pathlib import Path
+import os
 def run(p):
- return p.chromium.launch(executable_path=str(Path(__file__).parent/'chrome-headless-shell-linux64/chrome-headless-shell'), args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
+ return p.chromium.launch(executable_path=os.environ.get('CHROMIUM'), args=['--disable-dev-shm-usage','--disable-gpu'])
 if __name__=='__main__':
  with sync_playwright() as p:
   b=run(p)

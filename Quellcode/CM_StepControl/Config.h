@@ -1,4 +1,5 @@
 #pragma once
-// Voreinstellung für das Geräte-WLAN nach Erstinstallation oder Werksreset.
+// Nur Erstinstallation und Werksreset. In der Bedienoberfläche ändern.
 constexpr char NETZ[] = "CM-StepControl";
-constexpr char KENNWORT[] = "Pyramide-Start";
+constexpr char BENUTZER[] = "admin";
+constexpr char KENNWORT[] = "12345678";

@@ -27,12 +27,13 @@ func TestSequence(t *testing.T) {
 		{"short backup", "short", "flash_id read_flash", false, false, false},
 		{"write error", "write_flash", "flash_id read_flash write_flash", false, false, false},
 		{"verification error", "verify_flash", "flash_id read_flash write_flash verify_flash", false, false, false},
+		{"only firmware verified", "partial", "flash_id read_flash write_flash verify_flash", false, false, false},
 		{"verification inconclusive", "proof", "flash_id read_flash write_flash verify_flash", false, false, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := []string{}
-			j := job{port: "COM19", backups: filepath.Join(t.TempDir(), "Sicherungen mit Leerzeichen"), slow: tc.slow, backup: !tc.skip}
+			j := job{profile: bigtreetech, port: "COM19", backups: filepath.Join(t.TempDir(), "Sicherungen mit Leerzeichen"), slow: tc.slow, backup: !tc.skip}
 			if tc.fail == "port" {
 				j.port = "COM1 --chip"
 			}
@@ -94,13 +95,16 @@ func TestSequence(t *testing.T) {
 					}
 					f.Close()
 				case "write_flash", "verify_flash":
-					if strings.Join(a[11:], " ") != "--flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 CM_StepControl.bin" {
+					if strings.Join(a[11:], " ") != "--flash_mode dio --flash_size 4MB --flash_freq 40m 0x0 CM_StepControl.bin 0x3F7000 Treiberprofil.bin" {
 						t.Fatal(a)
 					}
 					if op == "write_flash" {
 						out("Writing at 0x00001000... (25 %)")
 					} else if tc.fail != "proof" {
 						out("-- verify OK (digest matched)")
+						if tc.fail != "partial" {
+							out("-- verify OK (digest matched)")
+						}
 					}
 				default:
 					t.Fatalf("unexpected command %q", op)

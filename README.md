@@ -1,80 +1,70 @@
 # CM StepControl · Weihnachtspyramide
 
-**Version 1.4.0** · NodeMCU V3 mit ESP8266 · Windows-Setup für x64 · C. Mihalik
+**Version 1.9.0** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Ab dieser Version können der Browser und das Windows-Setup auf Knopfdruck nach Updates auf GitHub suchen.
 
-Die Steuerung dreht eine Weihnachtspyramide mit einem 5-V-Getriebeschrittmotor und bedient die RGB-Beleuchtung per Infrarot. Die Oberfläche läuft auf dem NodeMCU. Ein Smartphone mit Browser genügt.
-
-[Windows-Setup herunterladen](https://github.com/ceromihalik-dev/CM-StepControl/raw/refs/heads/main/CM-StepControl-1.4.0-Setup.exe) · [Projekthandbuch als PDF](CM-StepControl-1.4.0-Projekthandbuch.pdf) · [Gesamtes Projekt als ZIP](https://github.com/ceromihalik-dev/CM-StepControl/archive/refs/heads/main.zip)
+[Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.9.0-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.9.0.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.9.0-Kurzanleitung.pdf) · [Gesamtes Projekt als ZIP](https://github.com/ceromihalik-dev/CM-StepControl/archive/refs/heads/main.zip)
 
 <p>
-  <img src="Dokumentation/Motor.png" alt="Drehzahl, Winkel und Drehrichtung einstellen" width="31%">
-  <img src="Dokumentation/Licht.png" alt="Die 44 Tasten der RGB-Fernbedienung" width="31%">
-  <img src="Dokumentation/Zeitplan.png" alt="Getrennte Wochenpläne für Motor und Licht" width="31%">
+  <img src="Ansichten/Motor-ULN2003.png" alt="Drehzahl und Winkel für den 28BYJ-48" width="31%" align="top">
+  <img src="Ansichten/Einstellungen-ULN2003.png" alt="Treiberprofil und Status-LED" width="31%" align="top">
+  <img src="Ansichten/Update-Aktuell.png" alt="GitHub-Suche im Reiter WLAN" width="31%" align="top">
 </p>
 
-## Ausprobieren
+## Von einer älteren Version auf 1.9.0 wechseln
 
-Das ZIP entpacken und [Vorschau.html](Vorschau.html) lokal mit Firefox, Edge oder Chrome öffnen. Die Vorschau simuliert die Pyramide ohne Internetverbindung. Sie sendet keine Befehle an ein Gerät. Beim Neuladen beginnt die Simulation von vorn.
+Lade einmalig die **CMU-Datei** über den Link oben herunter, solange dein Handy oder PC Internet hat. Bei vorhandenem Web-Updater kannst du sie wie unten beschrieben installieren. Für einen neuen ESP oder eine Firmware ohne Web-Updater verwendest du das **Windows-Setup**. Ein Installationsweg genügt.
 
-## Installation über USB
+### Anlage vorbereiten
 
-Das **Einzelsetup** enthält die Firmware und das USB-Werkzeug. Für diese Variante werden keine weiteren Projektdateien benötigt. Der USB-Treiber für das Board muss installiert sein. Die EXE ist nicht digital signiert.
+1. Motor stoppen, beide Zeitpläne und den automatischen Wiederanlauf deaktivieren und speichern.
+2. Alle Versorgungen einschließlich USB trennen. Beim unveränderten ULN2003 mit IR-Sender ohne PCA9685 den weißen Motorstecker abziehen. Bei einem TMC2209 oder Treiberwechsel alle Module vom NodeMCU trennen.
+3. Nur den NodeMCU per USB mit Strom versorgen. Während der Übertragung, Prüfung und des Neustarts die Stromversorgung angeschlossen lassen.
 
-1. Bei einer vorhandenen Steuerung beide Zeitpläne deaktivieren und speichern. Auf „Stopp“ drücken und „Gestoppt“ abwarten.
-2. Motor und Beleuchtung ausschalten. Externe Versorgung von VIN trennen. Den NodeMCU mit einem USB-Datenkabel anschließen und andere Programme am COM-Port schließen.
-3. **CM-StepControl-1.4.0-Setup.exe** starten. Den COM-Port wählen, die vollständige Sicherung aktiviert lassen und die Installation bestätigen. Während des Schreibens und Prüfens USB angeschlossen lassen.
-4. Über das Motor-WLAN [http://192.168.4.1/](http://192.168.4.1/) öffnen. Bei einem neuen Gerät zuerst das Gerätepasswort ändern. Die Steuerung mit freier Motorwelle anhand des Prüfblatts auf Seite 19 des Handbuchs testen.
+### CMU über das Geräte-WLAN installieren
 
-Eine vollständige Sicherung heißt `Flash.bin` und hat 4.194.304 Byte. Sie kann Zugangsdaten enthalten. Sicherungen vertraulich aufbewahren und niemals ins Repository hochladen.
+1. Am laufenden NodeMCU **FLASH etwa 3 Sekunden** drücken und loslassen. **12 Sekunden lösen einen Werksreset aus.**
+2. Innerhalb von 5 Minuten mit dem geschützten Geräte-WLAN verbinden. [http://192.168.4.1/](http://192.168.4.1/) aufrufen und **WLAN → Firmware-Update** öffnen.
+3. Die gespeicherte Datei `CM-StepControl-1.9.0.cmu` auswählen und die Installation bestätigen. Nach dem Neustart die Seite neu laden und Version sowie Treiberprofil prüfen. Ältere Stände ohne Treiberauswahl erfordern die Bestätigung unter **Einstellungen**.
 
-### Erste Anmeldung der GitHub-Fassung
+### Windows-Setup über USB
 
-| Einstellung | Werkseinstellung |
-|---|---|
-| WLAN | `CM-StepControl` |
-| Startkennwort | `Pyramide-Start` |
-| Browser-Benutzername bei Anmeldeabfrage | `cm` |
-| Browser-Passwort | Aktuelles Gerätepasswort des Motor-WLANs |
+Das eigenständige Setup enthält Firmware und esptool. Mit einem USB-Datenkabel verbinden, COM-Port und Treiberprofil wählen und die vollständige Sicherung aktiviert lassen. Andere Programme am COM-Port schließen. Die EXE ist unsigniert. Die Sicherung `Flash.bin` kann Kennwörter enthalten und gehört an einen privaten Ort.
 
-**Das Startkennwort ist öffentlich.** Bei der Ersteinrichtung und nach einem Werksreset im Reiter „WLAN“ sofort ein eigenes Gerätepasswort setzen. Erst danach das Gerät mit dem Heimnetz verbinden. Die Weboberfläche nur in einem vertrauenswürdigen lokalen Netz nutzen. Ein offenes Motor-WLAN mit Gastbedienung erlaubt jedem in Funkreichweite, Motor und Licht zu bedienen.
+Nach jedem Installationsweg vor dem Wiederanschließen der Module USB und alle Netzteile trennen. Anschließend den Antrieb mit freier Welle bei kleiner Drehzahl testen. Stopp und IR-Licht prüfen, bevor die Zeitpläne wieder aktiv werden.
 
-Bei einem Update mit gültigen gespeicherten Einstellungen gelten die bisherigen Zugangsdaten weiter. Der Wechsel von 1.3.1 auf 1.4.0 erfolgt über USB. Ab 1.4.0 unterstützt die Steuerung lokale Updates mit einer passenden [CMU-Datei](CM-StepControl-1.4.0.cmu). Dazu die Anleitung auf Seite 14 des Handbuchs beachten.
+## Weitere Updates ab 1.9.0
 
-## Was die Steuerung kann
+- **Am Handy oder PC** unter **WLAN → Firmware-Update → Auf GitHub nach Updates suchen**. Bei einer neueren Version **Update laden und prüfen** wählen. Hat das Geräte-WLAN kein Internet, zuerst über das Heimnetz suchen und die CMU-Datei vor dem WLAN-Wechsel speichern. Die Installation erfolgt im geschützten Geräte-WLAN nach Freigabe mit FLASH. Die lokale Dateiauswahl bleibt auch ohne GitHub nutzbar.
+- **Unter Windows** sucht **GitHub-Update prüfen** nach einer neueren Version des geöffneten Setups. Dazu muss kein ESP angeschlossen sein. Den Download bestätigen und die neue EXE bei Bedarf selbst starten.
 
-- **Motor** · Links- und Rechtslauf, 1 bis 8 U/min, Winkelbetrieb und Dauerlauf. Optional läuft eine Fahrt bei geschlossenem Browser weiter. Der Wiederanlauf nach einem Stromausfall lässt sich gesondert aktivieren.
-- **Licht** · 44 Tasten für Helligkeit, Farbe und Effekte. Ein optionaler IR-Empfänger kann abweichende NEC-Codes der Originalfernbedienung lernen.
-- **Zeitpläne** · Getrennte Wochenpläne für Motor und Licht mit Berliner Ortszeit. Ohne Internet muss die Uhr nach einem Neustart vom Smartphone gestellt werden.
-- **WLAN** · Direktbetrieb oder Verbindung mit einem 2,4-GHz-Heimnetz. Scheitert die Verbindung, stellt der NodeMCU sein eigenes WLAN bereit.
+Nur die manuell ausgelöste Suche und der Download rufen GitHub auf. Der Browser und das Setup vergleichen Versionsnummer, Zielgerät, Dateinamen, Länge und SHA-256 mit [updates/latest.json](updates/latest.json). Der Browser prüft zusätzlich den CMU-Inhalt. Die Prüfsummen stammen aus demselben Repository und sind keine unabhängige Signatur. Herkunft und lokales Netzwerk müssen vertrauenswürdig sein. Es gibt keine automatische Installation.
 
-Der RGB-Controller schaltet mit einer einzigen Ein/Aus-Taste um und meldet seinen Zustand nicht zurück. Vor einem Lichtzeitplan den tatsächlichen Zustand bestätigen. Ein verpasster IR-Befehl oder die Originalfernbedienung kann den angezeigten Zustand verändern.
+## Zugang und Anschlüsse
 
-## Hardware
+Ab Werk heißt das Geräte-WLAN **CM-StepControl**. Das Startpasswort lautet **12345678**, der Benutzer bei einer Browserabfrage **admin**. Das öffentliche Startpasswort unter **WLAN** gleich ändern. Ein eigenes gespeichertes Gerätepasswort bleibt bei einem Update erhalten.
 
-| Baugruppe | Anschluss am NodeMCU V3 |
-|---|---|
-| 28BYJ-48 DC 5 V mit ULN2003AN | IN1 bis IN4 an D1, D2, D5, D6 in dieser Reihenfolge |
-| IR-Sender mit BC547 und drei Widerständen | D8 |
-| Optionaler IR-Empfänger TSOP38238 | D7 |
-| Lokaler Stopp | FLASH-Taste am Board |
+| Anschluss am NodeMCU | ULN2003 mit 28BYJ-48 (5 V) | Watterott TMC2209 V2 oder BIGTREETECH TMC2209 V1.3 |
+|---|---|---|
+| D1 / D2 | IN1 / IN2 | STEP / DIR |
+| D5 | IN3 | EN |
+| D6 | IN4 | SDA für optionales PCA9685 |
+| D7 | frei | SCL für optionales PCA9685 |
+| D0 | frei lassen | /OE für optionales PCA9685 |
+| D4 | blaue Status-LED | blaue Status-LED |
+| D8 | IR-Sender | IR-Sender |
 
-Die [Stückliste](Dokumentation/Stueckliste.csv) und die Seiten 3 bis 7 des Handbuchs zeigen Aufbau und Versorgung. Der Motor braucht eine getrennt abschaltbare 5-V-Versorgung. Die 12-V-RGB-Box bleibt elektrisch getrennt. Das Gerät hat keine Positionsrückmeldung. Bewegte Teile gegen Eingreifen sichern. Die FLASH-Taste ersetzt keine Sicherheitsabschaltung.
+Die grüne Platine mit IN1 bis IN4 und fünfpoligem Motorstecker passt zum **ULN2003**. Vor dem Anschluss den Motoraufdruck und die Versorgungsspannung prüfen. D6 ist für IN4 reserviert. Bei diesem Aufbau mit IR-Sender bleibt D7 frei. Unter **Einstellungen** lässt sich die blaue Status-LED abschalten oder zwischen 1 und 100 % dimmen.
 
-## Dateien für Nachbau und Entwicklung
+Die beiden TMC2209-Profile verwenden STEP/DIR mit 1/16-Mikroschritten. Vor einem Treiberwechsel die [Hinweise zur Verdrahtung](Aenderungen.txt) lesen. Das bisherige IR-Lernen an D7 entfällt. Gespeicherte Codes, manuelle Eingabe und 44 IR-Tasten bleiben verfügbar. Der IR-Controller meldet den tatsächlichen Lichtzustand nicht zurück. Auch die Motorbewegung wird nicht gemessen. Die FLASH-Taste ersetzt keine Sicherheitsabschaltung.
 
-| Datei oder Ordner | Inhalt |
-|---|---|
-| [Kurzanleitung](Dokumentation/CM-StepControl-1.4.0-Anleitung.pdf) und [Startanleitung](00-Start.txt) | Inbetriebnahme und Bedienung |
-| [Mechanik](Mechanik/) | Motorhalter Revision C, Riemenscheiben D28 und D50, STEP, STL, Bohrschablone und CadQuery-Modell |
-| [IR-Schaltung](Dokumentation/IR-Sender-BC547.pdf) und [Tastenbelegung](Dokumentation/IR-Tasten.csv) | Aufbau und 44 voreingestellte Befehle |
-| [Firmware](Quellcode/CM_StepControl/) | Arduino-Sketch mit Weboberfläche, Motorsteuerung, WLAN und Zeitplänen |
-| [Entwicklerreferenz](Dokumentation/Entwicklerreferenz.md) | HTTP-Schnittstelle, Datenspeicher, IR und Updates |
-| [Bauanleitung](Quellcode/Bauen.txt) | ESP8266 Arduino Core 3.1.2, Firmware, Windows-Setup und Tests |
-| [Einzelsetup](Quellcode/Einzelsetup/) und [Ordner-Setup](Quellcode/Setup/) | Go-Quellen beider Windows-Programme |
-| [Firmware-Prüfung](Dokumentation/Firmware-Pruefung.txt), [Setup-Tests](Quellcode/Einzelsetup-Test.txt) und [SHA-256](SHA256.txt) | Nachbau, Testprotokoll und Dateivergleich |
+## Vorschau und Entwicklung
 
-Für das **alternative** Programm `CM_Setup.exe`, den Selbstbau des Einzelsetups und eine manuelle Wiederherstellung wird die separate Datei `tools/esptool.exe` benötigt. [Herkunft und Prüfsumme](tools/Herkunft.txt) führen zur passenden Windows-Version von Espressif. Das fertige Einzelsetup enthält bereits das Werkzeug.
+Zum Ausprobieren das Projekt entpacken und [Vorschau.html](Vorschau.html) lokal im Browser öffnen. Die Simulation steuert kein Gerät und ruft GitHub nicht auf.
 
-Firmware und Installer wurden reproduzierbar gebaut. Die Tests simulieren Hardware und serielle Übertragungen. Die Prüfung am tatsächlichen Windows-PC, am Motor und an der eigenen IR-Box steht für diesen Stand aus.
+- [Änderungen](Aenderungen.txt), [Startanleitung](00-Start.txt), [Firmware](Quellcode/CM_StepControl/), [Windows-Setup](Quellcode/Einzelsetup/) und [Bauanleitung](Quellcode/Bauen.txt)
+- [Prüfbericht](Pruefbericht.txt), [Setup-Tests](Quellcode/Einzelsetup-Test.txt), [Protokolle](Quellcode/Pruefprotokolle/), [SHA-256](SHA256.txt) und [esptool für den Selbstbau](tools/Herkunft.txt)
+- [Mechanik](Mechanik/) mit Halter und Riemenscheiben für den 28BYJ-48
 
-Projekt und Software © 2026 C. Mihalik. Für Bestandteile Dritter gelten die jeweils beigefügten Lizenztexte und Herkunftshinweise in [Quellcode](Quellcode/) und [tools](tools/).
+**Historischer Stand** · Die Unterlagen unter `Dokumentation/`, das frühere `CM_Setup.exe`, `Quellcode/Setup/`, die alten Demo-Skripte, Tests im LOG-Format und die Dateien mit 1.4.0 im Namen gehören zur [Version 1.4.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45). Verwende für 1.9.0 die Downloads und Anschlussbelegung oben.
+
+Projekt und Software © 2026 C. Mihalik. Für Bestandteile Dritter gelten die jeweiligen Lizenztexte und Herkunftshinweise in [Quellcode](Quellcode/) und [tools](tools/).

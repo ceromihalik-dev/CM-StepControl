@@ -1,0 +1,4 @@
+ESP8266 simulation at 80000000 Hz
+PASS 44 keys, unique codes, carrier timing, decoded frames, simulated interrupts and D7 untouched
+ESP8266 simulation at 160000000 Hz
+PASS 44 keys, unique codes, carrier timing, decoded frames, simulated interrupts and D7 untouched

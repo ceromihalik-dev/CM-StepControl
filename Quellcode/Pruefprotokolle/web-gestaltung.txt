@@ -1,0 +1,3 @@
+PASS 6 viewports, motor buttons and stop do not overlap
+PASS 36 speed positions and thumb alignment by touch
+PASS blade movement follows both directions around fixed hub, stops with motor

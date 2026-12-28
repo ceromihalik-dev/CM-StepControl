@@ -1,0 +1,4 @@
+PASS author, icons, explicit clock and initial light state
+PASS smartphone schedule settings, invalid input, weekdays and 320/360/390px screens
+PASS browser closed, scheduled start of LED and motor, independent end times
+PASS OTA form only shown within 5-minute physical unlock while stopped

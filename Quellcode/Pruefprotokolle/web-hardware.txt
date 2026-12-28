@@ -1,0 +1,7 @@
+PASS preview driver selection, wiring, layout across 5 widths, LED 1/100/42 %, off and on with value retained
+PASS preview stop during motion, LED changes preserve motor plan, profile change disables motor plan
+PASS preview ULN2003 selection, reboot gate both ways, IR only, 1..8 motor rpm, 5.4 rpm schedule and 90 degrees = 1024 half-steps
+PASS Page.h + simulated CM controller driver selection, wiring, layout across 5 widths, LED 1/100/42 %, off and on with value retained
+PASS Page.h + simulated CM controller stop during motion, LED changes preserve motor plan, profile change disables motor plan
+PASS factory reset, D7 prompt, explicit profile choice required, motor remains stopped after confirmation
+PASS Page.h + simulated CM controller ULN2003 selection, reboot gate both ways, IR only, 1..8 motor rpm, 5.4 rpm schedule and 90 degrees = 1024 half-steps

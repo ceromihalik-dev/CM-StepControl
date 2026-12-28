@@ -2,7 +2,7 @@ from pathlib import Path
 from chrome import run,sync_playwright
 from playwright.sync_api import expect
 base=Path(__file__).resolve().parent
-preview=base.parent/'Weihnachtspyramide-Vorschau.html'
+preview=base.parent/'Vorschau.html'
 if not preview.is_file():preview=base.parent.parent/preview.name
 with sync_playwright() as pw:
  b=run(pw)
@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  p.set_default_timeout(3900)
  errs=[];p.on('pageerror',lambda e: errs.append(str(e)))
  p.goto(preview.as_uri())
+ p.locator('#tabMotor').tap()
  expect(p.locator('#mode')).to_have_text('Bereit')
  for w,h in [(320,568),(360,640),(375,667),(390,844),(412,920),(1280,800)]:
   p.set_viewport_size(dict(width=w,height=h));p.wait_for_timeout(60)
@@ -20,12 +21,12 @@ with sync_playwright() as pw:
  print('PASS 6 viewports, motor buttons and stop do not overlap')
  p.set_viewport_size(dict(width=390,height=844))
  r=p.locator('#rpm').bounding_box()
- for v in range(1,9):
-  x=round(r['x']+14+(r['width']-28)*(v-1)/7)
+ for v in range(25,201,5):
+  x=round(r['x']+14+(r['width']-28)*(v-25)/175)
   p.touchscreen.tap(x,int(r['y']+r['height']/2))
-  expect(p.locator('#num')).to_have_text(str(v));ball=p.locator('.ball').bounding_box()
+  expect(p.locator('#num')).to_have_text(f'{v/100:.2f}'.replace('.',','));ball=p.locator('#controller .ball').bounding_box()
   assert abs(ball['x']+14-x)<1.5
- print('PASS 8 speed positions and thumb alignment by touch')
+ print('PASS 36 speed positions and thumb alignment by touch')
  p.locator('#endless').tap()
  for button,sign in [('left',-1),('right',1)]:
   p.locator('#'+button).tap()

@@ -7,18 +7,22 @@
 #include <flash_hal.h>
 #include "Config.h"
 #include "Program.h"
+#include "DriverProfile.h"
 
 struct Settings {
   char apkey[64], ssid[33], psk[64];
   bool sta, freeRun, restart, armed;
   int8_t dir;
-  uint8_t rpm;
+  uint8_t wheel100;
   uint16_t deg;
   char apname[33];
   bool openAP, openControls;
   uint8_t irProfile;
   uint32_t irCodes[48];
   Program plan=defaultProgram();
+  uint8_t sceneI=65,sceneC=80;
+  uint8_t driver=DriverProfile::WatterottV2,ledPct=25;
+  bool ledOn=true,configured=false;
 };
 
 inline Settings defaultSettings() {
@@ -27,12 +31,13 @@ inline Settings defaultSettings() {
   Settings s{};
   memcpy(s.apkey, KENNWORT, sizeof(KENNWORT));
   memcpy(s.apname, NETZ, sizeof(NETZ));
-  s.dir=1; s.rpm=3; s.deg=90;
+  s.dir=1; s.wheel100=PyramidSpeed::initial; s.deg=90;
   return s;
 }
 
-// ESP8266 Arduino 3.1.2, eagle.flash.4m2m.ld. Die letzten 8 KiB des
+// ESP8266 Arduino 3.1.2, eagle.flash.4m2m.ld. Die letzten 12 KiB des
 // unbenutzten FS-Bereichs sind exklusiv für CM StepControl reserviert.
+// Installationsprofil 0x3F7000..0x3F7FFF, danach
 // Slot A 0x3F8000..0x3F8FFF, Slot B 0x3F9000..0x3F9FFF (1016 und 1017).
 // Kein SPIFFS/LittleFS mounten oder hochladen. EEPROM, RF und SDK bleiben
 // unangetastet. Die CRC prüft zufällige Bitfehler. Kennwörter stehen im Flash.
@@ -40,17 +45,19 @@ class SettingsStore {
   static constexpr uint32_t base=0x3F8000u, sector=4096u;
   static constexpr uint32_t magic=0x434d5331u, sealed=0x5ca0c33cu;
   // Die ersten 176 Byte liegen auch in Version 1.1.0 genau so im Flash.
+  // Ab Version 5 enthalten die beiden ehemaligen Motorstufen die Hauptwellen-
+  // Drehzahl in Hundertstel U/min. Die Positionen im Record bleiben erhalten.
   struct Prefix {
     uint32_t id, seq;
     char apkey[64], ssid[33], psk[64];
-    uint8_t flags, right, rpm;
+    uint8_t flags, right, wheel100;
     uint16_t deg, version;
   };
   struct Tail { uint32_t check, commit, retired; };
   // Ab Version 3. Keine compilerabhängige bool-Darstellung im Flash.
   struct SavedPlan {
     uint16_t motorStart,motorStop,lightStart,lightStop;
-    uint8_t motorDays,lightDays,enabled,rpm,right,color,reserved[2];
+    uint8_t motorDays,lightDays,enabled,wheel100,right,color,reserved[2];
   };
   struct Record {
     Prefix p;
@@ -68,7 +75,7 @@ class SettingsStore {
   enum State : uint8_t { Blank, Broken, Old, Active };
   int8_t current=-1;
   uint32_t sequence=0;
-  uint16_t version=3;
+  uint16_t version=6;
   bool writable=false, healthy=false, cleanSecond=false;
   // Lesepuffer auch zum Schreiben und Vergleichen verwenden. Dadurch wächst
   // der kleine ESP8266-Stack beim Aufruf aus dem HTTP-Handler nicht um 864 B.
@@ -114,13 +121,15 @@ class SettingsStore {
   static bool valid(const Settings& s) {
     size_t a=strnlen(s.apkey,sizeof(s.apkey));
     size_t n=strnlen(s.ssid,sizeof(s.ssid)), p=strnlen(s.psk,sizeof(s.psk));
+    if(!DriverProfile::valid(s.driver) || !s.ledPct || s.ledPct>100)return false;
+    if(s.sceneI>100 || s.sceneC>100)return false;
     if(a<8 || a>63 || n>32 || p>63 || (s.sta && (!n || p<8))) return false;
     if(!validName(s.apname) || (s.openControls && !s.openAP) || s.irProfile>2) return false;
     for(size_t i=0;i<a;++i) {
       uint8_t ch=s.apkey[i];
       if(ch<32 || ch>126) return false;
     }
-    return (s.dir==1 || s.dir==-1) && s.rpm>=1 && s.rpm<=8 && s.deg<=3600 &&
+    return (s.dir==1 || s.dir==-1) && PyramidSpeed::valid(s.wheel100) && s.deg<=3600 &&
       (!s.armed || s.restart) && (!s.restart || s.freeRun) && validProgram(s.plan);
   }
   static void unpack(const Record& r,Settings& s) {
@@ -131,18 +140,30 @@ class SettingsStore {
     memcpy(s.psk,p.psk,sizeof(s.psk));
     s.sta=p.flags&1; s.freeRun=p.flags&2;
     s.restart=p.flags&4; s.armed=p.flags&8;
-    s.dir=p.right ? 1 : -1; s.rpm=p.rpm; s.deg=p.deg;
+    s.dir=p.right ? 1 : -1; s.wheel100=p.version<5 ? PyramidSpeed::fromMotor(p.wheel100) : p.wheel100; s.deg=p.deg;
     if(p.version>=2) {
       s.openAP=p.flags&16; s.openControls=p.flags&32;
       memcpy(s.apname,r.apname,sizeof(s.apname));
       s.irProfile=r.irProfile;
       memcpy(s.irCodes,r.irCodes,sizeof(s.irCodes));
     }
-    if(p.version==3) {
+    // Reservierte Bytes vor irCodes sind in älteren Versionen null.
+    // 1..101 entspricht 0..100 %. Das Datensatzformat bleibt unverändert.
+    if(p.version>=4 && r.reserved[0] && r.reserved[1]) {
+      s.sceneI=r.reserved[0]-1; s.sceneC=r.reserved[1]-1;
+    }
+    // Format 6 nutzt genau die zwei bisher ungenutzten Planbytes.
+    if(p.version>=6){
+      s.driver=r.plan.reserved[0]&3;
+      s.ledOn=r.plan.reserved[0]&4;
+      s.configured=r.plan.reserved[0]&8;
+      s.ledPct=r.plan.reserved[1];
+    }
+    if(p.version>=3) {
       const auto& t=r.plan;
       s.plan.motor=TimeWindow{t.motorStart,t.motorStop,t.motorDays,bool(t.enabled&1)};
       s.plan.light=TimeWindow{t.lightStart,t.lightStop,t.lightDays,bool(t.enabled&2)};
-      s.plan.rpm=t.rpm; s.plan.dir=t.right ? 1 : -1; s.plan.color=t.color;
+      s.plan.wheel100=p.version<5 ? PyramidSpeed::fromMotor(t.wheel100) : t.wheel100; s.plan.dir=t.right ? 1 : -1; s.plan.color=t.color;
     }
   }
   static State classify(const Record& r) {
@@ -152,23 +173,24 @@ class SettingsStore {
       for(size_t i=0;i<sizeof(r);++i) if(bytes[i]!=0xff) return Broken;
       return Blank;
     }
-    if(p.version<1 || p.version>3) return Broken;
+    if(p.version<1 || p.version>6) return Broken;
     const bool old=p.version==1;
     const Tail end=tail(r);
     if(end.commit!=sealed || p.right>1 || (p.flags&(old?0xf0:0xc0)) ||
        end.check!=crc32(&r,tailAt(p.version))) return Broken;
-    if(p.version==3 && (r.plan.enabled>3 || r.plan.right>1 ||
-        r.plan.reserved[0] || r.plan.reserved[1])) return Broken;
+    if(p.version>=3 && (r.plan.enabled>3 || r.plan.right>1 ||
+        (p.version<6 ? (r.plan.reserved[0] || r.plan.reserved[1]) : (r.plan.reserved[0]&0xf0)))) return Broken;
     Settings s{};
     unpack(r,s);
     if(!valid(s)) return Broken;
     return end.retired==openMark ? Active : Old;
   }
   static bool same(const Settings& a,const Settings& b) {
-    return a.sta==b.sta && a.freeRun==b.freeRun && a.restart==b.restart &&
-      a.armed==b.armed && a.dir==b.dir && a.rpm==b.rpm && a.deg==b.deg &&
+    return a.driver==b.driver && a.ledOn==b.ledOn && a.ledPct==b.ledPct && a.configured==b.configured &&
+      a.sta==b.sta && a.freeRun==b.freeRun && a.restart==b.restart &&
+      a.armed==b.armed && a.dir==b.dir && a.wheel100==b.wheel100 && a.deg==b.deg &&
       a.openAP==b.openAP && a.openControls==b.openControls && a.irProfile==b.irProfile &&
-      sameProgram(a.plan,b.plan) &&
+      a.sceneI==b.sceneI && a.sceneC==b.sceneC && sameProgram(a.plan,b.plan) &&
       !memcmp(a.irCodes,b.irCodes,sizeof(a.irCodes)) && !strcmp(a.apname,b.apname) &&
       !strcmp(a.apkey,b.apkey) && !strcmp(a.ssid,b.ssid) && !strcmp(a.psk,b.psk);
   }
@@ -184,11 +206,11 @@ public:
   Settings cfg=defaultSettings();
 
   // Nur die erste Übernahme eines intakten 1.1.0-Datensatzes schreibt beim
-  // Laden. Datensätze von 1.2.0 bis 1.3.1 werden beim ersten Speichern
+  // Laden. Datensätze von 1.2.0 bis 1.7.0 werden beim ersten Speichern
   // umgestellt. Ein älterer Startauftrag wird beim Laden nie ausgeführt.
   bool load() {
     cfg=defaultSettings(); current=-1; sequence=0;
-    writable=false; healthy=false; cleanSecond=false; version=3;
+    writable=false; healthy=false; cleanSecond=false; version=6;
     if(!layoutOK() || !read(0,buf[0]) || !read(1,buf[1])) return false;
     writable=true;
     const State st[2]={classify(buf[0]),classify(buf[1])};
@@ -207,13 +229,19 @@ public:
     healthy=st[current]==Active &&
       ((st[peer]==Blank && sequence==1) ||
        (st[peer]==Old && tail(buf[peer]).retired==0 && buf[peer].p.seq+1u==sequence));
+    // Bis 1.4.0 waren die Ausgänge für einen anderen Treiber belegt.
+    // Zeiten und Zugangsdaten übernehmen, Betriebsfreigaben neu einholen.
+    if(version<4) {
+      cfg.armed=cfg.restart=cfg.freeRun=false;
+      cfg.plan.motor.enabled=cfg.plan.light.enabled=false;
+      cfg.openAP=cfg.openControls=false;
+    }
     if(!healthy) {
       cfg.armed=false;
       cfg.openAP=cfg.openControls=false;
       cfg.plan.motor.enabled=cfg.plan.light.enabled=false;
       return false;
     }
-    if(version<3)cfg.armed=false;
     if(version==1)return save(cfg);
     return true;
   }
@@ -222,7 +250,7 @@ public:
   // Nur bei Bedienereignissen oder am Fahrtende schreiben, nicht pro Schritt.
   bool save(const Settings& s) {
     if(!writable || !valid(s)) return false;
-    if(healthy && version==3 && same(s,cfg)) return true;
+    if(healthy && version==6 && same(s,cfg)) return true;
     healthy=false;
     Record& r=buf[0]; Record& check=buf[1];
     memset(&r,0,sizeof(r));
@@ -231,13 +259,14 @@ public:
     strcpy(p.apkey,s.apkey); strcpy(p.ssid,s.ssid); strcpy(p.psk,s.psk);
     p.flags=(s.sta?1:0)|(s.freeRun?2:0)|(s.restart?4:0)|(s.armed?8:0)|
             (s.openAP?16:0)|(s.openControls?32:0);
-    p.right=s.dir>0; p.rpm=s.rpm; p.deg=s.deg; p.version=3;
+    p.right=s.dir>0; p.wheel100=s.wheel100; p.deg=s.deg; p.version=6;
     strcpy(r.apname,s.apname); r.irProfile=s.irProfile;
+    r.reserved[0]=s.sceneI+1; r.reserved[1]=s.sceneC+1;
     memcpy(r.irCodes,s.irCodes,sizeof(r.irCodes));
     const Program& t=s.plan;
     r.plan=SavedPlan{t.motor.start,t.motor.stop,t.light.start,t.light.stop,
       t.motor.days,t.light.days,uint8_t((t.motor.enabled?1:0)|(t.light.enabled?2:0)),
-      t.rpm,uint8_t(t.dir>0),t.color,{0,0}};
+      t.wheel100,uint8_t(t.dir>0),t.color,{uint8_t(s.driver|(s.ledOn?4:0)|(s.configured?8:0)),s.ledPct}};
     r.end.check=crc32(&r,offsetof(Record,end));
     r.end.commit=sealed; r.end.retired=openMark;
     if(current>=0 && !retire(current,version)) return false;
@@ -252,11 +281,11 @@ public:
        check.end.commit!=openMark || check.end.retired!=openMark) return false;
     if(!ESP.flashWrite(at+pre,&r.end.commit,4) || !read(target,check) ||
        memcmp(&check,&r,sizeof(r))!=0) {
-      retire(target,3);
+      retire(target,6);
       return false;
     }
     unpack(r,cfg);
-    sequence=p.seq; current=target; healthy=true; version=3;
+    sequence=p.seq; current=target; healthy=true; version=6;
     return true;
   }
 };

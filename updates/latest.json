@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "version": "1.9.0",
+  "target": "CM-StepControl-ESP8266-4M-D7",
+  "notes": "Neu unter WLAN und im Windows-Setup ist die Suche nach Updates auf GitHub. Downloads werden vor der Installation geprüft. Die lokale CMU-Auswahl bleibt verfügbar. Bei älteren Versionen ohne Treiberprofil nach dem Update den passenden Treiber auswählen.",
+  "cmu": {
+    "file": "CM-StepControl-1.9.0.cmu",
+    "size": 515088,
+    "sha256": "9bbc1bbe8e1b583ee56901e5ee0e61250f2496018dacad92373172050330766f"
+  },
+  "setup": {
+    "file": "CM-StepControl-1.9.0-Setup.exe",
+    "size": 14724608,
+    "sha256": "87412fe31ced05d21311a01a97e0207994d4cedc0fd2df4bdfbb56e800b050c0"
+  }
+}

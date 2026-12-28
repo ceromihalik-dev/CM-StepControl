@@ -1,0 +1,29 @@
+PASS boot, stale/invalid requests, host and control header
+PASS TMC2209 ENN, 45 ms preload, 800 STEP edges for 90 deg in both directions, release, no double start
+PASS monotonic 0.25..2.00..0.25 pyramid rpm ramps with changing speed requests
+PASS 40 angle/speed combinations
+PASS 0.25..2.00 pyramid rpm in both directions, 10 minutes each, 96 short pulses rejected, 16 physical stops via ISR during blocked loop
+PASS 1.25 pyramid rpm after 3450 ms, single timer sample ignored, raw start lockout, countdown stop, micros rollover and interrupted sampling
+PASS supervised run, manual stop, heartbeat loss, timer wraparound and power on
+PASS independent continuous operation, no periodic writes, speed restore, countdown, disarming
+PASS interrupted relative angle, completed angle, countdown cancelled, reset causes
+PASS STA, fallback, idle AP close, LAN login gate, cold boot offline, physical stop and reset
+PASS corrupted flash blocks restart, deliberate recovery through Stop
+PASS open with/without web login, protected setup, no guest reconfiguration, saved Unicode SSID
+PASS all 44 keys while running, D7 reserved, manual code, reset single key and validation
+PASS update locked outside physical window, during motion, at untrusted address, without X-Step, after five minutes and with active schedules
+PASS Monday autonomous motor and light, delayed color after IR toggle, independent stop times, manual settings preserved, no periodic writes
+PASS weekday filter, unknown IR state after reboot, manual IR toggle, physical stop, no missed starts, manual operation independent
+PASS overnight from day of start, guest restrictions and reset
+PASS Europe/Berlin spring gap ends timed run, repeated autumn hour triggers exactly once
+PASS 101 PWM levels both channels, FULL_ON/OFF, invalid/API header, presets and startup
+PASS running motor, no extra flash writes, independent stop, absent board, retry, lost configuration
+PASS mandatory profile, input limits, guest lockout, motor interlock, persistence, LED off during upload, factory reset
+PASS both TMC USB profile markers, no reapplication, corrupt or unconfirmed marker, preserved password, no restart
+PASS 1.7.0 V5 to V6, retained Wi-Fi, manual speed, light presets and IR, no old autonomous start
+PASS 100 active-low dim levels, all five states, millis wrap, motor plus light, no periodic writes, PCA failure
+PASS ULN2003 IN1..4 on D1/D2/D5/D6, 4096 half steps each way, no I2C, D8 IR, full release
+PASS 72 ULN positioning runs of 90 degrees at all 36 speeds in both directions
+PASS 36 ULN speeds 1.00..8.00 rpm, IR commands during run, physical stop, heartbeat loss
+PASS high-impedance transition in both directions, no movement before restart, optional PCA absent is normal
+PASS first ULN selection via Web, power cycle, factory reset leaves all four outputs idle

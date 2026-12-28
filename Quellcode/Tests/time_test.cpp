@@ -34,13 +34,13 @@ int main(){
  req("op=lamp&light=0");assert(!lightMarks);
  clockTo(utc(2026,12,28,14,59,58)); // Montag, UTC+1
  int writes=ESP.writes;elapse(1999);assert(!motor.active&&!lightMarks);
- elapse(200);assert(motor.active&&motor.dir==-1&&motor.speed==5&&motor.freeRun&&!motor.total&&autoRun);
+ elapse(200);assert(motor.active&&motor.dir==-1&&motor.speed==125&&motor.freeRun&&!motor.total&&autoRun);
  assert(lightMarks>0&&lightState==1);uint32_t toggled=lightMarks;elapse(500);assert(lightMarks>toggled&&pendingColor==255);
  uint32_t colored=lightMarks;elapse(30000);assert(colored==lightMarks&&motor.active);
  req("op=speed&rpm=6",409);
  elapse(30000);assert(lightState==0&&lightMarks>colored&&motor.active);
- elapse(60000);assert(!motor.active&&!autoRun&&ESP.writes==writes&&!signals);
- assert(store.cfg.rpm==2&&store.cfg.dir==1&&motor.speed==2);
+ elapse(60000);assert(!motor.active&&!autoRun&&ESP.writes==writes&&signals==Step::disableMask);
+ assert(store.cfg.wheel100==50&&store.cfg.dir==1&&motor.speed==50);
  puts("PASS Monday autonomous motor and light, delayed color after IR toggle, independent stop times, manual settings preserved, no periodic writes");
  reboot(0);assert(lightState==-1);
  uint32_t before=lightMarks;

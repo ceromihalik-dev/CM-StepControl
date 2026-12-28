@@ -1,0 +1,9 @@
+PASS HTTP without Web Crypto, SHA-256 reference vector, no automatic GitHub access
+PASS equal and older versions, unavailable, offline, redirect blocked, malformed and oversized JSON
+PASS strict schema, target, version, note limit, host/path binding, size and digest format
+PASS numeric version ordering, escaped release notes, size, outer SHA-256, inner SHA-256 and embedded firmware version
+PASS exact offline CMU download, HTTPS options, 4 viewport widths and no installation without physical unlock
+PASS cancellation, expiration, explicit physical unlock and exact verified bytes posted to the simulated OTA endpoint
+PASS manual CMU upload remains available without GitHub
+PASS open guest access cannot use the GitHub or installation controls
+PASS offline preview simulates the check without network traffic, download or upload

@@ -15,7 +15,7 @@ def mock(r):
  global T
  req=r.request
  if req.url=='http://192.168.4.1/':
-  r.fulfill(body=source,status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"})
+  r.fulfill(body=source,status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':"default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"})
  elif req.url.startswith('http://192.168.4.1/ir'):
   if req.method=='POST':assert req.headers.get('x-step')=='1'
   a='ir=1&'+req.post_data if req.method=='POST' else 'ir=0&'+req.url.split('?')[1]
@@ -54,19 +54,21 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
   rect=page.locator('#stop').bounding_box();print('width',w, 'Stopp bottom',rect['y']+rect['height'])
   assert rect['y']+rect['height']<h
-  page.screenshot(path='screen'+str(w)+'.png')
+  assert page.locator('#wheel').is_visible()
+  assert page.locator('#wheel').inner_text()=='Motor ≈ 4,00 U/min'
+  page.screenshot(path='screen' +str(w)+'.png')
  print('PASS initial state and phone sizes')
  page.locator('#degrees').fill('3601')
  assert page.locator('#left').is_disabled()
  page.locator('#degrees').fill('10')
  tap('right');chk('Rechtslauf');chk('Fahrt beendet')
- assert calls[-1][1]['done']==114
+ assert calls[-1][1]['done']==89
  print('PASS input and completion')
  tap('endless');tap('left');chk('Linkslauf')
  assert page.locator('#right').is_disabled()
- page.locator('#rpm').evaluate("e=>{e.value=7;e.dispatchEvent(new Event('input'))}")
+ page.locator('#rpm').evaluate("e=>{e.value=1.70;e.dispatchEvent(new Event('input'))}")
  page.wait_for_timeout(1100)
- assert calls[-1][1]['rpm']==7
+ assert calls[-1][1]['wheel100']==170
  page.screenshot(path='moving.png')
  tap('tabLed')
  page.locator('[data-ir="4"]').tap()
@@ -99,16 +101,16 @@ with sync_playwright() as p:
  page.wait_for_timeout(1950)
  page.reload();chk('Linkslauf')
  assert page.locator('#free').is_checked()
- page.locator('#rpm').evaluate("e=>{e.value=5;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}")
+ page.locator('#rpm').evaluate("e=>{e.value=1.15;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}")
  page.wait_for_timeout(600)
- assert calls[-1][1]['rpm']==5
+ assert calls[-1][1]['wheel100']==115
  print('PASS autonomous run, page closed and re-opened, persisted speed')
  lib.reboot(0)
  page.reload()
  expect(page.locator('#mode')).to_contain_text('Start in')
  page.screenshot(path='countdown.png')
  lib.elapse(10500);chk('Linkslauf')
- assert calls[-1][1]['rpm']==5
+ assert calls[-1][1]['wheel100']==115
  tap('stop');chk('Gestoppt')
  assert calls[-1][1]['armed']==0
  lib.reboot(0);page.reload();chk('Bereit')
@@ -123,12 +125,14 @@ with sync_playwright() as p:
  tap('irEdit')
  page.locator('[data-ir="4"]').tap()
  expect(page.locator('#irCode')).to_have_value('00FF1AE5')
- tap('irListen')
- page.wait_for_timeout(180)
- lib.irInput(0x10EF27D8)
+ assert not page.locator('#irListen').count()
+ page.locator('#irCode').fill('01234567')
+ tap('irSave')
+ expect(page.locator('#irMsg')).to_contain_text('Ungültiger NEC-Code')
+ page.locator('#irCode').fill('10EF27D8')
  expect(page.locator('#irCode')).to_have_value('10EF27D8')
  page.wait_for_timeout(140)
- page.screenshot(path='learn.png',full_page=True)
+ page.screenshot(path='nec-code.png',full_page=True)
  tap('irSave')
  expect(page.locator('#irMsg')).to_contain_text('gespeichert')
  tap('irEdit')
@@ -142,7 +146,7 @@ with sync_playwright() as p:
  tap('irReset')
  expect(page.locator('#irCode')).to_have_value('00FF1AE5')
  tap('irEdit')
- print('PASS learning, save, send and reset override from mobile browser')
+ print('PASS manual NEC validation, save, send and reset override from mobile browser')
  tap('tabWifi')
  page.locator('#apkey').fill('MotorTest#77')
  page.locator('#apkey2').fill('mismatch')
@@ -151,7 +155,7 @@ with sync_playwright() as p:
  tap('sta');page.locator('#ssid').fill('Werkstatt 2,4 GHz')
  page.locator('#psk').fill('DemoWifi777')
  page.screenshot(path='wlan.png',full_page=True)
- tap('saveWifi');expect(page.locator('#wifiMsg')).to_contain_text('gespeichert')
+ tap('saveWifi');expect(page.locator('#wifiMsg')).to_contain_text('Einstellungen gespeichert.')
  assert page.locator('#apkey').input_value()=='' and not page.locator('#psk').input_value()
  assert 'DemoWifi777' not in str(calls[-1][1]) and 'MotorTest' not in str(calls[-1][1])
  lib.elapse(1600);lib.elapse(21000)
@@ -171,6 +175,10 @@ with sync_playwright() as p:
  page.wait_for_timeout(3000)
  assert calls[-1][1]['public']==1 and not calls[-1][1]['setup'] and calls[-1][1]['open']==1
  assert not page.locator('#apname').is_visible()
+ tap('tabSettings')
+ expect(page.locator('#ledOn')).to_be_disabled()
+ expect(page.locator('[name=driver]').first).to_be_disabled()
+ expect(page.locator('#saveHardware')).to_be_disabled()
  tap('tabMotor')
  assert page.locator('#restart').is_disabled()
  tap('right');chk('Rechtslauf')

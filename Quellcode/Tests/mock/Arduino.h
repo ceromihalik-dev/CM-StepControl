@@ -10,11 +10,20 @@
 #define PSTR(x) x
 #define F(x) x
 using String=std::string;
-constexpr int D1=5, D2=4,D5=14,D6=12,LOW=0,OUTPUT=1,TIM_DIV16=16,TIM_EDGE=1,TIM_SINGLE=0,DIGEST_AUTH=1,INPUT_PULLUP=2,HIGH=1,LED_BUILTIN=2,REASON_DEFAULT_RST=0,HTTP_GET=1,HTTP_POST=2;
-uint32_t signals=0,lightMarks=0;
+constexpr int D0=16,D4=2,D1=5, D2=4,D5=14,D6=12,INPUT=0,LOW=0,OUTPUT=1,TIM_DIV16=16,TIM_EDGE=1,TIM_SINGLE=0,DIGEST_AUTH=1,INPUT_PULLUP=2,HIGH=1,LED_BUILTIN=2,REASON_DEFAULT_RST=0,HTTP_GET=1,HTTP_POST=2;
+bool fourWireMock=false;
+uint32_t signals=0,lightMarks=0, edges=0;
+int pinModes[17]{};int oeLevel=-1, d4Level=-1;
 struct Port{
  bool set;
- void operator=(uint32_t mask){if(set&&(mask&(1u<<15))) ++lightMarks; if(set) signals|=mask;else signals&=~mask;}
+ void operator=(uint32_t mask){
+   if(set&&(mask&(1u<<15))) ++lightMarks;
+   if(!fourWireMock && set && (mask&(1u<<D1))){
+     assert(!(signals&((1u<<D1)|(1u<<D5))));
+     ++edges;
+   }
+   if(set) signals|=mask;else signals&=~mask;
+ }
 }GPOS{true},GPOC{false};
 uint64_t clockUs=0,nextDue=0;
 uint32_t micros(){return clockUs;}
@@ -27,8 +36,16 @@ void timer1_attachInterrupt(void (*)()){}
 void timer1_enable(int,int,int){}
 void delay(int){}
 void yield(){}
-void digitalWrite(int,int){}
-void pinMode(int,int){}
+void digitalWrite(int p,int value){
+ if(p==D0)oeLevel=value;
+ if(p==D4)d4Level=value;
+ if(p==D5 || p==D1 || p==D2 || p==D6){
+    if(value)GPOS=1u<<p;else GPOC=1u<<p;
+ }
+}
+void pinMode(int p,int mode){if(p==D5 && mode==OUTPUT)fourWireMock=!(signals&(1U<<D5));
+ if(p==D5 && mode==INPUT)fourWireMock=false;
+ pinModes[p]=mode;}
 uint32_t os_random(){return 31337;}
 namespace esp8266{struct InterruptLock{InterruptLock(){};};}
 struct {void begin(int){} void println(const char*){}} Serial;
@@ -50,7 +67,7 @@ struct ESP8266WebServer{
  ESP8266WebServer& client(){return *this;}
  IPAddress localIP(){return home?IPAddress(192,168,178,42):IPAddress(192,168,4,1);}
  IPAddress remoteIP(){return home?IPAddress(192,168,178,71):IPAddress(192,168,4,2);}
- bool authenticate(const char* u,const char*){return auth&&String(u)=="cm";}
+ bool authenticate(const char* u,const char*){return auth&&String(u)=="admin";}
  void requestAuthentication(int,const char*,const char*){status=401;}
 
  ESP8266WebServer(int){}

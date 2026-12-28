@@ -1,0 +1,7 @@
+PASS direct access, password rotation and peer checks
+PASS association timeout, 60s retries, mDNS, AP idle window, physical reopen
+PASS station loss, fallback and switching back to direct only
+PASS direct setup, AP collisions for /23, /24 and /25, new configuration
+PASS millisecond wrap and mDNS retry
+PASS AP failure retry and invalid configuration defaults
+PASS custom SSID, open wireless, password preservation, fallback, protected setup, UTF-8 suffix, guardrails

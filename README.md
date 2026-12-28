@@ -2,6 +2,8 @@
 
 **Version 1.10.3** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Beide TMC2209-Profile haben ein frei einstellbares Motorlimit und eine konfigurierbare Riemenübersetzung.
 
+**[Komplettpaket 1.10.3 als ZIP herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.3-Komplettpaket.zip)** · 26,4 MB mit Setup, Web-Update, Anleitung, Anschlussplänen, Quellcode und Prüfprotokollen. Für das Update am NodeMCU die enthaltene CMU auswählen.
+
 [Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.3-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.3.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.10.3-Kurzanleitung.pdf)
 
 ## Update über die Weboberfläche

@@ -123,7 +123,9 @@ Die Versionsdatei wird ohne BOM im UTF-8-Format geschrieben. Die beiden
 SHA-256-Werte beziehen sich jeweils auf die vollständige Download-Datei.
 Änderungshinweis auf höchstens 500 druckbare Zeichen beschränken.
 Vor dem Veröffentlichen SHA256.txt für alle versionierten Dateien außer
-SHA256.txt erneuern. BIN, CMU, Setup und updates/latest.json im selben
+SHA256.txt erneuern. Das Komplettpaket nach AGENTS.md erstellen.
+python3 -B Quellcode/check_package.py aus dem Projektstamm ausfuehren.
+ZIP, BIN, CMU, Setup und updates/latest.json im selben
 Commit auf main bereitstellen. Bereits veröffentlichte Versionsnummern
 und ihre Dateinamen nicht wiederverwenden.
 

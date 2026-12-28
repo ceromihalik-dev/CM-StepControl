@@ -145,3 +145,37 @@ func TestBuiltSetupDownload(t *testing.T) {
 		t.Fatal("installer mismatch", err)
 	}
 }
+
+// Für die Browserprüfung kann die echte HTML-Kopie separat im lokalen
+// Testordner geöffnet werden. Kein Browserstart durch den Test selbst.
+func TestBuiltSetupPlans(t *testing.T) {
+	file := os.Getenv("CM_STEP_TEST_SETUP")
+	if file == "" {
+		t.Skip("separate Windows build required")
+	}
+	exe, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	html, err := os.ReadFile("../../Anschlussplaene.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := fmt.Sprintf("%x", sha256.Sum256(html))
+	if !bytes.Contains(exe, []byte(digest)) || !bytes.Contains(exe, html) {
+		t.Fatal("missing embedded HTML or digest")
+	}
+	for _, d := range []driver{unselected, watterott, bigtreetech, uln2003} {
+		if !bytes.Contains(exe, []byte(d.plansFile())) {
+			t.Fatal("missing choice", d)
+		}
+		out, err := preparePlans(t.TempDir(), d, html, digest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := os.ReadFile(out)
+		if err != nil || !bytes.Equal(result, html) {
+			t.Fatal("altered result", d, err)
+		}
+	}
+}

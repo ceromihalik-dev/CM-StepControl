@@ -62,7 +62,7 @@ func (d driver) shortHint() string {
 	case watterott, bigtreetech:
 		return "Vor USB alle externen Module und Leitungen abziehen. Später am PCA9685 SCL mit D7 und SDA mit D6 verbinden. D4 bleibt für die Status-LED frei."
 	default:
-		return "Wähle das Modul nach dem Aufdruck. USB erkennt den Treiber nicht."
+		return "Wähle das Modul nach dem Aufdruck. USB erkennt den Treiber nicht. Unter „Anschlusspläne“ kannst du die drei Profile vergleichen."
 	}
 }
 

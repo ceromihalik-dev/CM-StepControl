@@ -1,1 +1,4 @@
-PASS real CMU verified in the HTTP browser with synthetic release metadata: ['CM-StepControl-1.9.0.cmu', 515088, '9bbc1bbe8e1b583ee56901e5ee0e61250f2496018dacad92373172050330766f']
+https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/updates/latest.json 200
+https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.0.cmu 200
+PASS 1.9.0 browser found 1.10.0, confirmed version and hashes, downloaded all 534992 bytes local GitHub fixture
+PASS explicit confirmation, exact 1.10.0 CMU posted once to simulated 1.9.0 endpoint

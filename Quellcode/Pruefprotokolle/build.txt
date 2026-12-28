@@ -11,7 +11,7 @@ esp8266/hardware/esp8266/3.1.2/tools/elf2bin.py:73: SyntaxWarning: invalid escap
 ║   SEGMENT  BYTES    DESCRIPTION
 ╠══ ICACHE   32768    reserved space for flash instruction cache
 ╚══ IRAM     30003    code in IRAM    
-. Code in flash (default, ICACHE_FLASH_ATTR), used 474596 / 1048576 bytes (45%)
+. Code in flash (default, ICACHE_FLASH_ATTR), used 494500 / 1048576 bytes (47%)
 ║   SEGMENT  BYTES    DESCRIPTION
-╚══ IROM     474596   code in flash   
-4e023feb971e6a63b9c9b84272fdfcbd9d452401513b6d3706f9c9fba0fc14c7  CM_StepControl.ino.bin
+╚══ IROM     494500   code in flash   
+6fe56e9325518812de1a18ea20f9b7b2075502681370ca274530ecad7ba50b1b  CM_StepControl.ino.bin

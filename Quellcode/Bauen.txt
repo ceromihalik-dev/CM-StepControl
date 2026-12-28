@@ -1,10 +1,11 @@
-﻿CM StepControl 1.9.0  |  Nachbau und Tests
+﻿CM StepControl 1.10.0  |  Nachbau und Tests
 
 Aus dem Verzeichnis Quellcode, Arduino CLI 1.6.1 mit ESP8266-Core 3.1.2,
 NodeMCU 1.0, ESP-12E, 4 MB / 2 MB FS, DIO 40 MHz, CPU 80 MHz.
 
+python3 -B embed_plans.py --check
 arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --output-dir build CM_StepControl
-python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.9.0.cmu
+python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.10.0.cmu
 
 Die BIN im Hauptverzeichnis entspricht der kompilierten Datei. Für das
 Einzelsetup die neue BIN als ../CM_StepControl.bin ablegen. Danach mit
@@ -18,7 +19,7 @@ Einstellungsblöcke. Der USB-Import quittiert die Übernahme einmalig.
 Das Web-Update übernimmt ein vorhandenes Profil. Bei alten Daten ohne
 Profil ist in der Bedienoberfläche eine ausdrückliche Auswahl erforderlich.
 Neue CMU-Kennung mit „D7-PROFILES“ hinter dem alten Zielpräfix. Der
-Web-Updater 1.9.0 weist die alte D4-Firmware zurück.
+Web-Updater 1.10.0 weist die alte D4-Firmware zurück.
 
 Hosttests mit Bash, Python 3, g++ (C++17) und OpenSSL-Headern
 
@@ -28,9 +29,9 @@ python3 -B Tests/pyramid.py
 bash storeqa/test.sh
 bash netqa/test.sh
 bash irqa/test.sh
-bash updateqa/test.sh ../CM-StepControl-1.9.0.cmu
+bash updateqa/test.sh ../CM-StepControl-1.10.0.cmu
 
-Die Gegenproben mit 1.4.0, 1.7.0 und 1.8.0 verwenden die unveränderten
+Die Gegenproben mit 1.4.0, 1.7.0, 1.8.0 und 1.9.0 verwenden die unveränderten
 updateqa-Verzeichnisse und Header der jeweiligen früheren Pakete. Das
 optionale zweite Argument bei updateqa/test.sh ist eine abzulehnende
 alte Datei, etwa die CMU aus 1.7.0.
@@ -45,6 +46,7 @@ python3 -B Tests/dauerlauf.py
 python3 -B Tests/zeitplan.py
 python3 -B Tests/gestaltung.py
 python3 -B Tests/github.py
+python3 -B Tests/plans.py
 
 Firmware
 CM_StepControl/CM_StepControl.ino koordiniert Motor, Server, IR und Zeitplan.
@@ -62,14 +64,29 @@ configured und rebootNeeded. wheel100 und plan100 werden im TMC-Profil durch
 100 geteilt, im ULN-Profil durch 25. Die zulässigen Rohwerte reichen von 25
 bis 200 in Fünferschritten. Der Motorwinkel deg ist in Grad angegeben.
 
+Anschlusspläne
+
+Die Quelldatei ../Anschlussplaene.html enthält die gesamte Ansicht. Sie
+verwendet keine externen Bibliotheken. Bei Änderungen zuerst diese Datei
+bearbeiten, dann aus Quellcode die beiden eingebetteten Kopien erzeugen.
+
+python3 -B embed_plans.py
+python3 -B embed_plans.py --check
+
+Die markierten Bereiche STYLE, BODY und SCRIPT in Page.h und Vorschau.html
+werden synchronisiert. Die Profilauswahl in der Ansicht löst keinen API-Aufruf
+aus. Die HTML-Datei wird beim Build direkt ins Windows-Setup eingebettet.
+make_release.py prüft die Weboberfläche in der BIN, beide eingebetteten
+Kopien der Pläne und die vollständige HTML-Datei im Setup.
+
 Update-Dateien für GitHub
 
-Die Version in Firmware, Weboberfläche, Vorschau, Setup und den zugehörigen
+Die Version in Firmware, Weboberfläche, Vorschau, Plänen, Setup und den
 Tests gemeinsam erhöhen. Firmware, CMU und Setup neu bauen. esptool.exe für
 den Selbstbau wie in ../tools/Herkunft.txt beschrieben bereitstellen.
 
-python3 -B make_release.py --version 1.9.0 --notes "Kurzer Hinweis zur Version"
-python3 -B make_release.py --check --version 1.9.0
+python3 -B make_release.py --version 1.10.0 --notes "Kurzer Hinweis zur Version"
+python3 -B make_release.py --check --version 1.10.0
 
 Zum reinen Prüfen der bestehenden Dateien nur den zweiten Befehl ausführen.
 Die Prüfung vergleicht Firmware, CMU, Setup und die exakten Manifestdaten.

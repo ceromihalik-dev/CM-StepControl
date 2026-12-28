@@ -1,4 +1,4 @@
-// CM StepControl 1.9.0, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
+// CM StepControl 1.10.0, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
 // Kein Dateisystem mounten. Drei Sektoren im freien FS-Bereich sind reserviert.
 // NEMA 17 mit TMC2209. D1 STEP, D2 DIR, D5 ENN (extern 4,7 kΩ an 3,3 V).
 // ULN2003 statt TMC: D1/D2/D5/D6 an IN1..IN4. Keine I²C-Initialisierung.
@@ -337,7 +337,7 @@ void state(int code){
   const Program& p=s.plan;
   unsigned left=(waiting&&elapsed<countdownMs)?(countdownMs-elapsed+999)/1000:0;
   snprintf(replyBuffer,sizeof(replyBuffer),
-    "{\"fw\":\"1.9.0\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
+    "{\"fw\":\"1.10.0\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
     "\"free\":%d,\"restart\":%d,\"armed\":%d,\"wait\":%u,\"deg\":%u,\"fault\":%d,"
     "\"lan\":\"%s\",\"sta\":%d,\"ap\":%d,\"direct\":%d,\"ssid\":\"%s\",\"net\":%d,"
     "\"apname\":\"%s\",\"apcurrent\":\"%s\",\"open\":%d,\"public\":%d,\"setup\":%d,\"maintain\":%d,"
@@ -690,9 +690,9 @@ void setup(){
   server.onNotFound([](){server.send(404,"text/plain","CM StepControl");});
   server.begin();
   waitStart=millis();
-  if(!s.configured)Serial.println(F("CM StepControl 1.9.0 Profil auswaehlen"));
-  else if(motor.uln)Serial.println(F("CM StepControl 1.9.0 28BYJ-48 ULN2003"));
-  else Serial.println(F("CM StepControl 1.9.0 NEMA 17 TMC2209"));
+  if(!s.configured)Serial.println(F("CM StepControl 1.10.0 Profil auswaehlen"));
+  else if(motor.uln)Serial.println(F("CM StepControl 1.10.0 28BYJ-48 ULN2003"));
+  else Serial.println(F("CM StepControl 1.10.0 NEMA 17 TMC2209"));
 }
 void loop(){
   serviceMotor();

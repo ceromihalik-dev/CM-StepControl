@@ -1,4 +1,19 @@
-﻿CM StepControl 1.9.0  |  28.12.2026
+﻿CM StepControl 1.10.0  |  28.12.2026
+
+• Interaktive Anschlusspläne unter Einstellungen, im Windows-Einzelsetup
+  und in der Offline-Vorschau. Die HTML-Datei läuft auch separat ohne ESP.
+• Leitungen per Klick, Touch oder Tastatur hervorheben, Pläne drucken oder
+  über den Druckdialog als PDF speichern. Die Pläne zeigen die Funktion
+  der Anschlüsse. Die Reihenfolge am Modul kann abweichen.
+• ULN2003 mit 5-V-28BYJ-48 und IR-Sender. Eigene Darstellungen für
+  BIGTREETECH TMC2209 V1.3 und Watterott TMC2209 V2. Das optionale
+  PCA9685 ist ausschließlich in den beiden TMC-Profilen sichtbar.
+• Die Auswahl im Plan hat keine Auswirkung auf Motor oder Treiberprofil.
+  Bei Motorstart oder Verbindungsverlust schließt sich der Webdialog.
+• Keine Änderungen an Pinbelegung, Einstellungsformat oder Updateprotokoll.
+  Der Wechsel von 1.9.0 ist über die GitHub-Suche der Weboberfläche möglich.
+
+CM StepControl 1.9.0  |  28.12.2026
 
 • Der Reiter WLAN zeigt die installierte Firmware-Version. Bei stehendem
   Motor lässt sich über den Browser nach neuen Versionen auf GitHub suchen.

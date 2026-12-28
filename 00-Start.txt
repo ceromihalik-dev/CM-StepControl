@@ -1,7 +1,7 @@
-﻿CM StepControl 1.9.0  |  Weihnachtspyramide  |  28.12.2026
+﻿CM StepControl 1.10.0  |  Weihnachtspyramide  |  28.12.2026
 NodeMCU V3, ESP8266, 4 MB
 
-Zuerst CM-StepControl-1.9.0-Kurzanleitung.pdf lesen.
+Zuerst CM-StepControl-1.10.0-Kurzanleitung.pdf lesen.
 
 Bei der grünen ULN2003-Platine mit IN1 bis IN4 und fünfpoligem Stecker
 das Profil „ULN2003 · 28BYJ-48 (5 V)“ wählen. Vorher den Motoraufdruck
@@ -11,6 +11,16 @@ An der vorhandenen Pyramide ohne PCA9685 ist kein Umbau für D4 oder D7 nötig.
 D1, D2, D5, D6 bleiben am ULN2003. D8 bleibt am IR-Sender.
 D4 ist die interne Status-LED. D7 bleibt frei.
 
+ANSCHLUSSPLÄNE
+Bei stehendem Motor unter Einstellungen → Anschlusspläne öffnen. Das Bild
+folgt dem im Formular gewählten Profil. Im Plan kannst du alle Varianten
+durchsehen, ohne die Einstellungen zu ändern. Eine Leitung antippen, um
+beide Anschlüsse hervorzuheben. Bei fehlendem Profil wird als Beispiel
+der ULN2003 angezeigt. Ein Motorstart schließt den Dialog automatisch.
+Alternativ im Windows-Setup neben dem Treiberprofil auf Anschlusspläne
+klicken oder Anschlussplaene.html offline öffnen. Die fünf Druckseiten
+stehen in CM-StepControl-1.10.0-Anschlussplaene.pdf.
+
 INSTALLATION
 Motor stoppen. Zeitpläne und automatischen Wiederanlauf deaktivieren.
 Vor dem Abziehen oder Einstecken von Leitungen alle Netzteile und USB trennen.
@@ -19,13 +29,13 @@ Die vier festen Signalleitungen und der IR-Sender dürfen in diesem Fall bleiben
 Bei TMC2209 oder einem Treiberwechsel alle Module vollständig vom ESP trennen.
 Danach ausschließlich den ESP über USB versorgen.
 
-• Windows x64. CM-StepControl-1.9.0-Setup.exe öffnen, COM-Port und Profil
+• Windows x64. CM-StepControl-1.10.0-Setup.exe öffnen, COM-Port und Profil
   auswählen, Sicherung aktiviert lassen und installieren. Die EXE ist
   eigenständig und unsigniert. Das Setup erkennt das Treibermodul nicht.
 • Alternative bei vorhandenem Web-Updater. FLASH etwa 3 Sekunden gedrückt
   halten, loslassen und ins geschützte Geräte-WLAN wechseln. 12 Sekunden
   lösen einen Werksreset aus. Unter http://192.168.4.1 im Reiter WLAN
-  innerhalb von 5 Minuten CM-StepControl-1.9.0.cmu installieren.
+  innerhalb von 5 Minuten CM-StepControl-1.10.0.cmu installieren.
   Bei einer Aktualisierung aus einem alten Stand ohne Treiberprofil anschließend
   „Einstellungen“ öffnen, Profil auswählen, speichern und Hinweis befolgen.
 • Einen der beiden Wege verwenden. USB beim Schreiben und Prüfen gesteckt lassen.
@@ -60,4 +70,4 @@ Ansichten enthält die Bildschirmfotos von ULN2003 und BIGTREETECH.
 CM_StepControl.bin ist für den direkten Entwickler-Upload, ohne Profilmarker.
 Quellcode/Bauen.txt beschreibt Firmware, Setup und Tests.
 Die Dateien von 1.4.0, CM_Setup.exe und der Ordner Dokumentation gehören zur
-früheren Fassung. Verwende die oben genannten Dateien für 1.9.0.
+früheren Fassung. Verwende die oben genannten Dateien für 1.10.0.

@@ -12,7 +12,7 @@ requests,uploads,dialogs,errors=[],[],[],[]
 accept=False
 expire=False
 mode='ok'
-def cmu(version='1.10.0',corrupt=False):
+def cmu(version='1.11.0',corrupt=False):
  image=bytearray(8192)
  image[:4]=bytes.fromhex('e9020240')
  image[4096:4100]=bytes.fromhex('e9050240')
@@ -24,7 +24,7 @@ def cmu(version='1.10.0',corrupt=False):
  header=struct.pack('<8sII32s',b'CM4OTA1\0',len(image),4500,sha256(image).digest())
  if corrupt:image[-1]^=1
  return header+image
-def metadata(version='1.10.0',content=None):
+def metadata(version='1.11.0',content=None):
  payload=content if content is not None else cmu(version)
  prefix='CM-StepControl-'+version
  return dict(schema=1,target='CM-StepControl-ESP8266-4M-D7',version=version,
@@ -88,16 +88,16 @@ with sync_playwright() as pw:
   page.wait_for_timeout(100)
   el('updater').screenshot(path='Update-'+name+'.png')
  tap('tabWifi')
- expect(el('currentFw')).to_have_text('1.9.0')
+ expect(el('currentFw')).to_have_text('1.10.0')
  expect(el('ghCheck')).to_be_enabled()
  assert not requests
  assert page.evaluate('!window.isSecureContext && !window.crypto?.subtle')
  assert page.evaluate("hex(cmSha.digest(new TextEncoder().encode('abc')))")==sha256(b'abc').hexdigest()
  print('PASS HTTP without Web Crypto, SHA-256 reference vector, no automatic GitHub access')
- manifest=metadata('1.9.0');check('aktuell')
+ manifest=metadata('1.10.0');check('aktuell')
  shot('Aktuell')
  expect(el('ghFetch')).to_be_hidden()
- manifest=metadata('1.8.99');check('neuer als')
+ manifest=metadata('1.9.99');check('neuer als')
  expect(el('ghFetch')).to_be_hidden()
  for mode,expected in [('absent','verfügbar'),('offline','erreichbar'),('redirect','erreichbar'),('invalid','lesbar'),('big','größer')]:
   check(expected)
@@ -116,7 +116,7 @@ with sync_playwright() as pw:
  manifest=metadata()
  manifest['notes']='<i>Text statt HTML</i>'
  check(None)
- expect(el('ghVersion')).to_contain_text('1.10.0')
+ expect(el('ghVersion')).to_contain_text('1.11.0')
  expect(el('ghNotes')).to_have_text(manifest['notes'])
  assert not page.locator('#ghNotes i').count()
  assert requests[-1]==feed
@@ -126,7 +126,7 @@ with sync_playwright() as pw:
  expect(el('ghSave')).to_be_hidden()
  payload=cmu(corrupt=True);manifest=metadata(content=payload)
  check(None);download('beschädigt')
- payload=cmu('1.9.0');manifest=metadata(content=payload)
+ payload=cmu('1.10.0');manifest=metadata(content=payload)
  check(None);download('Firmware-Version')
  assert not uploads
  print('PASS numeric version ordering, escaped release notes, size, outer SHA-256, inner SHA-256 and embedded firmware version')

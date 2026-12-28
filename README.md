@@ -1,8 +1,18 @@
 # CM StepControl · Weihnachtspyramide
 
-**Version 1.9.0** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Ab dieser Version können der Browser und das Windows-Setup auf Knopfdruck nach Updates auf GitHub suchen.
+**Version 1.10.0** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Neu sind interaktive Anschlusspläne für alle drei Motortreiber, die Stromversorgung und das Licht. Die Pläne sind im ESP und im Windows-Setup gespeichert.
 
-[Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.9.0-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.9.0.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.9.0-Kurzanleitung.pdf) · [Gesamtes Projekt als ZIP](https://github.com/ceromihalik-dev/CM-StepControl/archive/refs/heads/main.zip)
+[Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.0-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.0.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.10.0-Kurzanleitung.pdf) · [Gesamtes Projekt als ZIP](https://github.com/ceromihalik-dev/CM-StepControl/archive/refs/heads/main.zip)
+
+## Anschlusspläne öffnen
+
+Unter **Einstellungen → Anschlusspläne** öffnet sich bei stehendem Motor der Plan zum gewählten Treiber. Tippe auf eine Leitung, um beide Enden hervorzuheben. Mit dem Druckersymbol druckst du den angezeigten Plan oder speicherst ihn als PDF. Die Profilauswahl im Plan ändert keine Geräteeinstellungen. Ohne Vorauswahl wird der ULN2003 als Beispiel angezeigt. Bei Motorstart oder Verbindungsverlust schließt sich der Dialog.
+
+Im Windows-Setup öffnet **Anschlusspläne** neben der Treiberauswahl die lokale Ansicht im Standardbrowser. Dafür brauchst du weder einen ESP noch Internet. Die Zeichnungen zeigen die Funktionen der Anschlüsse. Richte dich beim Verdrahten nach dem Aufdruck am Modul.
+
+[Alle fünf Pläne als PDF](CM-StepControl-1.10.0-Anschlussplaene.pdf) · [Interaktive Pläne als HTML herunterladen](https://github.com/ceromihalik-dev/CM-StepControl/raw/refs/heads/main/Anschlussplaene.html)
+
+![Beispiel für ULN2003, Motor und Versorgung](Ansichten/Anschlussplan-ULN2003.png)
 
 <p>
   <img src="Ansichten/Motor-ULN2003.png" alt="Drehzahl und Winkel für den 28BYJ-48" width="31%" align="top">
@@ -10,9 +20,9 @@
   <img src="Ansichten/Update-Aktuell.png" alt="GitHub-Suche im Reiter WLAN" width="31%" align="top">
 </p>
 
-## Von einer älteren Version auf 1.9.0 wechseln
+## Von einer älteren Version auf 1.10.0 wechseln
 
-Lade einmalig die **CMU-Datei** über den Link oben herunter, solange dein Handy oder PC Internet hat. Bei vorhandenem Web-Updater kannst du sie wie unten beschrieben installieren. Für einen neuen ESP oder eine Firmware ohne Web-Updater verwendest du das **Windows-Setup**. Ein Installationsweg genügt.
+Mit **1.9.0** kannst du bereits über **WLAN → Firmware-Update → Auf GitHub nach Updates suchen** die neue Version laden und prüfen. Speichere die CMU-Datei vor dem Wechsel ins Geräte-WLAN. Bei einer älteren Firmware mit Web-Updater lade die **CMU-Datei** über den Link oben herunter. Für einen neuen ESP oder eine Firmware ohne Web-Updater verwendest du das **Windows-Setup**. Ein Installationsweg genügt.
 
 ### Anlage vorbereiten
 
@@ -24,7 +34,7 @@ Lade einmalig die **CMU-Datei** über den Link oben herunter, solange dein Handy
 
 1. Am laufenden NodeMCU **FLASH etwa 3 Sekunden** drücken und loslassen. **12 Sekunden lösen einen Werksreset aus.**
 2. Innerhalb von 5 Minuten mit dem geschützten Geräte-WLAN verbinden. [http://192.168.4.1/](http://192.168.4.1/) aufrufen und **WLAN → Firmware-Update** öffnen.
-3. Die gespeicherte Datei `CM-StepControl-1.9.0.cmu` auswählen und die Installation bestätigen. Nach dem Neustart die Seite neu laden und Version sowie Treiberprofil prüfen. Ältere Stände ohne Treiberauswahl erfordern die Bestätigung unter **Einstellungen**.
+3. Die gespeicherte Datei `CM-StepControl-1.10.0.cmu` auswählen und die Installation bestätigen. Nach dem Neustart die Seite neu laden und Version sowie Treiberprofil prüfen. Ältere Stände ohne Treiberauswahl erfordern die Bestätigung unter **Einstellungen**.
 
 ### Windows-Setup über USB
 
@@ -65,6 +75,6 @@ Zum Ausprobieren das Projekt entpacken und [Vorschau.html](Vorschau.html) lokal 
 - [Prüfbericht](Pruefbericht.txt), [Setup-Tests](Quellcode/Einzelsetup-Test.txt), [Protokolle](Quellcode/Pruefprotokolle/), [SHA-256](SHA256.txt) und [esptool für den Selbstbau](tools/Herkunft.txt)
 - [Mechanik](Mechanik/) mit Halter und Riemenscheiben für den 28BYJ-48
 
-**Historischer Stand** · Die Unterlagen unter `Dokumentation/`, das frühere `CM_Setup.exe`, `Quellcode/Setup/`, die alten Demo-Skripte, Tests im LOG-Format und die Dateien mit 1.4.0 im Namen gehören zur [Version 1.4.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45). Verwende für 1.9.0 die Downloads und Anschlussbelegung oben.
+**Historischer Stand** · Die Unterlagen unter `Dokumentation/`, das frühere `CM_Setup.exe`, `Quellcode/Setup/`, die alten Demo-Skripte, Tests im LOG-Format und die Dateien mit 1.4.0 im Namen gehören zur [Version 1.4.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45). Die Pakete mit 1.9.0 gehören zur [Vorgängerversion](https://github.com/ceromihalik-dev/CM-StepControl/tree/dbd8741e0bc55a39ac1b444335193400672cb2e8). Verwende für 1.10.0 die Downloads und Anschlussbelegung oben.
 
 Projekt und Software © 2026 C. Mihalik. Für Bestandteile Dritter gelten die jeweiligen Lizenztexte und Herkunftshinweise in [Quellcode](Quellcode/) und [tools](tools/).

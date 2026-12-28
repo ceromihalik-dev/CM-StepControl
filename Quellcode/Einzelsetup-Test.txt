@@ -1,4 +1,4 @@
-CM StepControl 1.9.0  |  Prüfung des Windows-Setups
+CM StepControl 1.10.0  |  Prüfung des Windows-Setups
 
 Die Prüfungen liefen mit Go 1.27.5 unter Linux x64. Das Setup wurde als
 Windows-x64-Anwendung gebaut. Die Windows-Oberfläche, USB-Treiber und der
@@ -6,19 +6,42 @@ Betrieb am echten ESP8266 waren kein Bestandteil dieser Prüfung.
 
 Ergebnis
 
-  PASS  22 Tests und 102 Untertests
+  PASS  27 Tests und 119 Untertests
   PASS  Alle Tests mit aktivierter Race-Erkennung wiederholt
   PASS  go vet unter Linux und für das eingebettete Windows-Setup
   PASS  Zwei Builds des Setups lieferten bytegleiche EXE-Dateien
   PASS  PE32+ für Windows x64, GUI, Symbolressourcen, Manifest ohne Elevation
-  PASS  Firmware und esptool je einmal bytegenau eingebettet
+  PASS  Firmware, HTML und esptool je einmal bytegenau eingebettet
   PASS  Drei Profilnamen, Adresse und Kennung der Profilübergabe vorhanden
 
 Die EXE ist unsigniert. Die Prüfsummen dienen dem Vergleich der Dateien.
 
-Firmware SHA-256 4e023feb971e6a63b9c9b84272fdfcbd9d452401513b6d3706f9c9fba0fc14c7
+Firmware SHA-256 6fe56e9325518812de1a18ea20f9b7b2075502681370ca274530ecad7ba50b1b
 Werkzeug SHA-256 069db0f1e4d8f929f36d0f60243499eb670626c03a686376728998aaaad2f664
-Setup SHA-256 87412fe31ced05d21311a01a97e0207994d4cedc0fd2df4bdfbb56e800b050c0
+Anschlusspläne SHA-256 303657bcdec15eae78841e7c16c32f9e50d80998d76ff2424d73359a086d8708
+Setup SHA-256 fedf6764bc5c67c9bb686e0aa2a8c53658dbd85bff710b7c0af1370a620cebb6
+
+Anschlusspläne
+
+  PASS  Eingebettete HTML-Datei und ihr SHA-256-Wert geprüft
+  PASS  Prüfung auf vollständige Seite, Versionsnummer und alle Treiberprofile
+  PASS  Startseite und drei profilbezogene Dateinamen geprüft
+  PASS  Alle Kopien bytegleich zur HTML-Datei, auch beim erneuten Öffnen
+  PASS  Sonderzeichen im Pfad, falscher Hash, beschädigte und fehlende Datei
+  PASS  Unzulässiger Ordner und Verweis außerhalb des Benutzerordners abgewiesen
+
+Das eingebettete HTML wurde aus der fertigen EXE gelesen und mit jedem
+der vier Dateinamen lokal in Chromium bei deaktiviertem Netz geöffnet.
+Die Ansicht und der Wechsel zwischen Motor, IR und LED sowie dem optionalen
+Lichtmodul wurden geprüft. Keine externen Anfragen und keine Skriptfehler.
+
+PASS Anschlussplaene.html offline uln2003
+PASS Anschlussplaene-uln2003.html offline uln2003
+PASS Anschlussplaene-bigtreetech.html offline bigtreetech
+PASS Anschlussplaene-watterott.html offline watterott
+
+Das Öffnen mit dem unter Windows zugeordneten HTML-Programm über
+ShellExecuteExW bleibt am Windows-PC zu prüfen.
 
 GitHub-Updateprüfung im Windows-Setup
 
@@ -71,6 +94,305 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestSequence/only_firmware_verified
 === RUN   TestSequence/verification_inconclusive
 --- PASS: TestSequence (0.00s)
+    --- PASS: TestSequence/default (0.00s)
+    --- PASS: TestSequence/slow (0.00s)
+    --- PASS: TestSequence/no_backup (0.00s)
+    --- PASS: TestSequence/no_serial_port (0.00s)
+    --- PASS: TestSequence/not_connected (0.00s)
+    --- PASS: TestSequence/wrong_chip (0.00s)
+    --- PASS: TestSequence/wrong_size (0.00s)
+    --- PASS: TestSequence/missing_destination (0.00s)
+    --- PASS: TestSequence/backup_failed (0.00s)
+    --- PASS: TestSequence/short_backup (0.00s)
+    --- PASS: TestSequence/write_error (0.00s)
+    --- PASS: TestSequence/verification_error (0.00s)
+    --- PASS: TestSequence/only_firmware_verified (0.00s)
+    --- PASS: TestSequence/verification_inconclusive (0.00s)
+=== RUN   TestParseProgress
+--- PASS: TestParseProgress (0.00s)
+=== RUN   TestLocalFiles
+--- PASS: TestLocalFiles (0.00s)
+=== RUN   TestStableVersions
+--- PASS: TestStableVersions (0.00s)
+=== RUN   TestStrictManifest
+=== RUN   TestStrictManifest/duplicate
+=== RUN   TestStrictManifest/duplicate_nested
+=== RUN   TestStrictManifest/missing_field
+=== RUN   TestStrictManifest/wrong_case
+=== RUN   TestStrictManifest/unknown_key
+=== RUN   TestStrictManifest/unknown_artifact_key
+=== RUN   TestStrictManifest/null_notes
+=== RUN   TestStrictManifest/bad_utf8
+=== RUN   TestStrictManifest/bidi
+=== RUN   TestStrictManifest/missing_quote
+=== RUN   TestStrictManifest/numeric_version
+=== RUN   TestStrictManifest/string_length
+=== RUN   TestStrictManifest/bad_schema
+=== RUN   TestStrictManifest/other_board
+=== RUN   TestStrictManifest/oversize_notes
+=== RUN   TestStrictManifest/oversize_file
+=== RUN   TestStrictManifest/empty_file
+=== RUN   TestStrictManifest/oversize_cmu
+=== RUN   TestStrictManifest/bad_sha
+=== RUN   TestStrictManifest/uppercase_sha
+=== RUN   TestStrictManifest/bad_cmu_sha
+=== RUN   TestStrictManifest/alternate_installer
+=== RUN   TestStrictManifest/alternate_firmware
+=== RUN   TestStrictManifest/path_traversal
+=== RUN   TestStrictManifest/external_url
+=== RUN   TestStrictManifest/alternate_stream
+--- PASS: TestStrictManifest (0.00s)
+    --- PASS: TestStrictManifest/duplicate (0.00s)
+    --- PASS: TestStrictManifest/duplicate_nested (0.00s)
+    --- PASS: TestStrictManifest/missing_field (0.00s)
+    --- PASS: TestStrictManifest/wrong_case (0.00s)
+    --- PASS: TestStrictManifest/unknown_key (0.00s)
+    --- PASS: TestStrictManifest/unknown_artifact_key (0.00s)
+    --- PASS: TestStrictManifest/null_notes (0.00s)
+    --- PASS: TestStrictManifest/bad_utf8 (0.00s)
+    --- PASS: TestStrictManifest/bidi (0.00s)
+    --- PASS: TestStrictManifest/missing_quote (0.00s)
+    --- PASS: TestStrictManifest/numeric_version (0.00s)
+    --- PASS: TestStrictManifest/string_length (0.00s)
+    --- PASS: TestStrictManifest/bad_schema (0.00s)
+    --- PASS: TestStrictManifest/other_board (0.00s)
+    --- PASS: TestStrictManifest/oversize_notes (0.00s)
+    --- PASS: TestStrictManifest/oversize_file (0.00s)
+    --- PASS: TestStrictManifest/empty_file (0.00s)
+    --- PASS: TestStrictManifest/oversize_cmu (0.00s)
+    --- PASS: TestStrictManifest/bad_sha (0.00s)
+    --- PASS: TestStrictManifest/uppercase_sha (0.00s)
+    --- PASS: TestStrictManifest/bad_cmu_sha (0.00s)
+    --- PASS: TestStrictManifest/alternate_installer (0.00s)
+    --- PASS: TestStrictManifest/alternate_firmware (0.00s)
+    --- PASS: TestStrictManifest/path_traversal (0.00s)
+    --- PASS: TestStrictManifest/external_url (0.00s)
+    --- PASS: TestStrictManifest/alternate_stream (0.00s)
+=== RUN   TestCheckThenDownload
+--- PASS: TestCheckThenDownload (0.01s)
+=== RUN   TestRejectBadNetwork
+=== RUN   TestRejectBadNetwork/204
+=== RUN   TestRejectBadNetwork/206
+=== RUN   TestRejectBadNetwork/301
+=== RUN   TestRejectBadNetwork/302
+=== RUN   TestRejectBadNetwork/307
+=== RUN   TestRejectBadNetwork/308
+=== RUN   TestRejectBadNetwork/403
+=== RUN   TestRejectBadNetwork/404
+=== RUN   TestRejectBadNetwork/429
+=== RUN   TestRejectBadNetwork/503
+=== RUN   TestRejectBadNetwork/deadline
+=== RUN   TestRejectBadNetwork/canceled
+=== RUN   TestRejectBadNetwork/offline
+=== RUN   TestRejectBadNetwork/oversize
+=== RUN   TestRejectBadNetwork/chunked_oversize
+=== RUN   TestRejectBadNetwork/bad_encoding
+=== RUN   TestRejectBadNetwork/short_response
+--- PASS: TestRejectBadNetwork (0.05s)
+    --- PASS: TestRejectBadNetwork/204 (0.00s)
+    --- PASS: TestRejectBadNetwork/206 (0.00s)
+    --- PASS: TestRejectBadNetwork/301 (0.00s)
+    --- PASS: TestRejectBadNetwork/302 (0.00s)
+    --- PASS: TestRejectBadNetwork/307 (0.00s)
+    --- PASS: TestRejectBadNetwork/308 (0.00s)
+    --- PASS: TestRejectBadNetwork/403 (0.00s)
+    --- PASS: TestRejectBadNetwork/404 (0.00s)
+    --- PASS: TestRejectBadNetwork/429 (0.00s)
+    --- PASS: TestRejectBadNetwork/503 (0.00s)
+    --- PASS: TestRejectBadNetwork/deadline (0.03s)
+    --- PASS: TestRejectBadNetwork/canceled (0.00s)
+    --- PASS: TestRejectBadNetwork/offline (0.00s)
+    --- PASS: TestRejectBadNetwork/oversize (0.00s)
+    --- PASS: TestRejectBadNetwork/chunked_oversize (0.00s)
+    --- PASS: TestRejectBadNetwork/bad_encoding (0.00s)
+    --- PASS: TestRejectBadNetwork/short_response (0.00s)
+=== RUN   TestIncompleteDownloadsRemoved
+=== RUN   TestIncompleteDownloadsRemoved/sha256
+=== RUN   TestIncompleteDownloadsRemoved/truncated
+=== RUN   TestIncompleteDownloadsRemoved/long
+=== RUN   TestIncompleteDownloadsRemoved/size
+=== RUN   TestIncompleteDownloadsRemoved/wrong_pe
+=== RUN   TestIncompleteDownloadsRemoved/wrong_cpu
+=== RUN   TestIncompleteDownloadsRemoved/canceled
+--- PASS: TestIncompleteDownloadsRemoved (0.02s)
+    --- PASS: TestIncompleteDownloadsRemoved/sha256 (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/truncated (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/long (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/size (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/wrong_pe (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/wrong_cpu (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/canceled (0.00s)
+=== RUN   TestRefuseBeforeNetwork
+--- PASS: TestRefuseBeforeNetwork (0.00s)
+=== RUN   TestEsptoolToFirmware
+=== RUN   TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2
+=== RUN   TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3
+=== RUN   TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V)
+=== RUN   TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2
+=== RUN   TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V)
+--- PASS: TestEsptoolToFirmware (3.48s)
+    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (0.63s)
+    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (0.64s)
+    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (0.68s)
+    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (0.53s)
+    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (0.68s)
+=== RUN   TestBuiltSetupDownload
+--- PASS: TestBuiltSetupDownload (0.06s)
+=== RUN   TestBuiltSetupPlans
+--- PASS: TestBuiltSetupPlans (0.01s)
+=== RUN   TestSafetyInterlock
+--- PASS: TestSafetyInterlock (0.00s)
+=== RUN   TestPlansByProfile
+=== RUN   TestPlansByProfile/0
+=== RUN   TestPlansByProfile/1
+=== RUN   TestPlansByProfile/2
+=== RUN   TestPlansByProfile/3
+=== RUN   TestPlansByProfile/-1
+--- PASS: TestPlansByProfile (0.00s)
+    --- PASS: TestPlansByProfile/0 (0.00s)
+    --- PASS: TestPlansByProfile/1 (0.00s)
+    --- PASS: TestPlansByProfile/2 (0.00s)
+    --- PASS: TestPlansByProfile/3 (0.00s)
+    --- PASS: TestPlansByProfile/-1 (0.00s)
+=== RUN   TestPlansRejectInvalid
+=== RUN   TestPlansRejectInvalid/no_local
+=== RUN   TestPlansRejectInvalid/relative
+=== RUN   TestPlansRejectInvalid/wrong_hash
+=== RUN   TestPlansRejectInvalid/modified
+=== RUN   TestPlansRejectInvalid/missing
+--- PASS: TestPlansRejectInvalid (0.00s)
+    --- PASS: TestPlansRejectInvalid/no_local (0.00s)
+    --- PASS: TestPlansRejectInvalid/relative (0.00s)
+    --- PASS: TestPlansRejectInvalid/wrong_hash (0.00s)
+    --- PASS: TestPlansRejectInvalid/modified (0.00s)
+    --- PASS: TestPlansRejectInvalid/missing (0.00s)
+=== RUN   TestPlansOutsideFolder
+--- PASS: TestPlansOutsideFolder (0.00s)
+=== RUN   TestProfileRecord
+=== RUN   TestProfileRecord/Watterott_SilentStepStick_TMC2209_V2
+=== RUN   TestProfileRecord/BIGTREETECH_TMC2209_V1.3
+=== RUN   TestProfileRecord/ULN2003_·_28BYJ-48_(5_V)
+--- PASS: TestProfileRecord (0.00s)
+    --- PASS: TestProfileRecord/Watterott_SilentStepStick_TMC2209_V2 (0.00s)
+    --- PASS: TestProfileRecord/BIGTREETECH_TMC2209_V1.3 (0.00s)
+    --- PASS: TestProfileRecord/ULN2003_·_28BYJ-48_(5_V) (0.00s)
+=== RUN   TestUnknownProfile
+--- PASS: TestUnknownProfile (0.00s)
+=== RUN   TestWiring
+--- PASS: TestWiring (0.00s)
+=== RUN   TestFixedULNInstructions
+--- PASS: TestFixedULNInstructions (0.00s)
+=== RUN   TestOneFileInstaller
+=== RUN   TestOneFileInstaller/success
+=== RUN   TestOneFileInstaller/repeated
+=== RUN   TestOneFileInstaller/damaged_firmware
+=== RUN   TestOneFileInstaller/damaged_tool
+=== RUN   TestOneFileInstaller/tool_fails_before_writing
+=== RUN   TestOneFileInstaller/existing_destination_protected
+--- PASS: TestOneFileInstaller (0.02s)
+    --- PASS: TestOneFileInstaller/success (0.01s)
+    --- PASS: TestOneFileInstaller/repeated (0.01s)
+    --- PASS: TestOneFileInstaller/damaged_firmware (0.00s)
+    --- PASS: TestOneFileInstaller/damaged_tool (0.00s)
+    --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.00s)
+    --- PASS: TestOneFileInstaller/existing_destination_protected (0.00s)
+=== RUN   TestProfileThroughBundle
+=== RUN   TestProfileThroughBundle/watterott
+=== RUN   TestProfileThroughBundle/btt
+=== RUN   TestProfileThroughBundle/uln
+=== RUN   TestProfileThroughBundle/corrupt_before_write
+=== RUN   TestProfileThroughBundle/corrupt_before_verify
+--- PASS: TestProfileThroughBundle (0.04s)
+    --- PASS: TestProfileThroughBundle/watterott (0.01s)
+    --- PASS: TestProfileThroughBundle/btt (0.01s)
+    --- PASS: TestProfileThroughBundle/uln (0.01s)
+    --- PASS: TestProfileThroughBundle/corrupt_before_write (0.00s)
+    --- PASS: TestProfileThroughBundle/corrupt_before_verify (0.01s)
+=== RUN   TestUSBInterruption
+=== RUN   TestUSBInterruption/silent
+=== RUN   TestUSBInterruption/repeated
+=== RUN   TestUSBInterruption/abort
+=== RUN   TestUSBInterruption/late
+=== RUN   TestUSBInterruption/timeout
+=== RUN   TestUSBInterruption/healthy
+=== RUN   TestUSBInterruption/locked
+=== RUN   TestUSBInterruption/full
+--- PASS: TestUSBInterruption (3.87s)
+    --- PASS: TestUSBInterruption/silent (0.62s)
+    --- PASS: TestUSBInterruption/repeated (0.62s)
+    --- PASS: TestUSBInterruption/abort (0.00s)
+    --- PASS: TestUSBInterruption/late (0.79s)
+    --- PASS: TestUSBInterruption/timeout (0.50s)
+    --- PASS: TestUSBInterruption/healthy (1.07s)
+    --- PASS: TestUSBInterruption/locked (0.00s)
+    --- PASS: TestUSBInterruption/full (0.27s)
+=== RUN   TestAbortHandoff
+--- PASS: TestAbortHandoff (0.00s)
+PASS
+ok  	example.local/cmsetup	7.617s
+=== RUN   TestImageBinding
+=== RUN   TestImageBinding/uln_firmware
+=== RUN   TestImageBinding/usb_profile
+=== RUN   TestImageBinding/btt
+=== RUN   TestImageBinding/watterott
+=== RUN   TestImageBinding/board
+=== RUN   TestImageBinding/flash
+=== RUN   TestImageBinding/d7
+=== RUN   TestImageBinding/driver
+=== RUN   TestImageBinding/version
+=== RUN   TestImageBinding/length
+=== RUN   TestImageBinding/corrupt
+--- PASS: TestImageBinding (0.01s)
+    --- PASS: TestImageBinding/uln_firmware (0.00s)
+    --- PASS: TestImageBinding/usb_profile (0.00s)
+    --- PASS: TestImageBinding/btt (0.00s)
+    --- PASS: TestImageBinding/watterott (0.00s)
+    --- PASS: TestImageBinding/board (0.00s)
+    --- PASS: TestImageBinding/flash (0.00s)
+    --- PASS: TestImageBinding/d7 (0.00s)
+    --- PASS: TestImageBinding/driver (0.00s)
+    --- PASS: TestImageBinding/version (0.00s)
+    --- PASS: TestImageBinding/length (0.00s)
+    --- PASS: TestImageBinding/corrupt (0.00s)
+=== RUN   TestPlansBinding
+=== RUN   TestPlansBinding/version
+=== RUN   TestPlansBinding/ULN
+=== RUN   TestPlansBinding/BTT
+=== RUN   TestPlansBinding/Watterott
+=== RUN   TestPlansBinding/kein_Skript
+=== RUN   TestPlansBinding/abgeschnitten
+=== RUN   TestPlansBinding/ungueltige_Zeichen
+--- PASS: TestPlansBinding (0.00s)
+    --- PASS: TestPlansBinding/version (0.00s)
+    --- PASS: TestPlansBinding/ULN (0.00s)
+    --- PASS: TestPlansBinding/BTT (0.00s)
+    --- PASS: TestPlansBinding/Watterott (0.00s)
+    --- PASS: TestPlansBinding/kein_Skript (0.00s)
+    --- PASS: TestPlansBinding/abgeschnitten (0.00s)
+    --- PASS: TestPlansBinding/ungueltige_Zeichen (0.00s)
+PASS
+ok  	example.local/cmsetup/internal/bauen	0.013s
+
+Erneuter Durchlauf mit Race-Erkennung
+
+=== RUN   TestExternalProcess
+--- PASS: TestExternalProcess (0.02s)
+=== RUN   TestSequence
+=== RUN   TestSequence/default
+=== RUN   TestSequence/slow
+=== RUN   TestSequence/no_backup
+=== RUN   TestSequence/no_serial_port
+=== RUN   TestSequence/not_connected
+=== RUN   TestSequence/wrong_chip
+=== RUN   TestSequence/wrong_size
+=== RUN   TestSequence/missing_destination
+=== RUN   TestSequence/backup_failed
+=== RUN   TestSequence/short_backup
+=== RUN   TestSequence/write_error
+=== RUN   TestSequence/verification_error
+=== RUN   TestSequence/only_firmware_verified
+=== RUN   TestSequence/verification_inconclusive
+--- PASS: TestSequence (0.01s)
     --- PASS: TestSequence/default (0.00s)
     --- PASS: TestSequence/slow (0.00s)
     --- PASS: TestSequence/no_backup (0.00s)
@@ -191,13 +513,13 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestIncompleteDownloadsRemoved/wrong_pe
 === RUN   TestIncompleteDownloadsRemoved/wrong_cpu
 === RUN   TestIncompleteDownloadsRemoved/canceled
---- PASS: TestIncompleteDownloadsRemoved (0.02s)
-    --- PASS: TestIncompleteDownloadsRemoved/sha256 (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/truncated (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/long (0.00s)
+--- PASS: TestIncompleteDownloadsRemoved (0.04s)
+    --- PASS: TestIncompleteDownloadsRemoved/sha256 (0.01s)
+    --- PASS: TestIncompleteDownloadsRemoved/truncated (0.01s)
+    --- PASS: TestIncompleteDownloadsRemoved/long (0.01s)
     --- PASS: TestIncompleteDownloadsRemoved/size (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/wrong_pe (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/wrong_cpu (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/wrong_pe (0.01s)
+    --- PASS: TestIncompleteDownloadsRemoved/wrong_cpu (0.01s)
     --- PASS: TestIncompleteDownloadsRemoved/canceled (0.00s)
 === RUN   TestRefuseBeforeNetwork
 --- PASS: TestRefuseBeforeNetwork (0.00s)
@@ -207,16 +529,44 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V)
 === RUN   TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2
 === RUN   TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V)
---- PASS: TestEsptoolToFirmware (3.27s)
-    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (0.73s)
-    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (0.49s)
-    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (0.53s)
-    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (0.58s)
-    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (0.68s)
+--- PASS: TestEsptoolToFirmware (3.87s)
+    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (0.58s)
+    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (0.57s)
+    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (1.01s)
+    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (0.71s)
+    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (0.78s)
 === RUN   TestBuiltSetupDownload
---- PASS: TestBuiltSetupDownload (0.06s)
+--- PASS: TestBuiltSetupDownload (0.19s)
+=== RUN   TestBuiltSetupPlans
+--- PASS: TestBuiltSetupPlans (0.11s)
 === RUN   TestSafetyInterlock
 --- PASS: TestSafetyInterlock (0.00s)
+=== RUN   TestPlansByProfile
+=== RUN   TestPlansByProfile/0
+=== RUN   TestPlansByProfile/1
+=== RUN   TestPlansByProfile/2
+=== RUN   TestPlansByProfile/3
+=== RUN   TestPlansByProfile/-1
+--- PASS: TestPlansByProfile (0.00s)
+    --- PASS: TestPlansByProfile/0 (0.00s)
+    --- PASS: TestPlansByProfile/1 (0.00s)
+    --- PASS: TestPlansByProfile/2 (0.00s)
+    --- PASS: TestPlansByProfile/3 (0.00s)
+    --- PASS: TestPlansByProfile/-1 (0.00s)
+=== RUN   TestPlansRejectInvalid
+=== RUN   TestPlansRejectInvalid/no_local
+=== RUN   TestPlansRejectInvalid/relative
+=== RUN   TestPlansRejectInvalid/wrong_hash
+=== RUN   TestPlansRejectInvalid/modified
+=== RUN   TestPlansRejectInvalid/missing
+--- PASS: TestPlansRejectInvalid (0.00s)
+    --- PASS: TestPlansRejectInvalid/no_local (0.00s)
+    --- PASS: TestPlansRejectInvalid/relative (0.00s)
+    --- PASS: TestPlansRejectInvalid/wrong_hash (0.00s)
+    --- PASS: TestPlansRejectInvalid/modified (0.00s)
+    --- PASS: TestPlansRejectInvalid/missing (0.00s)
+=== RUN   TestPlansOutsideFolder
+--- PASS: TestPlansOutsideFolder (0.00s)
 === RUN   TestProfileRecord
 === RUN   TestProfileRecord/Watterott_SilentStepStick_TMC2209_V2
 === RUN   TestProfileRecord/BIGTREETECH_TMC2209_V1.3
@@ -238,24 +588,24 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestOneFileInstaller/damaged_tool
 === RUN   TestOneFileInstaller/tool_fails_before_writing
 === RUN   TestOneFileInstaller/existing_destination_protected
---- PASS: TestOneFileInstaller (0.02s)
+--- PASS: TestOneFileInstaller (0.25s)
     --- PASS: TestOneFileInstaller/success (0.01s)
-    --- PASS: TestOneFileInstaller/repeated (0.01s)
+    --- PASS: TestOneFileInstaller/repeated (0.08s)
     --- PASS: TestOneFileInstaller/damaged_firmware (0.00s)
     --- PASS: TestOneFileInstaller/damaged_tool (0.00s)
-    --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.00s)
-    --- PASS: TestOneFileInstaller/existing_destination_protected (0.00s)
+    --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.06s)
+    --- PASS: TestOneFileInstaller/existing_destination_protected (0.01s)
 === RUN   TestProfileThroughBundle
 === RUN   TestProfileThroughBundle/watterott
 === RUN   TestProfileThroughBundle/btt
 === RUN   TestProfileThroughBundle/uln
 === RUN   TestProfileThroughBundle/corrupt_before_write
 === RUN   TestProfileThroughBundle/corrupt_before_verify
---- PASS: TestProfileThroughBundle (0.03s)
-    --- PASS: TestProfileThroughBundle/watterott (0.01s)
+--- PASS: TestProfileThroughBundle (0.08s)
+    --- PASS: TestProfileThroughBundle/watterott (0.03s)
     --- PASS: TestProfileThroughBundle/btt (0.01s)
     --- PASS: TestProfileThroughBundle/uln (0.01s)
-    --- PASS: TestProfileThroughBundle/corrupt_before_write (0.00s)
+    --- PASS: TestProfileThroughBundle/corrupt_before_write (0.01s)
     --- PASS: TestProfileThroughBundle/corrupt_before_verify (0.01s)
 === RUN   TestUSBInterruption
 === RUN   TestUSBInterruption/silent
@@ -266,274 +616,19 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestUSBInterruption/healthy
 === RUN   TestUSBInterruption/locked
 === RUN   TestUSBInterruption/full
---- PASS: TestUSBInterruption (3.94s)
+--- PASS: TestUSBInterruption (4.02s)
     --- PASS: TestUSBInterruption/silent (0.61s)
-    --- PASS: TestUSBInterruption/repeated (0.62s)
-    --- PASS: TestUSBInterruption/abort (0.03s)
-    --- PASS: TestUSBInterruption/late (0.79s)
-    --- PASS: TestUSBInterruption/timeout (0.51s)
-    --- PASS: TestUSBInterruption/healthy (1.11s)
-    --- PASS: TestUSBInterruption/locked (0.00s)
-    --- PASS: TestUSBInterruption/full (0.27s)
-=== RUN   TestAbortHandoff
---- PASS: TestAbortHandoff (0.00s)
-PASS
-ok  	example.local/cmsetup	7.441s
-=== RUN   TestImageBinding
-=== RUN   TestImageBinding/uln_firmware
-=== RUN   TestImageBinding/usb_profile
-=== RUN   TestImageBinding/btt
-=== RUN   TestImageBinding/watterott
-=== RUN   TestImageBinding/board
-=== RUN   TestImageBinding/flash
-=== RUN   TestImageBinding/d7
-=== RUN   TestImageBinding/driver
-=== RUN   TestImageBinding/version
-=== RUN   TestImageBinding/length
-=== RUN   TestImageBinding/corrupt
---- PASS: TestImageBinding (0.01s)
-    --- PASS: TestImageBinding/uln_firmware (0.00s)
-    --- PASS: TestImageBinding/usb_profile (0.00s)
-    --- PASS: TestImageBinding/btt (0.00s)
-    --- PASS: TestImageBinding/watterott (0.00s)
-    --- PASS: TestImageBinding/board (0.00s)
-    --- PASS: TestImageBinding/flash (0.00s)
-    --- PASS: TestImageBinding/d7 (0.00s)
-    --- PASS: TestImageBinding/driver (0.00s)
-    --- PASS: TestImageBinding/version (0.00s)
-    --- PASS: TestImageBinding/length (0.00s)
-    --- PASS: TestImageBinding/corrupt (0.00s)
-PASS
-ok  	example.local/cmsetup/internal/bauen	0.018s
-
-Erneuter Durchlauf mit Race-Erkennung
-
-=== RUN   TestExternalProcess
---- PASS: TestExternalProcess (0.02s)
-=== RUN   TestSequence
-=== RUN   TestSequence/default
-=== RUN   TestSequence/slow
-=== RUN   TestSequence/no_backup
-=== RUN   TestSequence/no_serial_port
-=== RUN   TestSequence/not_connected
-=== RUN   TestSequence/wrong_chip
-=== RUN   TestSequence/wrong_size
-=== RUN   TestSequence/missing_destination
-=== RUN   TestSequence/backup_failed
-=== RUN   TestSequence/short_backup
-=== RUN   TestSequence/write_error
-=== RUN   TestSequence/verification_error
-=== RUN   TestSequence/only_firmware_verified
-=== RUN   TestSequence/verification_inconclusive
---- PASS: TestSequence (0.01s)
-    --- PASS: TestSequence/default (0.00s)
-    --- PASS: TestSequence/slow (0.00s)
-    --- PASS: TestSequence/no_backup (0.00s)
-    --- PASS: TestSequence/no_serial_port (0.00s)
-    --- PASS: TestSequence/not_connected (0.00s)
-    --- PASS: TestSequence/wrong_chip (0.00s)
-    --- PASS: TestSequence/wrong_size (0.00s)
-    --- PASS: TestSequence/missing_destination (0.00s)
-    --- PASS: TestSequence/backup_failed (0.00s)
-    --- PASS: TestSequence/short_backup (0.00s)
-    --- PASS: TestSequence/write_error (0.00s)
-    --- PASS: TestSequence/verification_error (0.00s)
-    --- PASS: TestSequence/only_firmware_verified (0.00s)
-    --- PASS: TestSequence/verification_inconclusive (0.00s)
-=== RUN   TestParseProgress
---- PASS: TestParseProgress (0.00s)
-=== RUN   TestLocalFiles
---- PASS: TestLocalFiles (0.00s)
-=== RUN   TestStableVersions
---- PASS: TestStableVersions (0.00s)
-=== RUN   TestStrictManifest
-=== RUN   TestStrictManifest/duplicate
-=== RUN   TestStrictManifest/duplicate_nested
-=== RUN   TestStrictManifest/missing_field
-=== RUN   TestStrictManifest/wrong_case
-=== RUN   TestStrictManifest/unknown_key
-=== RUN   TestStrictManifest/unknown_artifact_key
-=== RUN   TestStrictManifest/null_notes
-=== RUN   TestStrictManifest/bad_utf8
-=== RUN   TestStrictManifest/bidi
-=== RUN   TestStrictManifest/missing_quote
-=== RUN   TestStrictManifest/numeric_version
-=== RUN   TestStrictManifest/string_length
-=== RUN   TestStrictManifest/bad_schema
-=== RUN   TestStrictManifest/other_board
-=== RUN   TestStrictManifest/oversize_notes
-=== RUN   TestStrictManifest/oversize_file
-=== RUN   TestStrictManifest/empty_file
-=== RUN   TestStrictManifest/oversize_cmu
-=== RUN   TestStrictManifest/bad_sha
-=== RUN   TestStrictManifest/uppercase_sha
-=== RUN   TestStrictManifest/bad_cmu_sha
-=== RUN   TestStrictManifest/alternate_installer
-=== RUN   TestStrictManifest/alternate_firmware
-=== RUN   TestStrictManifest/path_traversal
-=== RUN   TestStrictManifest/external_url
-=== RUN   TestStrictManifest/alternate_stream
---- PASS: TestStrictManifest (0.02s)
-    --- PASS: TestStrictManifest/duplicate (0.00s)
-    --- PASS: TestStrictManifest/duplicate_nested (0.00s)
-    --- PASS: TestStrictManifest/missing_field (0.00s)
-    --- PASS: TestStrictManifest/wrong_case (0.00s)
-    --- PASS: TestStrictManifest/unknown_key (0.00s)
-    --- PASS: TestStrictManifest/unknown_artifact_key (0.00s)
-    --- PASS: TestStrictManifest/null_notes (0.00s)
-    --- PASS: TestStrictManifest/bad_utf8 (0.00s)
-    --- PASS: TestStrictManifest/bidi (0.00s)
-    --- PASS: TestStrictManifest/missing_quote (0.00s)
-    --- PASS: TestStrictManifest/numeric_version (0.00s)
-    --- PASS: TestStrictManifest/string_length (0.00s)
-    --- PASS: TestStrictManifest/bad_schema (0.00s)
-    --- PASS: TestStrictManifest/other_board (0.00s)
-    --- PASS: TestStrictManifest/oversize_notes (0.00s)
-    --- PASS: TestStrictManifest/oversize_file (0.00s)
-    --- PASS: TestStrictManifest/empty_file (0.00s)
-    --- PASS: TestStrictManifest/oversize_cmu (0.00s)
-    --- PASS: TestStrictManifest/bad_sha (0.00s)
-    --- PASS: TestStrictManifest/uppercase_sha (0.00s)
-    --- PASS: TestStrictManifest/bad_cmu_sha (0.00s)
-    --- PASS: TestStrictManifest/alternate_installer (0.00s)
-    --- PASS: TestStrictManifest/alternate_firmware (0.00s)
-    --- PASS: TestStrictManifest/path_traversal (0.00s)
-    --- PASS: TestStrictManifest/external_url (0.00s)
-    --- PASS: TestStrictManifest/alternate_stream (0.00s)
-=== RUN   TestCheckThenDownload
---- PASS: TestCheckThenDownload (0.02s)
-=== RUN   TestRejectBadNetwork
-=== RUN   TestRejectBadNetwork/204
-=== RUN   TestRejectBadNetwork/206
-=== RUN   TestRejectBadNetwork/301
-=== RUN   TestRejectBadNetwork/302
-=== RUN   TestRejectBadNetwork/307
-=== RUN   TestRejectBadNetwork/308
-=== RUN   TestRejectBadNetwork/403
-=== RUN   TestRejectBadNetwork/404
-=== RUN   TestRejectBadNetwork/429
-=== RUN   TestRejectBadNetwork/503
-=== RUN   TestRejectBadNetwork/deadline
-=== RUN   TestRejectBadNetwork/canceled
-=== RUN   TestRejectBadNetwork/offline
-=== RUN   TestRejectBadNetwork/oversize
-=== RUN   TestRejectBadNetwork/chunked_oversize
-=== RUN   TestRejectBadNetwork/bad_encoding
-=== RUN   TestRejectBadNetwork/short_response
---- PASS: TestRejectBadNetwork (0.04s)
-    --- PASS: TestRejectBadNetwork/204 (0.00s)
-    --- PASS: TestRejectBadNetwork/206 (0.00s)
-    --- PASS: TestRejectBadNetwork/301 (0.00s)
-    --- PASS: TestRejectBadNetwork/302 (0.00s)
-    --- PASS: TestRejectBadNetwork/307 (0.00s)
-    --- PASS: TestRejectBadNetwork/308 (0.00s)
-    --- PASS: TestRejectBadNetwork/403 (0.00s)
-    --- PASS: TestRejectBadNetwork/404 (0.00s)
-    --- PASS: TestRejectBadNetwork/429 (0.00s)
-    --- PASS: TestRejectBadNetwork/503 (0.00s)
-    --- PASS: TestRejectBadNetwork/deadline (0.03s)
-    --- PASS: TestRejectBadNetwork/canceled (0.00s)
-    --- PASS: TestRejectBadNetwork/offline (0.00s)
-    --- PASS: TestRejectBadNetwork/oversize (0.00s)
-    --- PASS: TestRejectBadNetwork/chunked_oversize (0.00s)
-    --- PASS: TestRejectBadNetwork/bad_encoding (0.00s)
-    --- PASS: TestRejectBadNetwork/short_response (0.00s)
-=== RUN   TestIncompleteDownloadsRemoved
-=== RUN   TestIncompleteDownloadsRemoved/sha256
-=== RUN   TestIncompleteDownloadsRemoved/truncated
-=== RUN   TestIncompleteDownloadsRemoved/long
-=== RUN   TestIncompleteDownloadsRemoved/size
-=== RUN   TestIncompleteDownloadsRemoved/wrong_pe
-=== RUN   TestIncompleteDownloadsRemoved/wrong_cpu
-=== RUN   TestIncompleteDownloadsRemoved/canceled
---- PASS: TestIncompleteDownloadsRemoved (0.06s)
-    --- PASS: TestIncompleteDownloadsRemoved/sha256 (0.01s)
-    --- PASS: TestIncompleteDownloadsRemoved/truncated (0.01s)
-    --- PASS: TestIncompleteDownloadsRemoved/long (0.01s)
-    --- PASS: TestIncompleteDownloadsRemoved/size (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/wrong_pe (0.01s)
-    --- PASS: TestIncompleteDownloadsRemoved/wrong_cpu (0.01s)
-    --- PASS: TestIncompleteDownloadsRemoved/canceled (0.01s)
-=== RUN   TestRefuseBeforeNetwork
---- PASS: TestRefuseBeforeNetwork (0.00s)
-=== RUN   TestEsptoolToFirmware
-=== RUN   TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2
-=== RUN   TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3
-=== RUN   TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V)
-=== RUN   TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2
-=== RUN   TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V)
---- PASS: TestEsptoolToFirmware (3.22s)
-    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (0.50s)
-    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (0.50s)
-    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (0.50s)
-    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (0.63s)
-    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (0.79s)
-=== RUN   TestBuiltSetupDownload
---- PASS: TestBuiltSetupDownload (0.46s)
-=== RUN   TestSafetyInterlock
---- PASS: TestSafetyInterlock (0.00s)
-=== RUN   TestProfileRecord
-=== RUN   TestProfileRecord/Watterott_SilentStepStick_TMC2209_V2
-=== RUN   TestProfileRecord/BIGTREETECH_TMC2209_V1.3
-=== RUN   TestProfileRecord/ULN2003_·_28BYJ-48_(5_V)
---- PASS: TestProfileRecord (0.00s)
-    --- PASS: TestProfileRecord/Watterott_SilentStepStick_TMC2209_V2 (0.00s)
-    --- PASS: TestProfileRecord/BIGTREETECH_TMC2209_V1.3 (0.00s)
-    --- PASS: TestProfileRecord/ULN2003_·_28BYJ-48_(5_V) (0.00s)
-=== RUN   TestUnknownProfile
---- PASS: TestUnknownProfile (0.00s)
-=== RUN   TestWiring
---- PASS: TestWiring (0.00s)
-=== RUN   TestFixedULNInstructions
---- PASS: TestFixedULNInstructions (0.00s)
-=== RUN   TestOneFileInstaller
-=== RUN   TestOneFileInstaller/success
-=== RUN   TestOneFileInstaller/repeated
-=== RUN   TestOneFileInstaller/damaged_firmware
-=== RUN   TestOneFileInstaller/damaged_tool
-=== RUN   TestOneFileInstaller/tool_fails_before_writing
-=== RUN   TestOneFileInstaller/existing_destination_protected
---- PASS: TestOneFileInstaller (0.02s)
-    --- PASS: TestOneFileInstaller/success (0.01s)
-    --- PASS: TestOneFileInstaller/repeated (0.01s)
-    --- PASS: TestOneFileInstaller/damaged_firmware (0.00s)
-    --- PASS: TestOneFileInstaller/damaged_tool (0.00s)
-    --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.00s)
-    --- PASS: TestOneFileInstaller/existing_destination_protected (0.00s)
-=== RUN   TestProfileThroughBundle
-=== RUN   TestProfileThroughBundle/watterott
-=== RUN   TestProfileThroughBundle/btt
-=== RUN   TestProfileThroughBundle/uln
-=== RUN   TestProfileThroughBundle/corrupt_before_write
-=== RUN   TestProfileThroughBundle/corrupt_before_verify
---- PASS: TestProfileThroughBundle (0.06s)
-    --- PASS: TestProfileThroughBundle/watterott (0.01s)
-    --- PASS: TestProfileThroughBundle/btt (0.02s)
-    --- PASS: TestProfileThroughBundle/uln (0.01s)
-    --- PASS: TestProfileThroughBundle/corrupt_before_write (0.00s)
-    --- PASS: TestProfileThroughBundle/corrupt_before_verify (0.01s)
-=== RUN   TestUSBInterruption
-=== RUN   TestUSBInterruption/silent
-=== RUN   TestUSBInterruption/repeated
-=== RUN   TestUSBInterruption/abort
-=== RUN   TestUSBInterruption/late
-=== RUN   TestUSBInterruption/timeout
-=== RUN   TestUSBInterruption/healthy
-=== RUN   TestUSBInterruption/locked
-=== RUN   TestUSBInterruption/full
---- PASS: TestUSBInterruption (3.97s)
-    --- PASS: TestUSBInterruption/silent (0.64s)
-    --- PASS: TestUSBInterruption/repeated (0.64s)
+    --- PASS: TestUSBInterruption/repeated (0.61s)
     --- PASS: TestUSBInterruption/abort (0.01s)
-    --- PASS: TestUSBInterruption/late (0.80s)
-    --- PASS: TestUSBInterruption/timeout (0.51s)
-    --- PASS: TestUSBInterruption/healthy (1.06s)
+    --- PASS: TestUSBInterruption/late (0.82s)
+    --- PASS: TestUSBInterruption/timeout (0.55s)
+    --- PASS: TestUSBInterruption/healthy (1.07s)
     --- PASS: TestUSBInterruption/locked (0.00s)
-    --- PASS: TestUSBInterruption/full (0.31s)
+    --- PASS: TestUSBInterruption/full (0.33s)
 === RUN   TestAbortHandoff
---- PASS: TestAbortHandoff (0.03s)
+--- PASS: TestAbortHandoff (0.02s)
 PASS
-ok  	example.local/cmsetup	8.978s
+ok  	example.local/cmsetup	9.870s
 === RUN   TestImageBinding
 === RUN   TestImageBinding/uln_firmware
 === RUN   TestImageBinding/usb_profile
@@ -546,7 +641,7 @@ ok  	example.local/cmsetup	8.978s
 === RUN   TestImageBinding/version
 === RUN   TestImageBinding/length
 === RUN   TestImageBinding/corrupt
---- PASS: TestImageBinding (0.01s)
+--- PASS: TestImageBinding (0.02s)
     --- PASS: TestImageBinding/uln_firmware (0.00s)
     --- PASS: TestImageBinding/usb_profile (0.00s)
     --- PASS: TestImageBinding/btt (0.00s)
@@ -558,5 +653,21 @@ ok  	example.local/cmsetup	8.978s
     --- PASS: TestImageBinding/version (0.00s)
     --- PASS: TestImageBinding/length (0.00s)
     --- PASS: TestImageBinding/corrupt (0.00s)
+=== RUN   TestPlansBinding
+=== RUN   TestPlansBinding/version
+=== RUN   TestPlansBinding/ULN
+=== RUN   TestPlansBinding/BTT
+=== RUN   TestPlansBinding/Watterott
+=== RUN   TestPlansBinding/kein_Skript
+=== RUN   TestPlansBinding/abgeschnitten
+=== RUN   TestPlansBinding/ungueltige_Zeichen
+--- PASS: TestPlansBinding (0.00s)
+    --- PASS: TestPlansBinding/version (0.00s)
+    --- PASS: TestPlansBinding/ULN (0.00s)
+    --- PASS: TestPlansBinding/BTT (0.00s)
+    --- PASS: TestPlansBinding/Watterott (0.00s)
+    --- PASS: TestPlansBinding/kein_Skript (0.00s)
+    --- PASS: TestPlansBinding/abgeschnitten (0.00s)
+    --- PASS: TestPlansBinding/ungueltige_Zeichen (0.00s)
 PASS
-ok  	example.local/cmsetup/internal/bauen	1.030s
+ok  	example.local/cmsetup/internal/bauen	1.152s

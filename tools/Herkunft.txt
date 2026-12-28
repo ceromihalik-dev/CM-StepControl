@@ -1,7 +1,7 @@
 Espressif esptool 4.8.1 für Windows x64
 
 GitHub-Fassung
-Das fertige Einzelsetup CM-StepControl-1.9.0-Setup.exe enthält das Werkzeug.
+Das fertige Einzelsetup CM-StepControl-1.10.0-Setup.exe enthält das Werkzeug.
 Die folgenden Schritte sind nur für das frühere CM_Setup.exe, den
 Neubau des Einzelsetups und die manuelle Wiederherstellung erforderlich.
 

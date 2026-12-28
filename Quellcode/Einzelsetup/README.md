@@ -1,6 +1,14 @@
-# CM StepControl 1.9.0 für Windows x64
+# CM StepControl 1.10.0 für Windows x64
 
-Das portable Programm `CM-StepControl-1.9.0-Setup.exe` überträgt die Firmware und das gewählte Treiberprofil auf den NodeMCU V3 mit ESP8266 und 4 MB Flash. Es enthält esptool 4.8.1. Du brauchst ein USB-Datenkabel und den passenden USB-Seriell-Treiber für die Platine. Die EXE ist unsigniert.
+Das portable Programm `CM-StepControl-1.10.0-Setup.exe` überträgt die Firmware und das gewählte Treiberprofil auf den NodeMCU V3 mit ESP8266 und 4 MB Flash. Es enthält esptool 4.8.1. Du brauchst ein USB-Datenkabel und den passenden USB-Seriell-Treiber für die Platine. Die EXE ist unsigniert.
+
+## Anschlusspläne offline ansehen
+
+1. Im Feld „Treiberprofil“ den Treiber wählen und daneben auf **Anschlusspläne** klicken. Ohne Auswahl erscheint zuerst das Beispiel ULN2003. Im Browser kannst du alle drei Pläne vergleichen, ohne dadurch ein Treiberprofil für die Installation festzulegen.
+2. Die Pläne öffnen sich im Standardprogramm für HTML-Dateien, gewöhnlich im Browser. Du brauchst weder Internet noch einen angeschlossenen NodeMCU. Das Öffnen startet keine Installation und ändert die Einstellungen des Geräts nicht.
+3. Vor dem Verdrahten alle Netzteile und USB trennen. Während einer laufenden Installation die Pläne nur ansehen und die Verkabelung unverändert lassen.
+
+Das Einzelsetup enthält die vollständige HTML-Seite. Beim Öffnen prüft es deren SHA-256 und legt sie in `%LOCALAPPDATA%\CM-StepControl\Anschlussplaene\1.10.0` ab. Der Dateiname bestimmt das vorausgewählte Profil. Wenn Windows das Dokument nicht öffnen kann, steht der Pfad im Protokoll. Ziehe die HTML-Datei dann in deinen Browser.
 
 ## In Windows nach Updates suchen
 
@@ -22,7 +30,7 @@ Die Prüfsumme erkennt Übertragungsfehler. Sie ist keine digitale Signatur. Ver
 
 ## Installation über USB
 
-1. Motor stoppen und Stillstand abwarten. Zeitpläne und automatischen Wiederanlauf deaktivieren. Vor jedem Umstecken alle Netzteile und USB trennen. Für die Aktualisierung von 1.4.0 auf 1.9.0 empfehlen wir USB.
+1. Motor stoppen und Stillstand abwarten. Zeitpläne und automatischen Wiederanlauf deaktivieren. Vor jedem Umstecken alle Netzteile und USB trennen. Für die Aktualisierung von 1.4.0 auf 1.10.0 empfehlen wir USB.
 2. Die Verdrahtung für die Installation vorbereiten.
    * **Unveränderter ULN2003 ohne PCA9685**. Motorstecker vom ULN2003 abziehen. Alle externen Versorgungen trennen. Fest angeschlossene Leitungen IN1 bis IN4 und ein vorhandener IR-Sender an D8 dürfen bleiben. D7 bleibt frei.
    * **TMC2209 oder Treiberwechsel**. Sämtliche externen Module samt Versorgungs- und Signalleitungen vom NodeMCU trennen. Das gilt auch beim Wechsel zum ULN2003.
@@ -57,14 +65,14 @@ Der Datensatz besteht aus den zwölf ASCII-Zeichen `CMSTEP180USB`, dem Profilcod
 
 ## Bauen und prüfen
 
-Die Verzeichnisstruktur mit `../../CM_StepControl.bin` und `../../tools/esptool.exe` beibehalten. Im Ordner `Quellcode/Einzelsetup` mit Go 1.27.5 unter Windows in PowerShell `./Bauen.ps1` oder unter Linux `bash build.sh` aufrufen. Alternativ auf beiden Systemen `go run ./internal/bauen`. Die Go-Umgebung verwendet das eigene Betriebssystem. Der Buildhelfer wählt Windows x64 für das Setup.
+Die Verzeichnisstruktur mit `../../CM_StepControl.bin`, `../../Anschlussplaene.html` und `../../tools/esptool.exe` beibehalten. Im Ordner `Quellcode/Einzelsetup` mit Go 1.27.5 unter Windows in PowerShell `./Bauen.ps1` oder unter Linux `bash build.sh` aufrufen. Alternativ auf beiden Systemen `go run ./internal/bauen`. Die Go-Umgebung verwendet das eigene Betriebssystem. Der Buildhelfer wählt Windows x64 für das Setup.
 
-Der Buildhelfer prüft die ESP8266-Kopfzeilen, die aus Kompatibilitätsgründen beibehaltene TMC2209-Updatekennung, die Versionsangabe, Bildlänge, CRC und den esptool-Hash. Er erzeugt eine temporäre Kopie, bindet Firmware und Werkzeug ein, baut Manifest und Symbol und führt `go vet` für Windows x64 aus. Eine vorhandene EXE gleichen Namens im Hauptordner wird ersetzt. Zum Schluss vergleicht der Helfer die eingebetteten Dateien mit den Eingaben.
+Der Buildhelfer prüft die ESP8266-Kopfzeilen, die aus Kompatibilitätsgründen beibehaltene TMC2209-Updatekennung, die Versionsangabe, Bildlänge, CRC und den esptool-Hash. Er erzeugt eine temporäre Kopie, bindet Firmware, Anschlusspläne und Werkzeug ein, baut Manifest und Symbol und führt `go vet` für Windows x64 aus. Eine vorhandene EXE gleichen Namens im Hauptordner wird ersetzt. Zum Schluss vergleicht der Helfer die eingebetteten Dateien mit den Eingaben.
 
 Unter Linux prüfen `go test -count=1 ./...` und `go test -race -count=1 ./...` die Installation mit simuliertem USB-Werkzeug. Für den Race-Test wird ein lokaler C-Compiler benötigt. Die Netztests verwenden ausschließlich simulierte Antworten und stellen keine Verbindung zu GitHub her.
 
 Zusätzlich lässt sich mit `go test -count=1 -tags integration -run TestEsptoolToFirmware -v .` die Übergabe vom Setup an den originalen C++-Profilimport prüfen. Voraussetzung sind g++, Python 3 und esptool 4.8.1 mit seinen Python-Abhängigkeiten. Der Test verwendet die Firmware aus dem Hauptordner, führt die esptool-Kommandos mit simuliertem ESP8266 aus und liest den entstandenen Flash-Speicher in die C++-Logik ein. Er öffnet keinen echten COM-Port. Optional prüft die Umgebungsvariable `CM_STEP_LEGACY` zusätzlich eine USB-Migration mit dem originalen Speicherformat von Version 1.4.0. Dafür den absoluten Pfad zum alten Verzeichnis `CM_StepControl` mit der damaligen `Settings.h` angeben.
 
-Für einen simulierten Download der gebauten EXE kann `CM_STEP_TEST_SETUP` auf deren absoluten Pfad gesetzt werden. Dann `go test -count=1 -tags integration -run TestBuiltSetupDownload -v .` ausführen. Die EXE wird dabei nicht gestartet.
+Für einen simulierten Download der gebauten EXE kann `CM_STEP_TEST_SETUP` auf deren absoluten Pfad gesetzt werden. Dann `go test -count=1 -tags integration -run TestBuiltSetup -v .` ausführen. Der zweite Test prüft die Einbettung des HTML-Dokuments und alle vier Dateinamen. Die EXE wird dabei nicht gestartet.
 
-Das Quellarchiv von esptool befindet sich unter `../esptool-4.8.1-source.zip`. Projektangaben und Lizenztexte liegen im Verzeichnis `../../tools`. Die Testergebnisse stehen in `../Einzelsetup-Test.txt`.
+Die Projektangaben, die Bezugsquelle für esptool und die Lizenztexte liegen im Verzeichnis `../../tools`. Die Testergebnisse stehen in `../Einzelsetup-Test.txt`.

@@ -1,0 +1,6 @@
+PASS offline HTML filenames and fragments, 320/390/1280 px, exact wiring by profile, SVG clicks and keyboard
+PASS preview selected and unsaved profiles, independent plan switch, no writes or motor commands
+PASS preview plan gated while moving, stop button accessible
+PASS Page.h + simulated ESP selected and unsaved profiles, independent plan switch, no writes or motor commands
+PASS Page.h + simulated ESP plan gated while moving, stop button accessible
+PASS connection loss closes dialog, initial example preserves unconfigured state

@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
 
 func must(err error) {
@@ -23,7 +24,7 @@ func write(name string, b []byte) { must(os.WriteFile(name, b, 0600)) }
 // Unprivilegierte Ausführung, kein Installieren von USB-Treibern.
 const manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-<assemblyIdentity name="CM.StepControl.Setup" processorArchitecture="amd64" type="win32" version="1.9.0.0"/>
+<assemblyIdentity name="CM.StepControl.Setup" processorArchitecture="amd64" type="win32" version="1.10.0.0"/>
 <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
 <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
 </requestedPrivileges></security></trustInfo>
@@ -118,6 +119,20 @@ func object(ico []byte) []byte {
 	return buf.Bytes()
 }
 
+// Eingaben vor dem Einbetten auf Vollständigkeit und Versionsstand prüfen.
+func validPlans(plans []byte) error {
+	if !utf8.Valid(plans) {
+		return fmt.Errorf("Die Anschlusspläne müssen UTF-8 verwenden")
+	}
+	lowerPlans := bytes.ToLower(plans)
+	for _, word := range []string{"<html", "1.10.0", "uln2003", "bigtreetech", "watterott", "<script", "</script>", "</html>"} {
+		if !bytes.Contains(lowerPlans, []byte(word)) {
+			return fmt.Errorf("Unvollständige oder veraltete Anschlusspläne. Es fehlt %s", word)
+		}
+	}
+	return nil
+}
+
 func main() {
 	temp, e := os.MkdirTemp("", "CM-build-")
 	must(e)
@@ -135,6 +150,10 @@ func main() {
 	must(os.Mkdir(assets, 0700))
 	fw := read("../../CM_StepControl.bin")
 	must(validFirmware(fw))
+	plans := read("../../Anschlussplaene.html")
+	must(validPlans(plans))
+	planHash := fmt.Sprintf("%x", sha256.Sum256(plans))
+	write(filepath.Join(assets, "Anschlussplaene.html"), plans)
 	tool := read("../../tools/esptool.exe")
 	toolHash := fmt.Sprintf("%x", sha256.Sum256(tool))
 	if toolHash != "069db0f1e4d8f929f36d0f60243499eb670626c03a686376728998aaaad2f664" {
@@ -150,7 +169,7 @@ func main() {
 	must(e)
 	physical, e := filepath.EvalSymlinks(cwd)
 	must(e)
-	out := filepath.Join(physical, "..", "..", "CM-StepControl-1.9.0-Setup.exe")
+	out := filepath.Join(physical, "..", "..", "CM-StepControl-1.10.0-Setup.exe")
 	run := func(args ...string) {
 		c := exec.Command("go", args...)
 		c.Dir = temp
@@ -160,12 +179,12 @@ func main() {
 		must(c.Run())
 	}
 	run("vet", "./...")
-	run("build", "-buildvcs=false", "-trimpath", "-ldflags", "-s -w -H=windowsgui -X main.firmwareSHA="+fwHash, "-o", out, ".")
+	run("build", "-buildvcs=false", "-trimpath", "-ldflags", "-s -w -H=windowsgui -X main.firmwareSHA="+fwHash+" -X main.plansSHA="+planHash, "-o", out, ".")
 	exe := read(out)
-	for _, b := range [][]byte{fw, tool, []byte(fwHash), []byte(toolHash), []byte(manifest)} {
+	for _, b := range [][]byte{fw, tool, plans, []byte(planHash), []byte(fwHash), []byte(toolHash), []byte(manifest)} {
 		if !bytes.Contains(exe, b) {
 			panic("Einbettung unvollständig")
 		}
 	}
-	fmt.Printf("Firmware SHA-256 %s\nWerkzeug SHA-256 %s\nSetup SHA-256 %x\n", fwHash, toolHash, sha256.Sum256(exe))
+	fmt.Printf("Firmware SHA-256 %s\nWerkzeug SHA-256 %s\nAnschlusspläne SHA-256 %s\nSetup SHA-256 %x\n", fwHash, toolHash, planHash, sha256.Sum256(exe))
 }

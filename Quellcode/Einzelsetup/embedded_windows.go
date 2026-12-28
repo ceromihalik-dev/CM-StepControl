@@ -9,3 +9,6 @@ var bundledFirmware []byte
 
 //go:embed assets/esptool.exe
 var bundledTool []byte
+
+//go:embed assets/Anschlussplaene.html
+var bundledPlans []byte

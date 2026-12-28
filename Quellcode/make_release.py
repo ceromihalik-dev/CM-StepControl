@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import struct
 from make_update import wrap
+from embed_plans import embed
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'CM-StepControl-ESP8266-4M-D7'
@@ -23,7 +24,7 @@ def describe(name, data):
 
 def make_manifest(root, version, notes):
     if not isinstance(version, str) or not re.fullmatch(r'(?:0|[1-9][0-9]{0,7})(?:\.(?:0|[1-9][0-9]{0,7})){2}', version):
-        raise ValueError('Stabile Versionsnummer angeben, zum Beispiel 1.9.0')
+        raise ValueError('Stabile Versionsnummer angeben, zum Beispiel 1.10.0')
     if not isinstance(notes, str) or not 1 <= len(notes) <= 500 or not notes.isprintable() or '\ufffd' in notes:
         raise ValueError('Änderungshinweis mit 1 bis 500 druckbaren Zeichen angeben')
     stem = 'CM-StepControl-' + version
@@ -48,6 +49,17 @@ def make_manifest(root, version, notes):
             raise ValueError('Setup enthält nicht die erwartete Kennung ' + s)
     if exe.count(fw) != 1:
         raise ValueError('Setup muss genau einmal die zugehörige Firmware enthalten')
+    plans = (root / 'Anschlussplaene.html').read_bytes()
+    if exe.count(plans)!=1 or digest(plans).encode() not in exe:
+        raise ValueError('Setup enthält nicht die aktuellen Anschlusspläne')
+    for f in (root / 'Quellcode/CM_StepControl/Page.h', root / 'Vorschau.html'):
+        original=f.read_text('utf-8')
+        if original != embed(original, plans.decode('utf-8')):
+            raise ValueError(f.name+' enthält veraltete Anschlusspläne')
+        if f.name=='Page.h':
+            html=original.partition('R"CMWEB(')[2].partition(')CMWEB"')[0].encode()
+            if not html or html not in fw:
+                raise ValueError('Firmware enthält nicht die geprüfte Weboberfläche')
     tool = root / 'tools' / 'esptool.exe'
     if tool.exists():
         tooldata = tool.read_bytes()

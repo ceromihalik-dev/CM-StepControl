@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123f34"><title>CM StepControl · Anschlusspläne</title>
+<style>body{margin:0;background:#e8ede7}#wireRoot{margin:clamp(0px,2.3vw,26px) auto;border-radius:18px;overflow:hidden;box-shadow:0 12px 45px #14372a17}@media(max-width:640px){#wireRoot{margin:0;border-radius:0}}</style>
+<style id="wireStyle">
+#wireRoot,#wireRoot *{box-sizing:border-box}
+#wireRoot{font:15px/1.42 system-ui,sans-serif;--pine:#124537;--sand:#fbf6e8;--hair:#d8ccb4;--ink:#19392f;color:var(--ink);background:var(--sand);width:100%;max-width:910px;text-align:left;color-scheme:light}
+#wireRoot [hidden]{display:none!important}
+#wireRoot .wireTop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:17px 22px;background:#103e32;color:white}
+#wireRoot .wireBrand{letter-spacing:1.55px;font-size:10px;font-weight:720;color:#fed893}
+#wireRoot h2{margin:3px 0 0;font:700 clamp(21px,5.9vw,29px)/1.06 Georgia,serif;color:#fff8e9}
+#wireRoot .wireActions{display:flex;gap:7px;align-items:center}
+#wireRoot button,#wireRoot select{min-width:0;margin:0;font:650 14px/1.25 system-ui,sans-serif;min-height:44px;cursor:pointer;border:1px solid var(--hair);color:var(--pine);background:#fffdf6;padding:8px 10px;border-radius:10px}
+#wireRoot .wireActions button{width:auto;border-color:#76a190;background:transparent;color:#fff9ed;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;min-width:43px}
+#wireRoot .wireActions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#wireRoot button:focus-visible,#wireRoot select:focus-visible{outline:3px solid #d38526;outline-offset:2px}
+#wireRoot .wireBody{padding:18px 22px 14px}
+#wireRoot .wireTools{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+#wireRoot #wireProfile{width:100%;padding:8px;font-size:16px}
+#wireRoot .wireTabs{display:flex;gap:5px}
+#wireRoot .wireTabs button{flex:1;white-space:nowrap;padding:7px 4px}
+#wireRoot .wireTabs button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+#wireRoot .wireMeta{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:space-between;color:#5e604f;font-size:13px;margin:9px 0 14px}
+#wireRoot .wireWarn{display:flex;align-items:center;gap:10px;color:#7a2c20;background:#f8e6d9;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.38;margin-bottom:15px}
+#wireRoot .wireWarn b{flex:none;width:23px;height:23px;display:grid;place-items:center;border:1.6px solid currentColor;border-radius:50%}
+#wireContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#wireRoot .wireCard{border:1px solid var(--hair);border-radius:14px;background:#fffdf7;overflow:hidden;min-width:0}
+#wireRoot .wireHead{display:flex;align-items:center;gap:9px;padding:13px 15px 11px}
+#wireRoot .wireHead span{background:#e2eee3;border-radius:7px;padding:4px 7px;font:700 12px/1.2 system-ui,sans-serif;color:var(--pine)}
+#wireRoot h3{margin:0;font:700 19px/1.16 Georgia,serif;letter-spacing:0;color:#163f34}
+#wireRoot .wireDrawing{padding:8px 11px 9px;background-color:#f6f7ee;background-image:radial-gradient(#d5d9cc .7px, transparent .85px);background-size:10px 10px;border-block:1px solid #e6decb}
+#wireRoot .wireDrawing svg{display:block;width:100%;max-width:445px;height:auto;overflow:visible;margin:0 auto;font:650 15px system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:manipulation}
+#wireRoot g[data-link]{cursor:pointer;outline:none}
+#wireRoot g[data-link] .wireFocus{stroke:transparent;fill:transparent}
+#wireRoot g[data-link][aria-pressed=true] .wireFocus,#wireRoot g[data-link]:focus-visible .wireFocus{stroke:#be771b;stroke-width:2;fill:#f1b85a;fill-opacity:.16}
+#wireRoot .wireDrawing svg.hasPick g[data-link][aria-pressed=false]{opacity:.47}
+#wireRoot .wireNotes{padding:4px 15px 12px;line-height:1.44;font-size:14px;color:#354b41}
+#wireRoot .wireNotes p{margin:8px 0 0;font:inherit;color:inherit}
+#wireRoot strong{color:var(--pine)}
+#wireRoot .wireExplain{font-size:13px;line-height:1.42;background:#ebf1e7;color:#174e3e;padding:9px 15px;border-bottom:1px solid #d9e3d8;min-height:36px}
+#wireRoot .wireFoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 15px;padding-top:14px;color:#675d48;font-size:12px}
+#wireRoot #wirePrintName{display:none}
+@media(max-width:780px){
+ #wireRoot .wireTools{grid-template-columns:minmax(0,1fr);gap:8px}
+ #wireRoot .wireBody{padding:13px 12px}
+ #wireRoot .wireTop{padding:14px}
+ #wireRoot .wireTabs button{font-size:14px}
+ #wireRoot .wireActions span{display:none}
+}
+@media(max-width:680px){
+ #wireContent{grid-template-columns:minmax(0,1fr);gap:13px}
+ #wireRoot .wireMeta{display:block;font-size:12px;margin:8px 1px 11px}
+ #wireRoot .wireMeta span{display:block}
+ #wireRoot .wireDrawing{padding:7px 6px}
+ #wireRoot .wireHead{padding:12px}
+ #wireRoot .wireWarn{padding:9px;font-size:13px}
+}
+@media(max-width:360px){
+ #wireRoot .wireBrand{font-size:9px;letter-spacing:1px}
+ #wireRoot .wireTabs button{font-size:13px}
+ #wireRoot #wireProfile{font-size:14px}
+ #wireRoot .wireTop{padding:12px 9px}
+}
+#wireDialog{margin:auto;padding:0;border:0;border-radius:16px;overflow:auto;width:min(910px,96vw);max-width:100%;max-height:92vh;max-height:92dvh;background:#fbf6e8;overscroll-behavior:contain}
+#wireDialog::backdrop{background:#041b16ba}
+#wireDialog .wireTop{position:sticky;top:0;z-index:2}
+body:has(#wireDialog[open]){overflow:hidden}
+@media(max-width:680px){#wireDialog{width:100%;max-height:100vh;max-height:100dvh;border-radius:0}}
+@media print{
+ @page{size:A4 portrait;margin:11mm}
+ html,body,body:has(#wireDialog[open]){background:white!important;overflow:visible!important;height:auto!important}
+ body:has(#wireDialog[open]) > :not(#wireDialog){display:none!important}
+ #wireDialog[open],#wireRoot{position:static!important;display:block;margin:0!important;overflow:visible!important;width:100%!important;height:auto!important;max-height:none!important;max-width:none!important;box-shadow:none!important;border-radius:0!important}
+ #wireDialog::backdrop{background:none}
+ #wireRoot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #wireRoot .wireTop{position:static;padding:13px}
+ #wireRoot .wireActions,#wireRoot .wireTools,#wireRoot .wireMeta,#wireRoot .wireExplain{display:none}
+ #wireRoot #wirePrintName{display:block;font:700 16px system-ui;margin-bottom:12px}
+ #wireContent{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #wireRoot .wireBody{padding:14px 10px}
+ #wireRoot .wireNotes{font-size:13px}
+ #wireRoot .wireCard{break-inside:avoid}
+ #wireRoot .wireDrawing svg.hasPick g[data-link][aria-pressed=false]{opacity:1}
+ #wireRoot .wireDrawing .wireFocus{visibility:hidden}
+}
+</style></head>
+<body>
+<div id="wireRoot">
+<div class="wireTop">
+ <div><div class="wireBrand">CM STEPCONTROL · 1.10.0</div><h2 id="wireTitle">Anschlusspläne</h2></div>
+ <div class="wireActions">
+  <button type="button" id="wirePrint" aria-label="Plan drucken oder als PDF speichern" title="Plan drucken oder als PDF speichern"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 10.5h1"/></svg><span>Drucken</span></button>
+  <button type="button" id="wireClose" hidden aria-label="Anschlusspläne schließen" title="Schließen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
+ </div>
+</div>
+<div class="wireBody">
+ <div class="wireTools">
+  <select id="wireProfile" aria-label="Anschlussplan für Treiberprofil">
+   <option value="uln2003">ULN2003 · 28BYJ-48 (5 V)</option>
+   <option value="bigtreetech">BIGTREETECH TMC2209 V1.3</option>
+   <option value="watterott">Watterott TMC2209 V2</option>
+  </select>
+  <div class="wireTabs" role="group" aria-label="Baugruppe">
+   <button id="wireMotor" type="button">Motor</button>
+   <button id="wireIr" type="button">IR &amp; LED</button>
+   <button id="wirePca" type="button">PCA9685</button>
+  </div>
+ </div>
+ <div id="wirePrintName"></div>
+ <div class="wireMeta"><span id="wireContext">Die Auswahl ändert nur den angezeigten Plan.</span><span>Zum Hervorheben eine Leitung antippen.</span></div>
+ <div class="wireWarn"><b aria-hidden="true">!</b><div>Motor stoppen. Vor dem Umstecken alle Netzteile und USB trennen.</div></div>
+ <div id="wireContent"></div>
+ <div class="wireFoot"><span>Funktionsplan · Anschlussnamen am Modul prüfen. Die Positionen sind schematisch.</span><span>NodeMCU V3 · ESP8266</span></div>
+</div>
+</div>
+<script id="wireScript">
+(()=>{
+'use strict';
+const by=id=>document.getElementById('wire'+id);
+const dialog=by('Dialog'),profile=by('Profile'),parts=['Motor','Ir','Pca'];
+const devices=['watterott','bigtreetech','uln2003'];
+const ink={a:'#b95416',b:'#2361a6',c:'#8e397d',d:'#167562',v:'#bb2833',g:'#303e48',i:'#284ec4'};
+const cube=(x,y,w,h,r,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+const label=(x,y,t,c='#fffbea',size=15)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" text-anchor="middle">'+t+'</text>';
+const pin=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="6.1" fill="#efc981" stroke="#fff4d1" stroke-width="1"/><circle cx="'+x+'" cy="'+y+'" r="3.1" fill="#233d36"/>';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+let part=0,source=-1;
+// Eine Zeile beschreibt Quellanschluss, Zielanschluss, Leitungsfarbe, Funktion und optional den Serienwiderstand.
+function drawing(left,right,rows){
+ const height=rows.length*41+61;
+ let s='<svg viewBox="0 0 360 '+height+'" role="group" aria-label="'+esc(left+' und '+right)+'" xmlns="http://www.w3.org/2000/svg">';
+ for(const [x,title,bg] of [[2,left,'#153e37'],[251,right,'#24565c']]){
+  s+='<g aria-hidden="true">'+cube(x,3,107,height-6,9,bg);
+  for(const off of [8,99])s+='<circle cx="'+(x+off)+'" cy="12" r="2.7" fill="#b9c9b9"/>';
+  s+=label(x+53.5,30,title,'#ffdea4',title.length>10?12:14);
+  s+='<path d="M'+(x+8)+' 40h91" stroke="#76968e" stroke-width="1"/>';
+  for(let i=0;i<5;i++)s+=cube(x+34+i*9,height-10,5,4,1,'#82a094');
+  s+='</g>';
+ }
+ for(const [i,[start,end,key,role,R]] of rows.entries()){
+  const y=62+41*i,color=ink[key],w=Math.min(112,role.length*7.8+18);
+  const description=left+' '+start+' → '+right+' '+end+' · '+role;
+  s+='<g data-link="'+i+'" role="button" aria-pressed="false" tabindex="0" aria-label="'+esc(description)+'">'+
+    '<rect class="wireFocus" x="1" y="'+(y-19)+'" width="358" height="38" rx="8"/>'+
+    label(45,y+5,start,'#fffdf2',start.length>7?13:15)+label(315,y+5,end,'#fffdf2',end.length>7?13:15)+
+    '<path d="M96 '+y+'H264" stroke="'+color+'" stroke-width="4" fill="none"/>';
+  if(R)s+='<rect x="151" y="'+(y-8)+'" width="58" height="16" fill="#fffdf8" stroke="'+color+'" stroke-width="2"/>'+label(180,y+4,role,color,12);
+  else s+=cube(180-w/2,y-11,w,22,6,'#fffdf8')+label(180,y+4.5,role,color,13);
+  s+=pin(96,y)+pin(264,y)+'</g>';
+ }
+ return s+'</svg>';
+}
+function item(title,left,right,rows,notes,extra=''){return {title,left,right,rows,notes,extra}}
+const ground=['GND','GND','g','Masse'];
+const signal=(pin,gpio,end,key)=>[pin,end,key,'GPIO '+gpio];
+function motor(uln,btt){
+ if(uln)return [
+  item('ESP und Motortreiber','NodeMCU','ULN2003',[
+   signal('D1',5,'IN1','a'),signal('D2',4,'IN2','b'),signal('D5',14,'IN3','c'),signal('D6',12,'IN4','d'),ground
+  ],['<strong>D6 ist IN4.</strong> D7 und D0 frei lassen. Bei diesem Profil ist kein PCA9685 möglich.',
+     'D4 bleibt für die eingebaute Status-LED reserviert. Den Sender an D8 findest du unter „IR &amp; LED“.']),
+  item('Versorgung und Motor','Netzteil','ULN2003',[
+    ['+5 V','+ / VCC','v','5 V DC'],['0 V','− / GND','g','Masse']
+  ],['<strong>Nur für einen 5-V-Motor.</strong> Aufdruck am 28BYJ-48 prüfen. Den Motor über die Treiberplatine aus einem passenden 5-V-Netzteil versorgen. Niemals aus 3V3.',
+     'Netzteil-Minus, GND am Treiber und GND am ESP verbinden. Den fünfpoligen Motorstecker passend zur Führung einstecken.'],
+    '<svg viewBox="0 0 360 94" role="img" aria-label="Fünfpoliger Motorstecker des ULN2003 zum 28BYJ-48"><rect x="2" y="12" width="107" height="70" rx="9" fill="#24565c"/>'+
+    label(53,42,'ULN2003')+label(53,61,'5-polig','#ffdea4',13)+
+    '<path d="M123 30H236Q250 30 264 44M123 38H236Q250 38 264 48M123 46H236L264 52M123 54H236L264 56M123 62H236L264 60" fill="none" stroke="#86744c" stroke-width="4"/>'+
+    cube(98,19,30,54,4,'#e1ddc6')+cube(108,24,16,44,2,'#fffef7')+
+    label(184,84,'Steckleitung','#485c4c',12)+
+    '<rect x="247" y="10" width="109" height="73" rx="12" fill="#637b8a"/><circle cx="301" cy="31" r="13" fill="#a0b6bf"/><circle cx="301" cy="31" r="7" fill="#eac77a"/>'+
+    label(301,65,'28BYJ-48')+'</svg>')
+ ];
+ const name=btt?'BTT V1.3':'Watterott V2',vm=btt?'VS':'VM';
+ const pairs=btt?['A1','A2','B1','B2']:['M1A','M1B','M2A','M2B'];
+ const logic=[signal('D1',5,'STEP','a'),signal('D2',4,'DIR','b'),signal('D5',14,'EN','c'),
+   ['3V3','EN','v','4,7 kΩ',true],['3V3','VIO','v','Logik'],['3V3','MS1','v','HIGH'],['3V3','MS2','v','HIGH'],ground];
+ if(!btt)logic.push(['GND','SPREAD','g','LOW']);
+ return [
+  item('Steuerung · STEP/DIR','NodeMCU',name,logic,[
+   '<strong>EN ist aktiv LOW.</strong> D5 direkt mit EN verbinden. Zusätzlich einen Widerstand von 4,7 kΩ zwischen EN und 3V3 setzen. MS1 und MS2 an 3V3 ergeben hier 1/16-Mikroschritte.',
+   btt?'UART_RX, UART_TX und CLK frei lassen. Die Firmware nutzt kein UART.':'SPREAD für stealthChop an GND legen. Die UART-Anschlüsse bleiben offen.']),
+  item('Motor und Versorgung',name,'NEMA 17',[
+   [pairs[0],'A+','a','Spule A'],[pairs[1],'A−','a','Spule A'],[pairs[2],'B+','b','Spule B'],[pairs[3],'B−','b','Spule B']
+  ],['<strong>Je zwei Leitungen bilden eine Wicklung.</strong> Paare nach Motordatenblatt bestimmen. Motorstrom am Modul passend zum Motor einstellen.',
+     '12 V DC sind ein Beispiel. Die Motorversorgung nur an '+vm+' und GND anschließen. GND mit dem ESP verbinden. Einen geeigneten Stützelko nahe am Treiber polrichtig zwischen '+vm+' und GND setzen.',
+     btt?'Den Treiber vor dem Zuschalten der Versorgung auf richtige Orientierung prüfen.':'Beim Einschalten VM vor oder mit VIO anlegen. Beim Abschalten den Motor stoppen, EN auf HIGH setzen und zuerst VIO, dann VM abschalten.'],
+    drawing('Netzteil',name,[['+12 V',vm,'v','Motor +'],['0 V','GND','g','Masse']]))
+ ];
+}
+function infrared(uln){
+ return [
+  item('IR-Sender · 38 kHz','NodeMCU','IR-Sender',[
+   signal('D8',15,'Signal','d'),['3V3','VCC','v','3,3 V'],ground
+  ],['<strong>Nur für einen 3,3-V-tauglichen Sender mit Treiberstufe.</strong> Die Klemmen nach Beschriftung zuordnen. Eine lose IR-Diode benötigt eine eigene Strombegrenzung und Treiberstufe.',
+     'D8 muss beim Start LOW bleiben. Die RGB-Box erhält Befehle per Infrarot. Keine elektrische Verbindung vom ESP zur 12-V-Box.']),
+  item('Blaue Status-LED','NodeMCU','Auf Platine',[
+   signal('D4',2,'LED','i')
+  ],['<strong>Intern verbunden.</strong> An D4 kein Kabel anschließen. Die eingebaute LED leuchtet bei LOW. Unter „Einstellungen“ lässt sie sich abschalten oder von 1 bis 100 % dimmen.',
+     'Ein kurzer Impuls alle drei Sekunden bedeutet bereit. Langsames Blinken zeigt Motoransteuerung, schnelles Blinken den WLAN-Aufbau. Drei Impulse melden einen Fehler. Dauerlicht zeigt ein laufendes Web-Update.',
+     uln?'D7 bleibt bei ULN2003 frei.':'D7 ist für den Takt des optionalen Lichtmoduls reserviert. Kein IR-Empfänger an D7.'])
+ ];
+}
+function light(){
+ return [
+  item('Lichtmodul · Adresse 0x40','NodeMCU','PCA9685',[
+   signal('D6',12,'SDA','b'),signal('D7',13,'SCL','a'),signal('D0',16,'/OE','c'),
+   ['3V3','/OE','v','2,2 kΩ',true],['3V3','VCC','v','Logik'],ground
+  ],['<strong>Nur mit TMC2209.</strong> Beim Adafruit #815 einen zusätzlichen Pull-up von 2,2 kΩ zwischen /OE und 3V3 einsetzen. HIGH sperrt die Ausgänge.',
+     'Alle I²C-Pull-ups an 3,3 V. V+ bleibt frei. SCL liegt an D7. Vorhandene SCL-Leitung von D4 entfernen.']),
+  item('Ausgänge zur Endstufe','PCA9685','MOSFET',[
+   ['CH0','IN 1','a','Innenlicht'],['CH1','IN 2','b','LED-Kerzen'],ground
+  ],['<strong>Nur Steuersignale.</strong> CH0 und CH1 gehen an zwei externe, für 3,3 V geeignete MOSFET-Stufen mit Gate-Pulldowns. Die Leuchten separat passend zur Last versorgen.',
+     'Die Last gehört weder an einen PWM-Pin noch an 3V3. Auch bei ausgeschaltetem Licht kann an den Etagenkontakten Spannung anliegen.',
+     'Wer ausschließlich die IR-Platine verwendet, lässt das PCA9685 und alle hier gezeigten Zusatzleitungen weg.'])
+ ];
+}
+function renderPlan(n){
+ const uln=profile.value==='uln2003', btt=profile.value==='bigtreetech';
+ part=uln&&n===2?0:n;
+ by('Pca').hidden=uln;
+ parts.forEach((name,i)=>by(name).setAttribute('aria-pressed',String(i===part)));
+ by('PrintName').textContent=profile.selectedOptions[0].text+' · '+by(parts[part]).textContent;
+ by('Context').textContent=dialog&&source<0?'Beispielansicht. Am Gerät wurde noch kein Profil gewählt.':
+  dialog&&profile.value!==devices[source]?'Andere Ansicht. Die Treiberauswahl am Gerät bleibt unverändert.':'Die Auswahl ändert nur den angezeigten Plan.';
+ const cards=part===0?motor(uln,btt):part===1?infrared(uln):light();
+ by('Content').innerHTML=cards.map(({title,left,right,rows,notes,extra},i)=>
+  '<div class="wireCard"><div class="wireHead"><span>0'+(i+1)+'</span><h3>'+title+'</h3></div>'+
+  '<div class="wireDrawing">'+drawing(left,right,rows)+extra+'</div><div class="wireExplain" role="status" hidden></div>'+
+  '<div class="wireNotes">'+notes.map(t=>'<p>'+t+'</p>').join('')+'</div></div>').join('');
+ if(dialog)dialog.scrollTop=0;
+}
+function pick(el){
+ const area=el.closest('.wireCard'),active=el.getAttribute('aria-pressed')!=='true';
+ area.querySelectorAll('g[data-link]').forEach(x=>x.setAttribute('aria-pressed',String(active&&x===el)));
+ area.querySelectorAll('svg').forEach(x=>x.classList.toggle('hasPick',active&&x===el.ownerSVGElement));
+ const text=area.querySelector('.wireExplain');
+ text.textContent=active?el.getAttribute('aria-label'):'';
+ text.hidden=!active;
+}
+by('Content').onclick=e=>{const el=e.target.closest('g[data-link]');if(el)pick(el)};
+by('Content').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&e.target.matches('g[data-link]')){e.preventDefault();pick(e.target)}};
+profile.onchange=()=>renderPlan(part);
+parts.forEach((name,i)=>by(name).onclick=()=>renderPlan(i));
+by('Print').onclick=()=>window.print();
+if(dialog){
+ by('Close').hidden=false;
+ by('Close').onclick=()=>dialog.close();
+ document.getElementById('openPlans').onclick=()=>{
+  if(document.getElementById('openPlans').disabled)return;
+  source=hardwareFields().driver;
+  profile.value=devices[source]||'uln2003';
+  renderPlan(0);
+  dialog.showModal();
+  dialog.scrollTop=0;
+  by('Close').focus({preventScroll:true});
+ };
+}else{
+ const loadProfile=()=>{
+  const name=location.pathname.match(/Anschlussplaene-(uln2003|watterott|bigtreetech)\.html$/i);
+  const hash=location.hash.slice(1).toLowerCase();
+  profile.value=devices.includes(hash)?hash:name?name[1].toLowerCase():'uln2003';
+  renderPlan(0);
+ };
+ loadProfile();
+ window.addEventListener('hashchange',loadProfile);
+}
+})();
+</script></body></html>

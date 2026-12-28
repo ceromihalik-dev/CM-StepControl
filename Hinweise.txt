@@ -2,7 +2,7 @@ Hinweise zur früheren Version 1.4.0
 
 Das alte CM_Setup.exe, Quellcode/Setup sowie Dokumentation/ gehören zum
 Stand 1.4.0. Verwende für die aktuelle Version die Anleitung 00-Start.txt und
-das Einzelsetup CM-StepControl-1.9.0-Setup.exe oder die passende CMU.
+das Einzelsetup CM-StepControl-1.10.0-Setup.exe oder die passende CMU.
 
 Die Dateien für die historische Fassung gibt es zusammen unter
 https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45

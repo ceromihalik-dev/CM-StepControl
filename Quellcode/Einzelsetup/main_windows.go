@@ -52,6 +52,7 @@ const (
 	ctrDetached = 108
 	ctrProfile  = 109
 	ctrUpdate   = 110
+	ctrPlans    = 111
 	timerUI     = 107
 	tab         = 0x10000
 )
@@ -79,7 +80,7 @@ func wide(s string) *uint16 {
 func ptr(p *uint16) uintptr   { return uintptr(unsafe.Pointer(p)) }
 func set(h uintptr, s string) { p := wide(s); procSet.Call(h, ptr(p)); runtime.KeepAlive(p) }
 func msg(h uintptr, s string, flags uintptr) uintptr {
-	a, b := wide(s), wide("Weihnachtspyramide 1.9.0  |  TMC2209 / ULN2003")
+	a, b := wide(s), wide("Weihnachtspyramide "+setupVersion+"  |  TMC2209 / ULN2003")
 	v, _, _ := procMsg.Call(h, ptr(a), ptr(b), flags)
 	runtime.KeepAlive(a)
 	runtime.KeepAlive(b)
@@ -248,7 +249,7 @@ func start() {
 	}
 	gate := &backupGate{}
 	j := job{port: port, profile: activeProfile(), backups: backupDir(), send: post, backup: send(backups, 0xf0, 0, 0) == 1, slow: send(slow, 0xf0, 0, 0) == 1, gate: gate}
-	prompt := "CM StepControl 1.9.0 auf " + port + " installieren?\r\n" + j.profile.String() + "\r\n\r\nDie bisherige Firmware wird überschrieben. Dein Treiber wird nicht automatisch erkannt. Prüfe den Aufdruck auf deinem Modul.\r\n\r\nNur den ESP per USB versorgen. " + j.profile.beforeUSB() + " USB bis zum Abschluss der Prüfung angeschlossen lassen.\r\n\r\nErst nach der Installation und nur spannungsfrei verdrahten. " + j.profile.wiring() + " D4 bleibt frei. Den IR-Empfänger nicht wieder an D7 anschließen.\r\n\r\n"
+	prompt := "CM StepControl " + setupVersion + " auf " + port + " installieren?\r\n" + j.profile.String() + "\r\n\r\nDie bisherige Firmware wird überschrieben. Dein Treiber wird nicht automatisch erkannt. Prüfe den Aufdruck auf deinem Modul.\r\n\r\nNur den ESP per USB versorgen. " + j.profile.beforeUSB() + " USB bis zum Abschluss der Prüfung angeschlossen lassen.\r\n\r\nErst nach der Installation und nur spannungsfrei verdrahten. " + j.profile.wiring() + " D4 bleibt frei. Den IR-Empfänger nicht wieder an D7 anschließen.\r\n\r\n"
 	if j.backup {
 		prompt += "Zuerst wird der komplette Flash-Speicher lokal gesichert. Die Sicherung kann Passwörter enthalten. Bitte vertraulich aufbewahren."
 		if j.slow {
@@ -273,6 +274,16 @@ func start() {
 	}()
 }
 func apply(ev event) {
+	if ev.plans {
+		enable(plansButton, true)
+		if ev.err != nil {
+			appendLog(ev.err.Error())
+			if !running {
+				msg(window, ev.err.Error(), 0x30)
+			}
+		}
+		return
+	}
 	if ev.online != nil {
 		finishOnline(*ev.online)
 		return
@@ -304,8 +315,8 @@ func apply(ev event) {
 		return
 	}
 	setProgress(100)
-	set(status, "Firmware 1.9.0 und Treiberprofil wurden geschrieben und geprüft.")
-	success := "CM StepControl 1.9.0  ·  " + activeProfile().String() + "\r\n\r\nLade die Bedienseite neu und prüfe das Profil in den Einstellungen. Lass den Motor für die Prüfung getrennt. Schalte Zeitpläne und automatischen Wiederanlauf aus.\r\n\r\nTrenne USB und alle Netzteile vor dem Verdrahten. " + activeProfile().wiring() + " D4 bleibt frei. Den IR-Empfänger abgeklemmt lassen. Teste den Motor zuerst ohne Riemen.\r\n\r\nGeräte-WLAN    http://192.168.4.1\r\nHeimnetz    http://cm-stepcontrol.local oder die bekannte IP-Adresse"
+	set(status, "Firmware "+setupVersion+" und Treiberprofil wurden geschrieben und geprüft.")
+	success := "CM StepControl " + setupVersion + "  ·  " + activeProfile().String() + "\r\n\r\nLade die Bedienseite neu und prüfe das Profil in den Einstellungen. Lass den Motor für die Prüfung getrennt. Schalte Zeitpläne und automatischen Wiederanlauf aus.\r\n\r\nTrenne USB und alle Netzteile vor dem Verdrahten. " + activeProfile().wiring() + " D4 bleibt frei. Den IR-Empfänger abgeklemmt lassen. Teste den Motor zuerst ohne Riemen.\r\n\r\nGeräte-WLAN    http://192.168.4.1\r\nHeimnetz    http://cm-stepcontrol.local oder die bekannte IP-Adresse"
 	appendLog(success)
 	msg(window, success+"\r\n\r\nWerkseinstellung    CM-StepControl    ·    12345678    ·    Benutzer admin bei Abfrage\r\nEin gespeichertes Passwort bleibt gültig. Ändere das Standardpasswort nach der Einrichtung.", 0x40)
 }
@@ -353,6 +364,10 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 	case 0x111:
 		switch w & 0xffff {
+		case ctrPlans:
+			if w>>16 == 0 {
+				openPlans(activeProfile())
+			}
 		case ctrUpdate:
 			if w>>16 == 0 && !running {
 				startOnline(nil)
@@ -434,14 +449,15 @@ func main() {
 	bold = font("Segoe UI", 15, 600)
 	heading = font("Segoe UI", 25, 600)
 	mono = font("Consolas", 14, 400)
-	title = label("Weihnachtspyramide 1.9.0", 24, 15, 387, 38, heading)
+	title = label("Weihnachtspyramide "+setupVersion, 24, 15, 387, 38, heading)
 	checkButton = child("BUTTON", "GitHub-Update prüfen", ctrUpdate, tab, 464, 15, 212, 32, regular)
 	label("Vor dem Umstecken alle Netzteile und USB trennen. Profilhinweise beachten.", 24, 53, 660, 22, bold)
 	label("USB-Anschluss", 24, 94, 125, 24, bold)
 	dropdown = child("COMBOBOX", "", ctrPorts, tab|0x200003, 154, 90, 298, 210, regular)
 	refresh = child("BUTTON", "COM-Ports neu suchen", ctrRefresh, tab, 464, 87, 212, 31, regular)
 	label("Treiberprofil", 24, 132, 125, 24, bold)
-	profileList = child("COMBOBOX", "", ctrProfile, tab|0x200003, 154, 128, 522, 140, regular)
+	profileList = child("COMBOBOX", "", ctrProfile, tab|0x200003, 154, 128, 330, 140, regular)
+	plansButton = child("BUTTON", "Anschlusspläne", ctrPlans, tab, 496, 125, 180, 31, regular)
 	for _, d := range []driver{unselected, watterott, bigtreetech, uln2003} {
 		p := wide(d.String())
 		idx := send(profileList, 0x143, 0, ptr(p))

@@ -26,6 +26,7 @@ var targetFlash = regexp.MustCompile(`(?im)^Detected flash size:[ \t]*4MB[ \t]*$
 var percent = regexp.MustCompile(`\(\s*([0-9]{1,3})\s*%\)`)
 
 type event struct {
+	plans    bool
 	online   *onlineResult
 	status   string
 	log      string

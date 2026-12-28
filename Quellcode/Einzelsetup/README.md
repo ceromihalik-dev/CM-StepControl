@@ -1,14 +1,14 @@
-# CM StepControl 1.10.3 für Windows x64
+# CM StepControl 1.10.4 für Windows x64
 
-Das portable Programm `CM-StepControl-1.10.3-Setup.exe` überträgt die Firmware und das gewählte Treiberprofil auf den NodeMCU V3 mit ESP8266 und 4 MB Flash. Es enthält esptool 4.8.1. Du brauchst ein USB-Datenkabel und den passenden USB-Seriell-Treiber für die Platine. Die EXE ist unsigniert.
+Das portable Programm `CM-StepControl-1.10.4-Setup.exe` überträgt die Firmware und das gewählte Treiberprofil auf den NodeMCU V3 mit ESP8266 und 4 MB Flash. Es enthält esptool 4.8.1. Du brauchst ein USB-Datenkabel und den passenden USB-Seriell-Treiber für die Platine. Die EXE ist unsigniert.
 
 ## Werkseinstellungen per USB
 
 1. Motor stoppen. Erst das Netzteil und USB abziehen, dann alle Module und Signalleitungen trennen. Nur den NodeMCU per USB-Datenkabel mit dem PC verbinden.
-2. Im Setup 1.10.3 den COM-Port wählen. Für den Reset ist keine Profilwahl erforderlich. Die voreingestellte vollständige Sicherung kann WLAN-Kennwörter enthalten. Bewahre sie vertraulich auf.
+2. Im Setup 1.10.4 den COM-Port wählen. Für den Reset ist keine Profilwahl erforderlich. Die voreingestellte vollständige Sicherung kann WLAN-Kennwörter enthalten. Bewahre sie vertraulich auf.
 3. **Werkseinstellungen** anklicken. Die beiden Rückfragen prüfen und bestätigen. Das Kabel bis zum Ende der Prüfung stecken lassen.
 
-Die installierte Firmware bleibt erhalten. Der Installer unterstützt die unveränderten CM-StepControl-Versionen 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2 und 1.10.3 auf dem ESP8266 mit 4 MB Flash. Bei einer unbekannten Firmware oder fehlgeschlagener Sicherung bricht er vor dem Löschvorgang ab. Der Reset löscht die gespeicherten StepControl-Einstellungen einschließlich WLAN, Gerätekennwort, Profil, Übersetzung, Zeitplänen und eigenen IR-Codes. Für eine sichere Datenvernichtung vor der Weitergabe ist er ungeeignet.
+Die installierte Firmware bleibt erhalten. Der Installer unterstützt die unveränderten CM-StepControl-Versionen 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2, 1.10.3 und 1.10.4 auf dem ESP8266 mit 4 MB Flash. Bei einer unbekannten Firmware oder fehlgeschlagener Sicherung bricht er vor dem Löschvorgang ab. Der Reset löscht die gespeicherten StepControl-Einstellungen einschließlich WLAN, Gerätekennwort, Profil, Übersetzung, Zeitplänen und eigenen IR-Codes. Für eine sichere Datenvernichtung vor der Weitergabe ist er ungeeignet.
 
 Nach dem Neustart mit **CM-StepControl** verbinden. Kennwort **12345678**, bei Abfrage Benutzer **admin**. Unter [192.168.4.1](http://192.168.4.1/) das Passwort ändern und das Treiberprofil erneut bestätigen. Bis dahin bleibt der Motor gesperrt.
 
@@ -20,7 +20,7 @@ Alternativ den abgetrennten NodeMCU nur per USB starten, warten, bis die Steueru
 2. Die Pläne öffnen sich im Standardprogramm für HTML-Dateien, gewöhnlich im Browser. Du brauchst weder Internet noch einen angeschlossenen NodeMCU. Das Öffnen startet keine Installation und ändert die Einstellungen des Geräts nicht.
 3. Vor dem Verdrahten alle Netzteile und USB trennen. Während einer laufenden Installation die Pläne nur ansehen und die Verkabelung unverändert lassen.
 
-Das Einzelsetup enthält die vollständige HTML-Seite. Beim Öffnen prüft es deren SHA-256 und legt sie in `%LOCALAPPDATA%\CM-StepControl\Anschlussplaene\1.10.3` ab. Der Dateiname bestimmt das vorausgewählte Profil. Wenn Windows das Dokument nicht öffnen kann, steht der Pfad im Protokoll. Ziehe die HTML-Datei dann in deinen Browser.
+Das Einzelsetup enthält die vollständige HTML-Seite. Beim Öffnen prüft es deren SHA-256 und legt sie in `%LOCALAPPDATA%\CM-StepControl\Anschlussplaene\1.10.4` ab. Der Dateiname bestimmt das vorausgewählte Profil. Wenn Windows das Dokument nicht öffnen kann, steht der Pfad im Protokoll. Ziehe die HTML-Datei dann in deinen Browser.
 
 ## In Windows nach Updates suchen
 
@@ -42,7 +42,7 @@ Die Prüfsumme erkennt Übertragungsfehler. Sie ist keine digitale Signatur. Ver
 
 ## Installation über USB
 
-1. Motor stoppen und Stillstand abwarten. Zeitpläne und automatischen Wiederanlauf deaktivieren. Vor jedem Umstecken alle Netzteile und USB trennen. Für die Aktualisierung von 1.4.0 auf 1.10.3 empfehlen wir USB.
+1. Motor stoppen und Stillstand abwarten. Zeitpläne und automatischen Wiederanlauf deaktivieren. Vor jedem Umstecken alle Netzteile und USB trennen. Für die Aktualisierung von 1.4.0 auf 1.10.4 empfehlen wir USB.
 2. Die Verdrahtung für die Installation vorbereiten.
    * **Unveränderter ULN2003 ohne PCA9685**. Motorstecker vom ULN2003 abziehen. Alle externen Versorgungen trennen. Fest angeschlossene Leitungen IN1 bis IN4 und ein vorhandener IR-Sender an D8 dürfen bleiben. D7 bleibt frei.
    * **TMC2209 oder Treiberwechsel**. Sämtliche externen Module samt Versorgungs- und Signalleitungen vom NodeMCU trennen. Das gilt auch beim Wechsel zum ULN2003.

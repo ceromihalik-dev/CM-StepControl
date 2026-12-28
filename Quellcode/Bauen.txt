@@ -1,11 +1,11 @@
-﻿CM StepControl 1.10.3  |  Nachbau und Tests
+﻿CM StepControl 1.10.4  |  Nachbau und Tests
 
 Aus dem Verzeichnis Quellcode, Arduino CLI 1.6.1 mit ESP8266-Core 3.1.2,
 NodeMCU 1.0, ESP-12E, 4 MB / 2 MB FS, DIO 40 MHz, CPU 80 MHz.
 
 python3 -B embed_plans.py --check
 arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --output-dir build CM_StepControl
-python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.10.3.cmu
+python3 make_update.py build/CM_StepControl.ino.bin ../CM-StepControl-1.10.4.cmu
 
 Die BIN im Hauptverzeichnis entspricht der kompilierten Datei. Für das
 Einzelsetup die neue BIN als ../CM_StepControl.bin ablegen. Danach mit
@@ -24,7 +24,7 @@ und den Wiederanlauf. Siehe InstallProfile.h und Settings.h.
 Das Web-Update übernimmt ein vorhandenes Profil. Bei alten Daten ohne
 Profil ist in der Bedienoberfläche eine ausdrückliche Auswahl erforderlich.
 Neue CMU-Kennung mit „D7-PROFILES“ hinter dem alten Zielpräfix. Der
-Web-Updater 1.10.3 weist die alte D4-Firmware zurück.
+Web-Updater 1.10.4 weist die alte D4-Firmware zurück.
 
 Hosttests mit Bash, Python 3, g++ (C++17) und OpenSSL-Headern
 
@@ -34,7 +34,7 @@ python3 -B Tests/pyramid.py
 bash storeqa/test.sh
 bash netqa/test.sh
 bash irqa/test.sh
-bash updateqa/test.sh ../CM-StepControl-1.10.3.cmu
+bash updateqa/test.sh ../CM-StepControl-1.10.4.cmu
 
 Die Gegenproben mit 1.10.1 und 1.10.2 nutzen jeweils die ursprüngliche
 updateqa-Suite und die neue CMU. Der zweite Parameter von updateqa/test.sh ist
@@ -79,7 +79,13 @@ Beim Gerätestart hält die Firmware bootReason (ESP-Resetgrund), bootArmed
 (gespeicherte Freigabe), resumeResult (siehe ResumeStatus.h) und bootLow
 (LOW bei der Startprüfung) im RAM fest. Die Diagnose wird bei jedem Start
 neu initialisiert. Für die laufende Fahrt zählt das Feld armed. Der
-Wiederanlauf ist nur bei REASON_DEFAULT_RST mit gültigem Auftrag zulässig.
+Wiederanlauf setzt einen gültigen Auftrag voraus. Zusätzlich zum Kaltstart
+unterstützt 1.10.4 im Dauerlauf den externen Reset mit vollständig verlorener
+RTC-Markierung. Dazu sind extraResume=1 und confirmPower=yes nötig. Das
+reservierte Wort von SavedGear in V7 enthält nur bei diesem Auftrag 0x5ca7.
+Die RTC-Wörter 96 bis 103 sind für PowerMarker.h reserviert. evidence zeigt
+0 ohne Prüfung, 1 erhalten, 2 verloren, 3 teilweise erhalten, 4 RTC-Fehler.
+Tests/power.cpp prüft die Freigabe und die Sperren.
 Tests/restart_guard.cpp prüft 18 Startfälle. Tests/restart_matrix.cpp
 prüft drei Wiederanläufe sowie den Kaltstart nach Stopp je Konfiguration.
 
@@ -114,8 +120,8 @@ Die Version in Firmware, Weboberfläche, Vorschau, Plänen, Setup und den
 Tests gemeinsam erhöhen. Firmware, CMU und Setup neu bauen. esptool.exe für
 den Selbstbau wie in ../tools/Herkunft.txt beschrieben bereitstellen.
 
-python3 -B make_release.py --version 1.10.3 --notes "Kurzer Hinweis zur Version"
-python3 -B make_release.py --check --version 1.10.3
+python3 -B make_release.py --version 1.10.4 --notes "Kurzer Hinweis zur Version"
+python3 -B make_release.py --check --version 1.10.4
 
 Zum reinen Prüfen der bestehenden Dateien nur den zweiten Befehl ausführen.
 Die Prüfung vergleicht Firmware, CMU, Setup und die exakten Manifestdaten.

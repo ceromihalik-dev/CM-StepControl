@@ -1,7 +1,7 @@
 40100210 T _Z13releaseDriverv
 40100264 T _Z9timerStepv
-4023c7f8 T sigmaDeltaAttachPin
-4023c834 T sigmaDeltaDetachPin
-4023c85c T sigmaDeltaWrite
-4023c87c T sigmaDeltaSetPrescaler
-4023c8a4 T sigmaDeltaSetup
+4023ca7c T sigmaDeltaAttachPin
+4023cab8 T sigmaDeltaDetachPin
+4023cae0 T sigmaDeltaWrite
+4023cb00 T sigmaDeltaSetPrescaler
+4023cb28 T sigmaDeltaSetup

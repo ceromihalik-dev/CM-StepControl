@@ -239,3 +239,7 @@ int main(){
  puts("PASS all 44 keys while running, D7 reserved, manual code, reset single key and validation");
 }
 #endif
+
+#ifdef SHARE
+extern "C" void clearRtcForTest(){memset(ESP.rtc,0,sizeof ESP.rtc);}
+#endif

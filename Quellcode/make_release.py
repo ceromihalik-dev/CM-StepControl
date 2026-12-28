@@ -24,7 +24,7 @@ def describe(name, data):
 
 def make_manifest(root, version, notes):
     if not isinstance(version, str) or not re.fullmatch(r'(?:0|[1-9][0-9]{0,7})(?:\.(?:0|[1-9][0-9]{0,7})){2}', version):
-        raise ValueError('Stabile Versionsnummer angeben, zum Beispiel 1.10.3')
+        raise ValueError('Stabile Versionsnummer angeben, zum Beispiel 1.10.4')
     if not isinstance(notes, str) or not 1 <= len(notes) <= 500 or not notes.isprintable() or '\ufffd' in notes:
         raise ValueError('Änderungshinweis mit 1 bis 500 druckbaren Zeichen angeben')
     stem = 'CM-StepControl-' + version

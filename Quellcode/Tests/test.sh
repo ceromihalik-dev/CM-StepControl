@@ -26,3 +26,6 @@ g++ -Imock -std=c++17 -Wall -O2 restart_guard.cpp -o restart-test
 
 g++ -Imock -std=c++17 -Wall -O2 restart_matrix.cpp -o restart-matrix
 ./restart-matrix | tee restart_matrix.log
+
+g++ -Imock -std=c++17 -Wall -O2 power.cpp -o power-test
+./power-test | tee power.log

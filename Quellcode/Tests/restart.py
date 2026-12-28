@@ -151,4 +151,26 @@ with sync_playwright() as pw:
     diagnostic(0, 0, 0, 'Kein Wiederanlauf angefordert')
     assert not errors, errors
     print('PASS external reset blocks automatic operation, visible diagnostic, no stale restart on next cold boot')
+    page.wait_for_function('data && data.time >= 12000')
+    tap('restart')
+    expect(el('extraResume')).to_be_visible()
+    expect(el('extraResume')).not_to_be_checked()
+    tap('extraResume')
+    count=len(dialogs)
+    tap('right')
+    expect(el('mode')).to_have_text('Rechtslauf')
+    assert len(dialogs)==count+2 and state()['extraResume']
+    lib.clearRtcForTest.restype=None
+    lib.clearRtcForTest()
+    lib.reboot(6)
+    page.reload()
+    diagnostic(6,1,1,'Countdown läuft')
+    lib.elapse(10000)
+    expect(el('mode')).to_have_text('Rechtslauf')
+    diagnostic(6,1,2,'Motor angesteuert')
+    lib.reboot(6)
+    page.reload()
+    diagnostic(6,1,3,'Gesperrt, kein Kaltstart')
+    assert not state()['armed'] and not errors
+    print('PASS explicit extra confirmation, external reset after RTC loss, countdown, subsequent retained reset blocked')
     browser.close()

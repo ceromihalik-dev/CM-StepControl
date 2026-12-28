@@ -1,4 +1,19 @@
-﻿CM StepControl 1.10.3  |  28.12.2026
+﻿CM StepControl 1.10.4  |  28.12.2026
+
+Wenn der NodeMCU nach Stromausfall „Externer Reset“ meldet, unter Motor
+zuerst Dauerlauf, „Ohne Smartphone weiterlaufen“ und „Wiederanlauf nach
+Stromausfall“ aktivieren. Dann „Stromausfall zusätzlich erkennen“ einschalten.
+Mit Links oder Rechts starten und beide Rückfragen bestätigen. Während der
+Fahrt muss „Zusätzliche Erkennung aktiv“ erscheinen. Nach Stopp erneut wählen.
+
+Bei einem externen Reset mit verlorener RTC-Markierung startet die Steuerung
+nach zehn Sekunden selbstständig. Der Marker kann auch aus anderen Gründen
+verloren gehen. Nur bei gefahrlosem Anlauf freigeben. Bleibt die Markierung
+erhalten oder ist sie unvollständig, bleibt der Motor aus. Kurze Unterbrechungen
+können die Markierung erhalten. Unter Einstellungen → Letzter Gerätestart
+steht das Ergebnis. Die Option ist ab Werk aus und gilt nur für Dauerlauf.
+
+CM StepControl 1.10.3  |  28.12.2026
 
 • Der gespeicherte Wiederanlauf bleibt bei kurzen Signalen an FLASH
   während des Einschaltens und am Ende des Countdowns erhalten. Nach

@@ -1,10 +1,10 @@
 # CM StepControl · Weihnachtspyramide
 
-**Version 1.10.3** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Beide TMC2209-Profile haben ein frei einstellbares Motorlimit und eine konfigurierbare Riemenübersetzung.
+**Version 1.10.4** für NodeMCU V3 mit ESP8266 und 4 MB Flash. Die Weboberfläche steuert Motor, Licht und Wochenpläne. Beide TMC2209-Profile haben ein frei einstellbares Motorlimit und eine konfigurierbare Riemenübersetzung.
 
-**[Komplettpaket 1.10.3 als ZIP herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.3-Komplettpaket.zip)** · 26,4 MB mit Setup, Web-Update, Anleitung, Anschlussplänen, Quellcode und Prüfprotokollen. Für das Update am NodeMCU die enthaltene CMU auswählen.
+**[Komplettpaket 1.10.4 als ZIP herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.4-Komplettpaket.zip)** · Mit Setup, Web-Update, Anleitung, Anschlussplänen, Quellcode und Prüfprotokollen. Für das Update am NodeMCU die enthaltene CMU auswählen.
 
-[Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.3-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.3.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.10.3-Kurzanleitung.pdf)
+[Windows-Setup für x64 herunterladen](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.4-Setup.exe) · [Firmware-Update als CMU](https://raw.githubusercontent.com/ceromihalik-dev/CM-StepControl/main/CM-StepControl-1.10.4.cmu) · [Kurzanleitung als PDF](CM-StepControl-1.10.4-Kurzanleitung.pdf)
 
 ## Update über die Weboberfläche
 
@@ -32,11 +32,26 @@ Das Rechenbeispiel verwendet 16 U/min am Motor. Die Pyramide erreicht bei 4 zu 1
 
 Zuerst **Dauerlauf** wählen. Dann **Ohne Smartphone weiterlaufen** und **Wiederanlauf nach Stromausfall** einschalten, eine Richtung starten und die Rückfrage bestätigen. Während der Fahrt muss „Der Wiederanlauf ist aktiv“ angezeigt werden. Die Schalterstellung allein bestätigt keinen gespeicherten Auftrag.
 
-Nach einem erkannten Kaltstart wartet die Steuerung zehn Sekunden. Stopp, ein bestätigter FLASH-Tastendruck oder Änderungen am Antrieb löschen die Startfreigabe. Ein Reset per Taste oder über Software löst keinen automatischen Start aus. Die Option gilt für manuell gestartete Fahrten.
+Nach einem erkannten Kaltstart wartet die Steuerung zehn Sekunden. Stopp, ein bestätigter FLASH-Tastendruck oder Änderungen am Antrieb löschen die Startfreigabe. Ohne Zusatzoption lösen externe Resets keinen Wiederanlauf aus. Software-Neustarts bleiben gesperrt. Die Option gilt für manuell gestartete Fahrten.
 
 Seit 1.10.3 bleibt die Vorauswahl beim Wechsel zwischen Motorwinkel und Dauerlauf erhalten. Bei einer Winkelfahrt wird nach einem Stromausfall der **gesamte Winkel erneut** gefahren. Nach Stopp ist der Schalter aus. Um den Wiederanlauf erneut zu aktivieren, die Option wieder einschalten und beim Start bestätigen.
 
 Ein kurzes Störsignal an FLASH (D3) beim Einschalten oder am Ende des Countdowns konnte in 1.10.2 den gespeicherten Auftrag löschen. Die Steuerung wartet jetzt nach einem solchen Signal auf 30 ms stabilen HIGH-Pegel. Bei bestätigtem Tastendruck oder einem weiterhin instabilen Signal bricht sie ab. Das zusätzliche Zeitfenster beträgt höchstens eine halbe Sekunde.
+
+### Zusatzoption ab 1.10.4
+
+Wenn der NodeMCU nach Stromausfall „Externer Reset“ meldet, unter Motor
+zuerst Dauerlauf, „Ohne Smartphone weiterlaufen“ und „Wiederanlauf nach
+Stromausfall“ aktivieren. Dann „Stromausfall zusätzlich erkennen“ einschalten.
+Mit Links oder Rechts starten und beide Rückfragen bestätigen. Während der
+Fahrt muss „Zusätzliche Erkennung aktiv“ erscheinen. Nach Stopp erneut wählen.
+
+Bei einem externen Reset mit verlorener RTC-Markierung startet die Steuerung
+nach zehn Sekunden selbstständig. Der Marker kann auch aus anderen Gründen
+verloren gehen. Nur bei gefahrlosem Anlauf freigeben. Bleibt die Markierung
+erhalten oder ist sie unvollständig, bleibt der Motor aus. Kurze Unterbrechungen
+können die Markierung erhalten. Unter Einstellungen → Letzter Gerätestart
+steht das Ergebnis. Die Option ist ab Werk aus und gilt nur für Dauerlauf.
 
 ### Wenn der Motor stehen bleibt
 
@@ -44,7 +59,7 @@ Beim nächsten Einschalten **Einstellungen → Letzter Gerätestart** lesen, bev
 
 | Anzeige | Bedeutung |
 | --- | --- |
-| Startgrund | Nur ein vom ESP gemeldeter Kaltstart erlaubt den Wiederanlauf. Ein externer Reset oder ein Software-Neustart sperrt ihn. |
+| Startgrund | Die Zusatzoption prüft bei „Externer Reset“ zusätzlich die RTC-Markierung. |
 | Startauftrag | „Vorhanden“ bedeutet, dass beim Einschalten eine bestätigte Fahrt gespeichert war. „Keiner“ bedeutet, dass ein Auftrag fehlte. |
 | Ergebnis | „Motor angesteuert“ bestätigt den Startbefehl. Die tatsächliche Drehung wird nicht gemessen. Bei einem Abbruch steht hier der Grund. |
 
@@ -53,10 +68,10 @@ Für den Funktionstest nur bei gesichertem Aufbau eine niedrige Drehzahl wählen
 ## Werkseinstellungen per USB
 
 1. Motor stoppen. Erst das Netzteil und USB abziehen, dann alle Module und Signalleitungen trennen. Nur den NodeMCU per USB-Datenkabel mit dem PC verbinden.
-2. Im Setup 1.10.3 den COM-Port wählen. Für den Reset ist keine Profilwahl erforderlich. Die voreingestellte vollständige Sicherung kann WLAN-Kennwörter enthalten. Bewahre sie vertraulich auf.
+2. Im Setup 1.10.4 den COM-Port wählen. Für den Reset ist keine Profilwahl erforderlich. Die voreingestellte vollständige Sicherung kann WLAN-Kennwörter enthalten. Bewahre sie vertraulich auf.
 3. **Werkseinstellungen** anklicken. Die beiden Rückfragen prüfen und bestätigen. Das Kabel bis zum Ende der Prüfung stecken lassen.
 
-Die installierte Firmware bleibt erhalten. Der Installer unterstützt die unveränderten CM-StepControl-Versionen 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2 und 1.10.3 auf dem ESP8266 mit 4 MB Flash. Bei einer unbekannten Firmware oder fehlgeschlagener Sicherung bricht er vor dem Löschvorgang ab. Der Reset löscht die gespeicherten StepControl-Einstellungen einschließlich WLAN, Gerätekennwort, Profil, Zeitplänen und eigenen IR-Codes. Für eine sichere Datenvernichtung vor der Weitergabe ist er ungeeignet.
+Die installierte Firmware bleibt erhalten. Der Installer unterstützt die unveränderten CM-StepControl-Versionen 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2, 1.10.3 und 1.10.4 auf dem ESP8266 mit 4 MB Flash. Bei einer unbekannten Firmware oder fehlgeschlagener Sicherung bricht er vor dem Löschvorgang ab. Der Reset löscht die gespeicherten StepControl-Einstellungen einschließlich WLAN, Gerätekennwort, Profil, Zeitplänen und eigenen IR-Codes. Für eine sichere Datenvernichtung vor der Weitergabe ist er ungeeignet.
 
 Nach dem Neustart mit **CM-StepControl** verbinden. Kennwort **12345678**, bei Abfrage Benutzer **admin**. Unter [192.168.4.1](http://192.168.4.1/) das Passwort ändern und das Treiberprofil erneut bestätigen. Bis dahin bleibt der Motor gesperrt.
 
@@ -72,7 +87,7 @@ Im Windows-Setup öffnet **Anschlusspläne** neben der Treiberauswahl die lokale
 
 Beide TMC2209-Profile erzeugen die benötigten STEP/DIR-Signale mit 1/16-Mikroschritten. Das BX156-Blatt ist eine Ergänzung der PDF. Für die physische Anordnung der Pins gilt ausschließlich das passende Modulblatt. Die interaktiven Pläne auf dem ESP zeigen die drei bisherigen Profile.
 
-[Alle sechs Pläne als PDF](CM-StepControl-1.10.3-Anschlussplaene.pdf) · [Interaktive Pläne offline öffnen](Anschlussplaene.html)
+[Alle sechs Pläne als PDF](CM-StepControl-1.10.4-Anschlussplaene.pdf) · [Interaktive Pläne offline öffnen](Anschlussplaene.html)
 
 ![Beispiel für ULN2003, Motor und Versorgung](Ansichten/Anschlussplan-ULN2003.png)
 
@@ -82,7 +97,7 @@ Beide TMC2209-Profile erzeugen die benötigten STEP/DIR-Signale mit 1/16-Mikrosc
   <img src="Ansichten/Update-Aktuell.png" alt="GitHub-Suche im Reiter WLAN" width="31%" align="top">
 </p>
 
-## Von einer älteren Version auf 1.10.3 wechseln
+## Von einer älteren Version auf 1.10.4 wechseln
 
 Ab **1.9.0** kannst du über **WLAN → Firmware-Update → Auf GitHub nach Updates suchen** die neue Version laden und prüfen. Speichere die CMU-Datei vor dem Wechsel ins Geräte-WLAN. Bei einer älteren Firmware mit Web-Updater lade die **CMU-Datei** über den Link oben herunter. Für einen neuen ESP oder eine Firmware ohne Web-Updater verwendest du das **Windows-Setup**. Ein Installationsweg genügt.
 
@@ -96,7 +111,7 @@ Ab **1.9.0** kannst du über **WLAN → Firmware-Update → Auf GitHub nach Upda
 
 1. Am laufenden NodeMCU **FLASH etwa 3 Sekunden** drücken und loslassen. **12 Sekunden lösen einen Werksreset aus.**
 2. Innerhalb von 5 Minuten mit dem geschützten Geräte-WLAN verbinden. [http://192.168.4.1/](http://192.168.4.1/) aufrufen und **WLAN → Firmware-Update** öffnen.
-3. Die gespeicherte Datei `CM-StepControl-1.10.3.cmu` auswählen und die Installation bestätigen. Nach dem Neustart die Seite neu laden und Version sowie Treiberprofil prüfen. Ältere Stände ohne Treiberauswahl erfordern die Bestätigung unter **Einstellungen**.
+3. Die gespeicherte Datei `CM-StepControl-1.10.4.cmu` auswählen und die Installation bestätigen. Nach dem Neustart die Seite neu laden und Version sowie Treiberprofil prüfen. Ältere Stände ohne Treiberauswahl erfordern die Bestätigung unter **Einstellungen**.
 
 ### Windows-Setup über USB
 
@@ -137,6 +152,6 @@ Zum Ausprobieren das Projekt entpacken und [Vorschau.html](Vorschau.html) lokal 
 - [Prüfbericht](Pruefbericht.txt), [Setup-Tests](Quellcode/Einzelsetup-Test.txt), [Protokolle](Quellcode/Pruefprotokolle/), [SHA-256](SHA256.txt) und [esptool für den Selbstbau](tools/Herkunft.txt)
 - [Mechanik](https://github.com/ceromihalik-dev/CM-StepControl/tree/main/Mechanik/) mit Halter und Riemenscheiben für den 28BYJ-48
 
-**Historischer Stand** · Die Unterlagen unter `Dokumentation/`, das frühere `CM_Setup.exe`, `Quellcode/Setup/`, die alten Demo-Skripte, Tests im LOG-Format und die Dateien mit 1.4.0 im Namen gehören zur [Version 1.4.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45). Die Pakete mit 1.9.0 gehören zum [Stand 1.9.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/dbd8741e0bc55a39ac1b444335193400672cb2e8). Verwende für 1.10.3 die Downloads und Anschlussbelegung oben.
+**Historischer Stand** · Die Unterlagen unter `Dokumentation/`, das frühere `CM_Setup.exe`, `Quellcode/Setup/`, die alten Demo-Skripte, Tests im LOG-Format und die Dateien mit 1.4.0 im Namen gehören zur [Version 1.4.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/e6b4c094f0aeac5596f9565d98152e0efa545a45). Die Pakete mit 1.9.0 gehören zum [Stand 1.9.0](https://github.com/ceromihalik-dev/CM-StepControl/tree/dbd8741e0bc55a39ac1b444335193400672cb2e8). Verwende für 1.10.4 die Downloads und Anschlussbelegung oben.
 
 Projekt und Software © 2026 C. Mihalik. Für Bestandteile Dritter gelten die jeweiligen Lizenztexte und Herkunftshinweise in [Quellcode](Quellcode/) und [tools](tools/).

@@ -1,7 +1,7 @@
-﻿CM StepControl 1.10.3  |  Weihnachtspyramide  |  28.12.2026
+﻿CM StepControl 1.10.4  |  Weihnachtspyramide  |  28.12.2026
 NodeMCU V3, ESP8266, 4 MB
 
-Zuerst CM-StepControl-1.10.3-Kurzanleitung.pdf lesen.
+Zuerst CM-StepControl-1.10.4-Kurzanleitung.pdf lesen.
 
 WIEDERANLAUF PRÜFEN
 Im Reiter Motor zuerst Dauerlauf auswählen. „Ohne Smartphone weiterlaufen“
@@ -13,7 +13,20 @@ Zum Prüfen nur bei sicherem Aufbau die gesamte Steuerung einschließlich
 NodeMCU ausschalten. Keine Motorleitung unter Spannung trennen. Nach einem
 Kaltstart beginnt die Fahrt nach etwa zehn Sekunden. Bleibt der Motor stehen,
 unter Einstellungen → Letzter Gerätestart die drei Angaben prüfen. Seite 6
-der Kurzanleitung erklärt den Test. Ein Reset löst keinen Wiederanlauf aus.
+der Kurzanleitung erklärt den Test. Software-Neustarts bleiben gesperrt.
+
+Wenn der NodeMCU nach Stromausfall „Externer Reset“ meldet, unter Motor
+zuerst Dauerlauf, „Ohne Smartphone weiterlaufen“ und „Wiederanlauf nach
+Stromausfall“ aktivieren. Dann „Stromausfall zusätzlich erkennen“ einschalten.
+Mit Links oder Rechts starten und beide Rückfragen bestätigen. Während der
+Fahrt muss „Zusätzliche Erkennung aktiv“ erscheinen. Nach Stopp erneut wählen.
+
+Bei einem externen Reset mit verlorener RTC-Markierung startet die Steuerung
+nach zehn Sekunden selbstständig. Der Marker kann auch aus anderen Gründen
+verloren gehen. Nur bei gefahrlosem Anlauf freigeben. Bleibt die Markierung
+erhalten oder ist sie unvollständig, bleibt der Motor aus. Kurze Unterbrechungen
+können die Markierung erhalten. Unter Einstellungen → Letzter Gerätestart
+steht das Ergebnis. Die Option ist ab Werk aus und gilt nur für Dauerlauf.
 
 RIEMENANTRIEB BEI TMC2209
 Siehe Seite 4 der Kurzanleitung. Das lokale Update ist auf Seite 5 erklärt.
@@ -25,7 +38,7 @@ eigenes Zahlenfeld. Zulässig sind 1 bis 120 U/min in ganzen Schritten.
 Ab Werk sind es 8 U/min. Die zulässige Drehzahl der Mechanik ist unbekannt.
 Langsam beginnen. Bei Vibrationen, Blockieren oder Schrittverlusten stoppen.
 Nach dem Ändern den Motorzeitplan und den Wiederanlauf prüfen.
-Ein Werksreset ist für das Update von 1.10.2 nicht erforderlich.
+Ein Werksreset ist für das Update von 1.10.3 nicht erforderlich.
 
 WERKSEINSTELLUNGEN
 Für den USB-Reset nur den NodeMCU mit dem PC verbinden. Zunächst den Motor
@@ -33,7 +46,7 @@ stoppen, das Netzteil und USB abziehen. Alle Module und Leitungen trennen.
 USB-Datenkabel einstecken. Im Setup den COM-Port wählen, die Sicherung
 aktiviert lassen und auf „Werkseinstellungen“ klicken. Beide Rückfragen
 prüfen und bestätigen. Die installierte Firmware bleibt erhalten.
-Unterstützt werden die Originalversionen 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2 und 1.10.3.
+Unterstützt werden die Originalversionen 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2, 1.10.3 und 1.10.4.
 Danach WLAN, Treiberprofil, eigene IR-Codes und Zeitpläne neu einrichten.
 Eine normale Aktualisierung braucht keinen Reset. Siehe Kurzanleitung S. 2.
 
@@ -59,7 +72,7 @@ durchsehen, ohne die Einstellungen zu ändern. Eine Leitung antippen, um
 beide Anschlüsse hervorzuheben. Bei fehlendem Profil wird als Beispiel
 der ULN2003 angezeigt. Ein Motorstart schließt den Dialog automatisch.
 Alternativ im Windows-Setup neben dem Treiberprofil auf Anschlusspläne
-klicken oder Anschlussplaene.html offline öffnen. CM-StepControl-1.10.3-Anschlussplaene.pdf
+klicken oder Anschlussplaene.html offline öffnen. CM-StepControl-1.10.4-Anschlussplaene.pdf
 enthält die fünf Druckseiten und zusätzlich den Plan für den BX156.
 
 INSTALLATION
@@ -72,13 +85,13 @@ Die vier festen Signalleitungen und der IR-Sender dürfen in diesem Fall bleiben
 Bei TMC2209 oder einem Treiberwechsel alle Module vollständig vom ESP trennen.
 Danach ausschließlich den ESP über USB versorgen.
 
-• Windows x64. CM-StepControl-1.10.3-Setup.exe öffnen, COM-Port und Profil
+• Windows x64. CM-StepControl-1.10.4-Setup.exe öffnen, COM-Port und Profil
   auswählen, Sicherung aktiviert lassen und installieren. Die EXE ist
   eigenständig und unsigniert. Das Setup erkennt das Treibermodul nicht.
 • Alternative bei vorhandenem Web-Updater. FLASH etwa 3 Sekunden gedrückt
   halten, loslassen und ins geschützte Geräte-WLAN wechseln. 12 Sekunden
   lösen einen Werksreset aus. Unter http://192.168.4.1 im Reiter WLAN
-  innerhalb von 5 Minuten CM-StepControl-1.10.3.cmu installieren.
+  innerhalb von 5 Minuten CM-StepControl-1.10.4.cmu installieren.
   Bei einer Aktualisierung aus einem alten Stand ohne Treiberprofil anschließend
   „Einstellungen“ öffnen, Profil auswählen, speichern und Hinweis befolgen.
 • Einen der beiden Wege verwenden. USB beim Schreiben und Prüfen gesteckt lassen.

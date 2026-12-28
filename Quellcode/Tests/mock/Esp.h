@@ -4,6 +4,16 @@
 #include <cstdint>
 #include <cstring>
 struct FakeEsp {
+  uint32_t rtc[8]={};
+  bool failRtcRead=false,failRtcWrite=false;
+  bool rtcUserMemoryRead(uint32_t off,uint32_t* p,size_t n){
+    assert(off==96 && n==sizeof rtc);if(failRtcRead)return false;
+    memcpy(p,rtc,n);return true;
+  }
+  bool rtcUserMemoryWrite(uint32_t off,uint32_t* p,size_t n){
+    assert(off==96 && n==sizeof rtc);if(failRtcWrite)return false;
+    memcpy(rtc,p,n);return true;
+  }
   static uint32_t getCycleCount(){static uint32_t c=0;return c+=40;}
   static constexpr uint32_t base=0x3f8000;
   std::array<uint8_t,8192> bytes;

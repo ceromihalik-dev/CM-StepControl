@@ -70,7 +70,7 @@ func TestResetRequestWithoutProfile(t *testing.T) {
 			}
 			for i, required := range [][]string{
 				{"COM14", "USB", "ULN2003", "alle externen Leitungen abziehen", "ohne Motortreiber", "IR-Platine"},
-				{"COM14", "WLAN-Zugangsdaten", "Treiberprofil", "Übersetzung", "Zeitplänen", "1.10.1", "1.10.2", setupVersion, "IR-Codes", "Firmware bleibt erhalten", "Einstellungen jetzt löschen?"},
+				{"COM14", "WLAN-Zugangsdaten", "Treiberprofil", "Übersetzung", "Zeitplänen", "1.10.1", "1.10.2", "1.10.3", setupVersion, "IR-Codes", "Firmware bleibt erhalten", "Einstellungen jetzt löschen?"},
 			} {
 				for _, word := range required {
 					if !strings.Contains(prompts[i], word) {

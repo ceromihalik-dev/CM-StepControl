@@ -482,6 +482,8 @@ body:has(#wireDialog[open]){overflow:hidden}
 <div class="opts">
 <label class="switch" for="free"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M10 5h4"/></svg>Ohne Smartphone weiterlaufen<input id="free" type="checkbox" role="switch" disabled></label>
 <label class="switch" for="restart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5a8.6 8.6 0 1 0 10 0M12 2v10"/></svg>Wiederanlauf nach Stromausfall<input id="restart" type="checkbox" role="switch" disabled></label>
+<div id="extraBox" hidden><label class="switch" for="extraResume">Stromausfall zusätzlich erkennen<input id="extraResume" type="checkbox" role="switch" disabled></label>
+<p>Für Geräte, die nach Stromausfall „Externer Reset“ melden. Geht die RTC-Markierung verloren, kann der Motor auch nach einem Reset selbstständig starten.</p></div>
 </div>
 <div class="pair action">
 <button id="left" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.4 8.4 0 1 1 1 7 M4 3v7h7"/></svg> Links</button>
@@ -636,7 +638,7 @@ body:has(#wireDialog[open]){overflow:hidden}
 </div>
 <p id="netLock" class="warn"></p>
 <div id="updater" class="formBlock">
-<div class="updateHead"><h3>Firmware-Update</h3><span id="currentFw">1.10.3</span></div>
+<div class="updateHead"><h3>Firmware-Update</h3><span id="currentFw">1.10.4</span></div>
 <p id="driverVersion"></p>
 <div id="ghPanel" hidden>
 <button id="ghCheck" disabled>Auf GitHub nach Updates suchen</button>
@@ -701,13 +703,13 @@ body:has(#wireDialog[open]){overflow:hidden}
 </section>
 <button id="stop">Stopp</button>
 <div id="notice" role="status">Die Seite während der Fahrt geöffnet lassen.</div>
-<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.10.3<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
+<footer><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M0 9h30"/><use href="#spark" transform="translate(37 9) scale(.8)"/></svg><div class="credit">Version 1.10.4<strong>Ersteller · © 2026 C. Mihalik</strong></div><svg viewBox="0 0 44 17" aria-hidden="true"><path stroke="currentColor" d="M14 9h30"/><use href="#spark" transform="translate(7 9) scale(.8)"/></svg></footer>
 </main>
 <dialog id="wireDialog" aria-labelledby="wireTitle">
 <!--BEGIN_WIRE_BODY-->
 <div id="wireRoot">
 <div class="wireTop">
- <div><div class="wireBrand">CM STEPCONTROL · 1.10.3</div><h2 id="wireTitle">Anschlusspläne</h2></div>
+ <div><div class="wireBrand">CM STEPCONTROL · 1.10.4</div><h2 id="wireTitle">Anschlusspläne</h2></div>
  <div class="wireActions">
   <button type="button" id="wirePrint" aria-label="Plan drucken oder als PDF speichern" title="Plan drucken oder als PDF speichern"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 10.5h1"/></svg><span>Drucken</span></button>
   <button type="button" id="wireClose" hidden aria-label="Anschlusspläne schließen" title="Schließen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
@@ -847,6 +849,9 @@ function render(){
  const untrusted=anonymous(s);
  if(untrusted&&!running)restart.checked=false;
  restart.disabled=locked||!free.checked||untrusted;
+ $('extraBox').hidden=!continuous||!free.checked||!restart.checked||untrusted;
+ $('extraResume').disabled=locked||$('extraBox').hidden;
+ if($('extraBox').hidden)$('extraResume').checked=false;
  $('rpmUp').disabled=$('rpmDown').disabled=rpm.disabled=!moveReady(s)||!online||!!pending||!!awaiting||!!(s&&s.autoRun)||!!(moving&&!mine&&!s.free);
  $('angles').hidden=continuous;$('continuous').hidden=!continuous;
  $('relative').setAttribute('aria-pressed',String(!continuous));
@@ -883,7 +888,7 @@ function render(){
  else if(Date.now()<noteUntil)info(note,true);
  else if(!valid())info('Gib einen ganzen Winkel von 1 bis 3600 Grad ein.',true);
  else if(moving&&s.autoRun)info('Zeitplan aktiv. Der Motor läuft bis '+timeText(s.mt)+' Uhr. „Stopp“ beendet diese Fahrt.');
- else if(moving&&s.free)info('Der Motor läuft auch bei geschlossener Seite. '+(s.armed?(s.deg?'Bei Stromrückkehr beginnt der gesamte Winkel erneut.':'Der Wiederanlauf ist aktiv.'):'Kein Wiederanlauf nach Stromausfall.'));
+ else if(moving&&s.free)info('Der Motor läuft auch bei geschlossener Seite. '+(s.armed?(s.deg?'Bei Stromrückkehr beginnt der gesamte Winkel erneut.':'Der Wiederanlauf ist aktiv.'+(s.extraResume?' Zusätzliche Erkennung aktiv.':'')):'Kein Wiederanlauf nach Stromausfall.'));
  else if(moving&&!mine)info('Fahrt in einem anderen Fenster. Stopp ist verfügbar.',true);
  else if(moving)info('Lass die Seite geöffnet und den Bildschirm eingeschaltet. Stoppe vor einem Richtungswechsel.');
  else if(s.reason===4)info('Das Steuersignal fehlte. Die Fahrt wurde angehalten.',true);
@@ -909,6 +914,7 @@ function sync(s,force=false){
   if(s.deg)deg.value=s.deg;
   free.checked=!!s.free;
   restart.checked=!!s.free&&!!s.armed;
+  $('extraResume').checked=!!s.armed&&!!s.extraResume;
   editingSpeed=false;
  }
  if(!motorDirty&&!editingSpeed&&(familyChanged||changed||force||starting||(busy(s)&&!mine))){
@@ -1003,7 +1009,9 @@ function start(dir){
  if(auto&&!window.confirm('Wiederanlauf aktivieren? Nach Stromrückkehr startet der Motor nach 10 Sekunden selbstständig. '+
   (continuous?'Der Dauerlauf wird fortgesetzt.':'Bei einer Unterbrechung dreht der Motor den gesamten Winkel von '+Number(deg.value)+'° erneut. Die verbleibende Strecke ist unbekannt.')+
   ' Nur starten, wenn die Bewegung gefahrlos möglich ist.'))return;
- exchange('start',{dir,wheel100:wheelValue(),deg:continuous?0:Number(deg.value),free:Number(free.checked),restart:Number(auto)});
+ const extra=auto&&continuous&&$('extraResume').checked;
+ if(extra&&!window.confirm('Zusätzliche Erkennung für diesen Dauerlauf freigeben? Fehlt die RTC-Markierung bei einem externen Reset, startet der Motor nach 10 Sekunden. Das kann auch ohne Stromausfall passieren. Nur bestätigen, wenn ein unerwarteter Start gefahrlos ist.'))return;
+ exchange('start',{dir,wheel100:wheelValue(),deg:continuous?0:Number(deg.value),free:Number(free.checked),restart:Number(auto),...(extra?{extraResume:1,confirmPower:'yes'}:{})});
 }
 function saveNetwork(){
  if(!online||pending||busy(data)||!data.setup||data.fault)return;
@@ -1082,6 +1090,7 @@ $('relative').onclick=()=>setMode(false);
 $('endless').onclick=()=>setMode(true);
 free.onchange=()=>{if(!free.checked)restart.checked=false;editMotor()};
 restart.onchange=editMotor;
+$('extraResume').onchange=editMotor;
 $('left').onclick=()=>start(-1);
 $('right').onclick=()=>start(1);
 $('stop').onclick=()=>{clearIR();exchange('stop')};
@@ -1424,7 +1433,11 @@ function bootView(s){
  $('resumeResult').textContent=known?(result[s.resumeResult]||'Unbekannt'):'–';
  $('bootHint').textContent=!known?(!online?'Keine Verbindung zum Gerät.':'Die Vorschau zeigt keine echten Startdaten.'):
   s.resumeResult===7?'Der Speicher konnte nicht zuverlässig gelesen werden.':
-  s.resumeResult===3?'Nur nach einem Kaltstart ist ein automatischer Wiederanlauf möglich.':
+  s.evidence===4?'RTC-Prüfung fehlgeschlagen. Kein automatischer Start.':
+  s.evidence===3?'RTC-Markierung unvollständig. Start gesperrt.':
+  s.evidence===1?'RTC-Markierung erhalten. Externer Reset bleibt gesperrt.':
+  s.evidence===2?'RTC-Markierung verloren. Stromausfall vermutet. Die Drehung wird nicht gemessen.':
+  s.resumeResult===3?'Bei externer Reset-Meldung nach Stromausfall ist die zusätzliche Erkennung im Dauerlauf verfügbar.':
   s.resumeResult===6?'Prüfe die FLASH-Taste und die Leitung an D3.':
   s.resumeResult===5?'Die FLASH-Taste wurde beim Start als gedrückt erkannt.':
   s.resumeResult===1?'Du kannst den Wiederanlauf mit Stopp abbrechen.':
@@ -1656,7 +1669,7 @@ function githubView(s){
  const access=!!releaseAccess(s);
  if(!access||checkedFor&&s.fw!==checkedFor)dropRelease();
  const canRead=ghReady(s),canUse=!!checkedFile&&!!release&&access&&s.fw===checkedFor;
- $('currentFw').textContent=s&&updateVersion(s.fw)?s.fw:'1.10.3';
+ $('currentFw').textContent=s&&updateVersion(s.fw)?s.fw:'1.10.4';
  $('ghPanel').hidden=!access;
  $('ghCheck').disabled=!canRead;
  $('ghRelease').hidden=!release;

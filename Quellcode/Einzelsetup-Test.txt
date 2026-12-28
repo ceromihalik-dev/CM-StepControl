@@ -1,4 +1,4 @@
-CM StepControl 1.10.3  |  Prüfung des Windows-Setups
+CM StepControl 1.10.4  |  Prüfung des Windows-Setups
 
 Die Prüfungen liefen mit Go 1.27.5 unter Linux x64. Das Setup wurde als
 Windows-x64-Anwendung gebaut. Die Windows-Oberfläche, USB-Treiber und der
@@ -6,13 +6,13 @@ Betrieb am echten ESP8266 waren kein Bestandteil dieser Prüfung.
 
 Ergebnis
 
-  PASS  32 Tests und 159 Untertests
+  PASS  32 Tests und 162 Untertests
   PASS  Alle Tests mit aktivierter Race-Erkennung wiederholt
   PASS  go vet unter Linux und für das eingebettete Windows-Setup
   PASS  Zwei Builds des Setups lieferten bytegleiche EXE-Dateien
   PASS  PE32+ für Windows x64, GUI, Symbolressourcen, Manifest ohne Elevation
   PASS  Firmware, HTML und esptool je einmal bytegenau eingebettet
-  PASS  USB-Werksreset mit 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2 und 1.10.3
+  PASS  USB-Werksreset mit 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.10.2, 1.10.3 und 1.10.4
         jeweils mit und ohne Sicherung auf einem simulierten ESP8266
   PASS  Fehler beim Erkennen, Lesen, Abbrechen, Löschen und bei der Endprüfung
   PASS  Geschützte Nachbarsektoren und Vergleich der installierten Firmware
@@ -20,10 +20,10 @@ Ergebnis
 
 Die EXE ist unsigniert. Die Prüfsummen dienen dem Vergleich der Dateien.
 
-Firmware SHA-256 624cb946a7a66466d60f5e6675bac54aa6a6ef73050d3ad151cd8484ab8fb57b
+Firmware SHA-256 f01e196108f9e0716d8ab2077b7feebec54cefee4844faa5f945dea7234894d6
 Werkzeug SHA-256 069db0f1e4d8f929f36d0f60243499eb670626c03a686376728998aaaad2f664
-Anschlusspläne SHA-256 7576a03fa6bf6a2429e3335011d84e52a56b3727ea46779b6190ca7b883e244a
-Setup SHA-256 562abd3c1141d4ac946679e8377eb89b7dbde4b025a4647e0358f0d9868c4c7b
+Anschlusspläne SHA-256 67ae25fd5703609267b6cc35338c6ae777705e36bb2e0284788e4fb0e81328b5
+Setup SHA-256 02c011dbfb163fc05c2c620a8e5cb1365adbbb2cf052ad252578649fc281053c
 
 Anschlusspläne
 
@@ -50,7 +50,7 @@ Das Setup hat die gebaute EXE anhand simulierter Serverantworten gesucht,
 heruntergeladen und bytegenau verglichen. Getestet wurden unter anderem
 Versionsnummern, Zielkennung, feste HTTPS-Pfade, Weiterleitungen, Dateinamen,
 Größen, Prüfsummen, Abbruch, Zeitlimit und die Entfernung unvollständiger
-Downloads. Der Abruf einer öffentlich verfügbaren 1.10.3 wurde nicht geprüft.
+Downloads. Der Abruf einer öffentlich verfügbaren 1.10.4 wurde nicht geprüft.
 Die Windows-Herkunftsmarkierung und der Explorer-Dialog bleiben am PC zu prüfen.
 
 USB und Profilübernahme
@@ -70,7 +70,7 @@ einmaligen Import des USB-Profils ab.
 Vollständiges Protokoll des ersten Durchlaufs
 
 === RUN   TestExternalProcess
---- PASS: TestExternalProcess (0.03s)
+--- PASS: TestExternalProcess (0.04s)
 === RUN   TestSequence
 === RUN   TestSequence/default
 === RUN   TestSequence/slow
@@ -162,7 +162,7 @@ Vollständiges Protokoll des ersten Durchlaufs
     --- PASS: TestStrictManifest/external_url (0.00s)
     --- PASS: TestStrictManifest/alternate_stream (0.00s)
 === RUN   TestCheckThenDownload
---- PASS: TestCheckThenDownload (0.02s)
+--- PASS: TestCheckThenDownload (0.01s)
 === RUN   TestRejectBadNetwork
 === RUN   TestRejectBadNetwork/204
 === RUN   TestRejectBadNetwork/206
@@ -207,14 +207,14 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestIncompleteDownloadsRemoved/wrong_pe
 === RUN   TestIncompleteDownloadsRemoved/wrong_cpu
 === RUN   TestIncompleteDownloadsRemoved/canceled
---- PASS: TestIncompleteDownloadsRemoved (0.05s)
-    --- PASS: TestIncompleteDownloadsRemoved/sha256 (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/truncated (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/long (0.01s)
-    --- PASS: TestIncompleteDownloadsRemoved/size (0.01s)
+--- PASS: TestIncompleteDownloadsRemoved (0.03s)
+    --- PASS: TestIncompleteDownloadsRemoved/sha256 (0.01s)
+    --- PASS: TestIncompleteDownloadsRemoved/truncated (0.01s)
+    --- PASS: TestIncompleteDownloadsRemoved/long (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/size (0.00s)
     --- PASS: TestIncompleteDownloadsRemoved/wrong_pe (0.00s)
-    --- PASS: TestIncompleteDownloadsRemoved/wrong_cpu (0.01s)
-    --- PASS: TestIncompleteDownloadsRemoved/canceled (0.01s)
+    --- PASS: TestIncompleteDownloadsRemoved/wrong_cpu (0.00s)
+    --- PASS: TestIncompleteDownloadsRemoved/canceled (0.00s)
 === RUN   TestRefuseBeforeNetwork
 --- PASS: TestRefuseBeforeNetwork (0.00s)
 === RUN   TestEsptoolToFirmware
@@ -223,14 +223,14 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V)
 === RUN   TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2
 === RUN   TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V)
---- PASS: TestEsptoolToFirmware (6.82s)
-    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (0.93s)
-    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (1.53s)
-    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (0.72s)
-    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (1.62s)
-    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (1.59s)
+--- PASS: TestEsptoolToFirmware (5.65s)
+    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (1.16s)
+    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (0.76s)
+    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (1.07s)
+    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (0.87s)
+    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (1.46s)
 === RUN   TestBuiltSetupDownload
---- PASS: TestBuiltSetupDownload (0.09s)
+--- PASS: TestBuiltSetupDownload (0.10s)
 === RUN   TestBuiltSetupPlans
 --- PASS: TestBuiltSetupPlans (0.01s)
 === RUN   TestSafetyInterlock
@@ -282,6 +282,9 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestFixedULNInstructions
 --- PASS: TestFixedULNInstructions (0.00s)
 === RUN   TestEsptoolFactoryReset
+=== RUN   TestEsptoolFactoryReset/1.10.4
+=== RUN   TestEsptoolFactoryReset/1.10.4/backup=true
+=== RUN   TestEsptoolFactoryReset/1.10.4/backup=false
 === RUN   TestEsptoolFactoryReset/1.10.3
 === RUN   TestEsptoolFactoryReset/1.10.3/backup=true
 === RUN   TestEsptoolFactoryReset/1.10.3/backup=false
@@ -303,28 +306,31 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestEsptoolFactoryReset/unknown
 === RUN   TestEsptoolFactoryReset/settings
 === RUN   TestEsptoolFactoryReset/firmware
---- PASS: TestEsptoolFactoryReset (12.36s)
-    --- PASS: TestEsptoolFactoryReset/1.10.3 (2.20s)
-        --- PASS: TestEsptoolFactoryReset/1.10.3/backup=true (1.54s)
-        --- PASS: TestEsptoolFactoryReset/1.10.3/backup=false (0.66s)
-    --- PASS: TestEsptoolFactoryReset/1.10.2 (1.75s)
-        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=true (0.57s)
-        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=false (1.18s)
-    --- PASS: TestEsptoolFactoryReset/1.10.1 (1.12s)
-        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=true (0.60s)
-        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=false (0.52s)
-    --- PASS: TestEsptoolFactoryReset/1.10.0 (1.50s)
-        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=true (0.56s)
-        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=false (0.93s)
-    --- PASS: TestEsptoolFactoryReset/1.9.0 (2.47s)
-        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=true (1.02s)
-        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=false (1.45s)
-    --- PASS: TestEsptoolFactoryReset/1.8.0 (1.26s)
-        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=true (0.70s)
-        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=false (0.56s)
+--- PASS: TestEsptoolFactoryReset (14.21s)
+    --- PASS: TestEsptoolFactoryReset/1.10.4 (2.11s)
+        --- PASS: TestEsptoolFactoryReset/1.10.4/backup=true (0.90s)
+        --- PASS: TestEsptoolFactoryReset/1.10.4/backup=false (1.21s)
+    --- PASS: TestEsptoolFactoryReset/1.10.3 (2.29s)
+        --- PASS: TestEsptoolFactoryReset/1.10.3/backup=true (1.26s)
+        --- PASS: TestEsptoolFactoryReset/1.10.3/backup=false (1.03s)
+    --- PASS: TestEsptoolFactoryReset/1.10.2 (1.78s)
+        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=true (0.55s)
+        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=false (1.23s)
+    --- PASS: TestEsptoolFactoryReset/1.10.1 (2.17s)
+        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=true (1.25s)
+        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=false (0.92s)
+    --- PASS: TestEsptoolFactoryReset/1.10.0 (1.37s)
+        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=true (0.63s)
+        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=false (0.74s)
+    --- PASS: TestEsptoolFactoryReset/1.9.0 (1.34s)
+        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=true (0.83s)
+        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=false (0.51s)
+    --- PASS: TestEsptoolFactoryReset/1.8.0 (1.31s)
+        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=true (0.59s)
+        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=false (0.72s)
     --- PASS: TestEsptoolFactoryReset/unknown (0.32s)
-    --- PASS: TestEsptoolFactoryReset/settings (1.20s)
-    --- PASS: TestEsptoolFactoryReset/firmware (0.54s)
+    --- PASS: TestEsptoolFactoryReset/settings (0.90s)
+    --- PASS: TestEsptoolFactoryReset/firmware (0.60s)
 === RUN   TestFactoryResetGuards
 === RUN   TestFactoryResetGuards/minimal
 === RUN   TestFactoryResetGuards/backed
@@ -345,26 +351,26 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestFactoryResetGuards/failure-marker
 === RUN   TestFactoryResetGuards/extra-ok
 === RUN   TestFactoryResetGuards/message-spoof
---- PASS: TestFactoryResetGuards (0.08s)
+--- PASS: TestFactoryResetGuards (0.16s)
     --- PASS: TestFactoryResetGuards/minimal (0.01s)
-    --- PASS: TestFactoryResetGuards/backed (0.01s)
+    --- PASS: TestFactoryResetGuards/backed (0.02s)
     --- PASS: TestFactoryResetGuards/profile (0.00s)
     --- PASS: TestFactoryResetGuards/invalid-port (0.00s)
     --- PASS: TestFactoryResetGuards/wrong-size (0.00s)
     --- PASS: TestFactoryResetGuards/esp32 (0.00s)
     --- PASS: TestFactoryResetGuards/no-destination (0.00s)
     --- PASS: TestFactoryResetGuards/short-read (0.00s)
-    --- PASS: TestFactoryResetGuards/short-backup (0.00s)
+    --- PASS: TestFactoryResetGuards/short-backup (0.01s)
     --- PASS: TestFactoryResetGuards/abort-backup (0.00s)
     --- PASS: TestFactoryResetGuards/abort (0.00s)
-    --- PASS: TestFactoryResetGuards/hash (0.01s)
+    --- PASS: TestFactoryResetGuards/hash (0.03s)
     --- PASS: TestFactoryResetGuards/bad-size (0.00s)
-    --- PASS: TestFactoryResetGuards/no-output (0.00s)
-    --- PASS: TestFactoryResetGuards/erase-failed (0.01s)
+    --- PASS: TestFactoryResetGuards/no-output (0.01s)
+    --- PASS: TestFactoryResetGuards/erase-failed (0.03s)
     --- PASS: TestFactoryResetGuards/unverified (0.00s)
-    --- PASS: TestFactoryResetGuards/failure-marker (0.01s)
+    --- PASS: TestFactoryResetGuards/failure-marker (0.02s)
     --- PASS: TestFactoryResetGuards/extra-ok (0.01s)
-    --- PASS: TestFactoryResetGuards/message-spoof (0.00s)
+    --- PASS: TestFactoryResetGuards/message-spoof (0.01s)
 === RUN   TestOneFileInstaller
 === RUN   TestOneFileInstaller/success
 === RUN   TestOneFileInstaller/repeated
@@ -372,9 +378,9 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestOneFileInstaller/damaged_tool
 === RUN   TestOneFileInstaller/tool_fails_before_writing
 === RUN   TestOneFileInstaller/existing_destination_protected
---- PASS: TestOneFileInstaller (0.03s)
+--- PASS: TestOneFileInstaller (0.04s)
     --- PASS: TestOneFileInstaller/success (0.01s)
-    --- PASS: TestOneFileInstaller/repeated (0.01s)
+    --- PASS: TestOneFileInstaller/repeated (0.02s)
     --- PASS: TestOneFileInstaller/damaged_firmware (0.00s)
     --- PASS: TestOneFileInstaller/damaged_tool (0.00s)
     --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.00s)
@@ -387,7 +393,7 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestProfileThroughBundle/corrupt_before_verify
 --- PASS: TestProfileThroughBundle (0.07s)
     --- PASS: TestProfileThroughBundle/watterott (0.02s)
-    --- PASS: TestProfileThroughBundle/btt (0.01s)
+    --- PASS: TestProfileThroughBundle/btt (0.02s)
     --- PASS: TestProfileThroughBundle/uln (0.02s)
     --- PASS: TestProfileThroughBundle/corrupt_before_write (0.01s)
     --- PASS: TestProfileThroughBundle/corrupt_before_verify (0.01s)
@@ -400,19 +406,19 @@ Vollständiges Protokoll des ersten Durchlaufs
 === RUN   TestUSBInterruption/healthy
 === RUN   TestUSBInterruption/locked
 === RUN   TestUSBInterruption/full
---- PASS: TestUSBInterruption (4.23s)
+--- PASS: TestUSBInterruption (3.86s)
     --- PASS: TestUSBInterruption/silent (0.61s)
-    --- PASS: TestUSBInterruption/repeated (0.63s)
-    --- PASS: TestUSBInterruption/abort (0.10s)
-    --- PASS: TestUSBInterruption/late (0.83s)
+    --- PASS: TestUSBInterruption/repeated (0.60s)
+    --- PASS: TestUSBInterruption/abort (0.00s)
+    --- PASS: TestUSBInterruption/late (0.80s)
     --- PASS: TestUSBInterruption/timeout (0.51s)
-    --- PASS: TestUSBInterruption/healthy (1.21s)
-    --- PASS: TestUSBInterruption/locked (0.01s)
-    --- PASS: TestUSBInterruption/full (0.28s)
+    --- PASS: TestUSBInterruption/healthy (1.05s)
+    --- PASS: TestUSBInterruption/locked (0.00s)
+    --- PASS: TestUSBInterruption/full (0.27s)
 === RUN   TestAbortHandoff
 --- PASS: TestAbortHandoff (0.00s)
 PASS
-ok  	example.local/cmsetup	23.866s
+ok  	example.local/cmsetup	24.233s
 === RUN   TestImageBinding
 === RUN   TestImageBinding/uln_firmware
 === RUN   TestImageBinding/usb_profile
@@ -454,12 +460,12 @@ ok  	example.local/cmsetup	23.866s
     --- PASS: TestPlansBinding/abgeschnitten (0.00s)
     --- PASS: TestPlansBinding/ungueltige_Zeichen (0.00s)
 PASS
-ok  	example.local/cmsetup/internal/bauen	0.017s
+ok  	example.local/cmsetup/internal/bauen	0.013s
 
 Erneuter Durchlauf mit Race-Erkennung
 
 === RUN   TestExternalProcess
---- PASS: TestExternalProcess (0.03s)
+--- PASS: TestExternalProcess (0.02s)
 === RUN   TestSequence
 === RUN   TestSequence/default
 === RUN   TestSequence/slow
@@ -523,7 +529,7 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestStrictManifest/path_traversal
 === RUN   TestStrictManifest/external_url
 === RUN   TestStrictManifest/alternate_stream
---- PASS: TestStrictManifest (0.02s)
+--- PASS: TestStrictManifest (0.01s)
     --- PASS: TestStrictManifest/duplicate (0.00s)
     --- PASS: TestStrictManifest/duplicate_nested (0.00s)
     --- PASS: TestStrictManifest/missing_field (0.00s)
@@ -551,7 +557,7 @@ Erneuter Durchlauf mit Race-Erkennung
     --- PASS: TestStrictManifest/external_url (0.00s)
     --- PASS: TestStrictManifest/alternate_stream (0.00s)
 === RUN   TestCheckThenDownload
---- PASS: TestCheckThenDownload (0.02s)
+--- PASS: TestCheckThenDownload (0.03s)
 === RUN   TestRejectBadNetwork
 === RUN   TestRejectBadNetwork/204
 === RUN   TestRejectBadNetwork/206
@@ -596,7 +602,7 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestIncompleteDownloadsRemoved/wrong_pe
 === RUN   TestIncompleteDownloadsRemoved/wrong_cpu
 === RUN   TestIncompleteDownloadsRemoved/canceled
---- PASS: TestIncompleteDownloadsRemoved (0.07s)
+--- PASS: TestIncompleteDownloadsRemoved (0.05s)
     --- PASS: TestIncompleteDownloadsRemoved/sha256 (0.01s)
     --- PASS: TestIncompleteDownloadsRemoved/truncated (0.01s)
     --- PASS: TestIncompleteDownloadsRemoved/long (0.02s)
@@ -612,16 +618,16 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V)
 === RUN   TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2
 === RUN   TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V)
---- PASS: TestEsptoolToFirmware (4.78s)
-    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (0.96s)
-    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (0.79s)
-    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (0.70s)
-    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (0.95s)
-    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (1.13s)
+--- PASS: TestEsptoolToFirmware (4.10s)
+    --- PASS: TestEsptoolToFirmware/0_Watterott_SilentStepStick_TMC2209_V2 (0.83s)
+    --- PASS: TestEsptoolToFirmware/1_BIGTREETECH_TMC2209_V1.3 (0.67s)
+    --- PASS: TestEsptoolToFirmware/2_ULN2003_·_28BYJ-48_(5_V) (0.60s)
+    --- PASS: TestEsptoolToFirmware/3_Watterott_SilentStepStick_TMC2209_V2 (0.82s)
+    --- PASS: TestEsptoolToFirmware/4_ULN2003_·_28BYJ-48_(5_V) (0.95s)
 === RUN   TestBuiltSetupDownload
---- PASS: TestBuiltSetupDownload (0.23s)
+--- PASS: TestBuiltSetupDownload (0.20s)
 === RUN   TestBuiltSetupPlans
---- PASS: TestBuiltSetupPlans (0.13s)
+--- PASS: TestBuiltSetupPlans (0.04s)
 === RUN   TestSafetyInterlock
 --- PASS: TestSafetyInterlock (0.00s)
 === RUN   TestResetRequiresPortAndIdleInstaller
@@ -671,6 +677,9 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestFixedULNInstructions
 --- PASS: TestFixedULNInstructions (0.00s)
 === RUN   TestEsptoolFactoryReset
+=== RUN   TestEsptoolFactoryReset/1.10.4
+=== RUN   TestEsptoolFactoryReset/1.10.4/backup=true
+=== RUN   TestEsptoolFactoryReset/1.10.4/backup=false
 === RUN   TestEsptoolFactoryReset/1.10.3
 === RUN   TestEsptoolFactoryReset/1.10.3/backup=true
 === RUN   TestEsptoolFactoryReset/1.10.3/backup=false
@@ -692,28 +701,31 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestEsptoolFactoryReset/unknown
 === RUN   TestEsptoolFactoryReset/settings
 === RUN   TestEsptoolFactoryReset/firmware
---- PASS: TestEsptoolFactoryReset (12.24s)
-    --- PASS: TestEsptoolFactoryReset/1.10.3 (1.94s)
-        --- PASS: TestEsptoolFactoryReset/1.10.3/backup=true (1.16s)
+--- PASS: TestEsptoolFactoryReset (15.03s)
+    --- PASS: TestEsptoolFactoryReset/1.10.4 (1.89s)
+        --- PASS: TestEsptoolFactoryReset/1.10.4/backup=true (1.06s)
+        --- PASS: TestEsptoolFactoryReset/1.10.4/backup=false (0.83s)
+    --- PASS: TestEsptoolFactoryReset/1.10.3 (1.99s)
+        --- PASS: TestEsptoolFactoryReset/1.10.3/backup=true (1.21s)
         --- PASS: TestEsptoolFactoryReset/1.10.3/backup=false (0.77s)
-    --- PASS: TestEsptoolFactoryReset/1.10.2 (2.18s)
-        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=true (1.15s)
-        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=false (1.02s)
-    --- PASS: TestEsptoolFactoryReset/1.10.1 (1.77s)
-        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=true (1.17s)
-        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=false (0.60s)
-    --- PASS: TestEsptoolFactoryReset/1.10.0 (1.52s)
-        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=true (0.68s)
-        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=false (0.84s)
-    --- PASS: TestEsptoolFactoryReset/1.9.0 (1.40s)
-        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=true (0.71s)
-        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=false (0.68s)
-    --- PASS: TestEsptoolFactoryReset/1.8.0 (1.70s)
-        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=true (1.08s)
-        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=false (0.62s)
-    --- PASS: TestEsptoolFactoryReset/unknown (0.29s)
-    --- PASS: TestEsptoolFactoryReset/settings (0.79s)
-    --- PASS: TestEsptoolFactoryReset/firmware (0.64s)
+    --- PASS: TestEsptoolFactoryReset/1.10.2 (2.19s)
+        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=true (0.75s)
+        --- PASS: TestEsptoolFactoryReset/1.10.2/backup=false (1.44s)
+    --- PASS: TestEsptoolFactoryReset/1.10.1 (1.98s)
+        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=true (1.15s)
+        --- PASS: TestEsptoolFactoryReset/1.10.1/backup=false (0.82s)
+    --- PASS: TestEsptoolFactoryReset/1.10.0 (1.46s)
+        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=true (0.75s)
+        --- PASS: TestEsptoolFactoryReset/1.10.0/backup=false (0.71s)
+    --- PASS: TestEsptoolFactoryReset/1.9.0 (1.97s)
+        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=true (0.78s)
+        --- PASS: TestEsptoolFactoryReset/1.9.0/backup=false (1.19s)
+    --- PASS: TestEsptoolFactoryReset/1.8.0 (1.54s)
+        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=true (0.89s)
+        --- PASS: TestEsptoolFactoryReset/1.8.0/backup=false (0.65s)
+    --- PASS: TestEsptoolFactoryReset/unknown (0.65s)
+    --- PASS: TestEsptoolFactoryReset/settings (0.68s)
+    --- PASS: TestEsptoolFactoryReset/firmware (0.68s)
 === RUN   TestFactoryResetGuards
 === RUN   TestFactoryResetGuards/minimal
 === RUN   TestFactoryResetGuards/backed
@@ -734,9 +746,9 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestFactoryResetGuards/failure-marker
 === RUN   TestFactoryResetGuards/extra-ok
 === RUN   TestFactoryResetGuards/message-spoof
---- PASS: TestFactoryResetGuards (0.21s)
+--- PASS: TestFactoryResetGuards (0.32s)
     --- PASS: TestFactoryResetGuards/minimal (0.01s)
-    --- PASS: TestFactoryResetGuards/backed (0.03s)
+    --- PASS: TestFactoryResetGuards/backed (0.05s)
     --- PASS: TestFactoryResetGuards/profile (0.00s)
     --- PASS: TestFactoryResetGuards/invalid-port (0.00s)
     --- PASS: TestFactoryResetGuards/wrong-size (0.00s)
@@ -746,13 +758,13 @@ Erneuter Durchlauf mit Race-Erkennung
     --- PASS: TestFactoryResetGuards/short-backup (0.02s)
     --- PASS: TestFactoryResetGuards/abort-backup (0.00s)
     --- PASS: TestFactoryResetGuards/abort (0.00s)
-    --- PASS: TestFactoryResetGuards/hash (0.03s)
+    --- PASS: TestFactoryResetGuards/hash (0.04s)
     --- PASS: TestFactoryResetGuards/bad-size (0.01s)
     --- PASS: TestFactoryResetGuards/no-output (0.01s)
     --- PASS: TestFactoryResetGuards/erase-failed (0.03s)
     --- PASS: TestFactoryResetGuards/unverified (0.01s)
     --- PASS: TestFactoryResetGuards/failure-marker (0.03s)
-    --- PASS: TestFactoryResetGuards/extra-ok (0.03s)
+    --- PASS: TestFactoryResetGuards/extra-ok (0.06s)
     --- PASS: TestFactoryResetGuards/message-spoof (0.01s)
 === RUN   TestOneFileInstaller
 === RUN   TestOneFileInstaller/success
@@ -761,12 +773,12 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestOneFileInstaller/damaged_tool
 === RUN   TestOneFileInstaller/tool_fails_before_writing
 === RUN   TestOneFileInstaller/existing_destination_protected
---- PASS: TestOneFileInstaller (0.04s)
+--- PASS: TestOneFileInstaller (0.05s)
     --- PASS: TestOneFileInstaller/success (0.02s)
     --- PASS: TestOneFileInstaller/repeated (0.02s)
     --- PASS: TestOneFileInstaller/damaged_firmware (0.00s)
     --- PASS: TestOneFileInstaller/damaged_tool (0.00s)
-    --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.00s)
+    --- PASS: TestOneFileInstaller/tool_fails_before_writing (0.01s)
     --- PASS: TestOneFileInstaller/existing_destination_protected (0.00s)
 === RUN   TestProfileThroughBundle
 === RUN   TestProfileThroughBundle/watterott
@@ -775,9 +787,9 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestProfileThroughBundle/corrupt_before_write
 === RUN   TestProfileThroughBundle/corrupt_before_verify
 --- PASS: TestProfileThroughBundle (0.07s)
-    --- PASS: TestProfileThroughBundle/watterott (0.02s)
-    --- PASS: TestProfileThroughBundle/btt (0.02s)
-    --- PASS: TestProfileThroughBundle/uln (0.02s)
+    --- PASS: TestProfileThroughBundle/watterott (0.03s)
+    --- PASS: TestProfileThroughBundle/btt (0.01s)
+    --- PASS: TestProfileThroughBundle/uln (0.01s)
     --- PASS: TestProfileThroughBundle/corrupt_before_write (0.01s)
     --- PASS: TestProfileThroughBundle/corrupt_before_verify (0.01s)
 === RUN   TestUSBInterruption
@@ -789,19 +801,19 @@ Erneuter Durchlauf mit Race-Erkennung
 === RUN   TestUSBInterruption/healthy
 === RUN   TestUSBInterruption/locked
 === RUN   TestUSBInterruption/full
---- PASS: TestUSBInterruption (4.02s)
+--- PASS: TestUSBInterruption (3.96s)
     --- PASS: TestUSBInterruption/silent (0.62s)
     --- PASS: TestUSBInterruption/repeated (0.62s)
     --- PASS: TestUSBInterruption/abort (0.01s)
     --- PASS: TestUSBInterruption/late (0.80s)
-    --- PASS: TestUSBInterruption/timeout (0.51s)
-    --- PASS: TestUSBInterruption/healthy (1.11s)
-    --- PASS: TestUSBInterruption/locked (0.01s)
-    --- PASS: TestUSBInterruption/full (0.33s)
+    --- PASS: TestUSBInterruption/timeout (0.52s)
+    --- PASS: TestUSBInterruption/healthy (1.08s)
+    --- PASS: TestUSBInterruption/locked (0.00s)
+    --- PASS: TestUSBInterruption/full (0.31s)
 === RUN   TestAbortHandoff
 --- PASS: TestAbortHandoff (0.02s)
 PASS
-ok  	example.local/cmsetup	23.010s
+ok  	example.local/cmsetup	25.064s
 === RUN   TestImageBinding
 === RUN   TestImageBinding/uln_firmware
 === RUN   TestImageBinding/usb_profile
@@ -843,4 +855,4 @@ ok  	example.local/cmsetup	23.010s
     --- PASS: TestPlansBinding/abgeschnitten (0.00s)
     --- PASS: TestPlansBinding/ungueltige_Zeichen (0.00s)
 PASS
-ok  	example.local/cmsetup/internal/bauen	1.057s
+ok  	example.local/cmsetup/internal/bauen	1.021s

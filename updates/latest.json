@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "version": "1.10.3",
+  "version": "1.10.4",
   "target": "CM-StepControl-ESP8266-4M-D7",
-  "notes": "Wiederanlauf nach Stromausfall korrigiert. Kurze Störungen an FLASH beim Einschalten und am Ende des Countdowns löschen den Startauftrag nicht mehr sofort. Unter Einstellungen zeigt „Letzter Gerätestart“ den Startgrund, den Startauftrag und das Ergebnis. Nach dem Update den Wiederanlauf beim Start mit Links oder Rechts erneut bestätigen. Stopp hebt den Auftrag auf.",
+  "notes": "Neue Option „Stromausfall zusätzlich erkennen“ für bestätigten Dauerlauf. Manche NodeMCU melden nach dem Einschalten einen externen Reset. Fehlt dann die vorher gesetzte RTC-Markierung, kann die Steuerung nach 10 Sekunden wieder starten. Marker-Verlust ist kein sicherer Stromnachweis. Nur bei gefahrlosem Anlauf einschalten. Stopp löscht die Freigabe.",
   "cmu": {
-    "file": "CM-StepControl-1.10.3.cmu",
-    "size": 550736,
-    "sha256": "242086861cace2e3a588b6be822303828d3634af42feed3f9e5162f477221b19"
+    "file": "CM-StepControl-1.10.4.cmu",
+    "size": 552864,
+    "sha256": "437210fdd7c69694cf96745a5d85ea2f97c5f4f2a08d9a8b4da71979f994dec1"
   },
   "setup": {
-    "file": "CM-StepControl-1.10.3-Setup.exe",
-    "size": 14851584,
-    "sha256": "562abd3c1141d4ac946679e8377eb89b7dbde4b025a4647e0358f0d9868c4c7b"
+    "file": "CM-StepControl-1.10.4-Setup.exe",
+    "size": 14853632,
+    "sha256": "02c011dbfb163fc05c2c620a8e5cb1365adbbb2cf052ad252578649fc281053c"
   }
 }

@@ -1,0 +1,1 @@
+PASS opt-in, confirmation, angle restriction, retained/partial/lost RTC marker, read/write failures, reset reasons, 10s countdown, repeat, FLASH and Stop

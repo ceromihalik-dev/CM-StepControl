@@ -1,4 +1,4 @@
-// CM StepControl 1.10.3, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
+// CM StepControl 1.10.4, NodeMCU 1.0 (ESP-12E), Arduino Core 3.1.2, 4 MB / 2 MB FS.
 // Kein Dateisystem mounten. Drei Sektoren im freien FS-Bereich sind reserviert.
 // NEMA 17 mit TMC2209. D1 STEP, D2 DIR, D5 ENN (extern 4,7 kΩ an 3,3 V).
 // ULN2003 statt TMC: D1/D2/D5/D6 an IN1..IN4. Keine I²C-Initialisierung.
@@ -73,6 +73,8 @@ struct FlashInput {
 } flashInput;
 
 #include "ResumeStatus.h"
+#include "PowerMarker.h"
+PowerMarker::Evidence evidence=PowerMarker::NONE;
 ResumeStatus bootStatus;
 
 void IRAM_ATTR releaseDriver() {
@@ -387,9 +389,9 @@ void state(int code){
   const Program& p=s.plan;
   unsigned left=(waiting&&elapsed<countdownMs)?(countdownMs-elapsed+999)/1000:0;
   snprintf(replyBuffer,sizeof(replyBuffer),
-    "{\"fw\":\"1.10.3\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
+    "{\"fw\":\"1.10.4\",\"k\":%lu,\"time\":%lu,\"reason\":%d,\"dir\":%d,\"rpm\":%d,\"wheel100\":%d,\"done\":%lu,\"total\":%lu,"
     "\"free\":%d,\"restart\":%d,\"armed\":%d,\"wait\":%u,\"deg\":%u,\"fault\":%d,\"resetFault\":%d,"
-    "\"bootReason\":%lu,\"bootArmed\":%d,\"resumeResult\":%d,\"bootLow\":%d,"
+    "\"bootReason\":%lu,\"bootArmed\":%d,\"resumeResult\":%d,\"bootLow\":%d,\"extraResume\":%d,\"evidence\":%d,"
     "\"lan\":\"%s\",\"sta\":%d,\"ap\":%d,\"direct\":%d,\"ssid\":\"%s\",\"net\":%d,"
     "\"apname\":\"%s\",\"apcurrent\":\"%s\",\"open\":%d,\"public\":%d,\"setup\":%d,\"maintain\":%d,"
     "\"glitches\":%lu,\"flash\":%d,\"utc\":%lu,\"clock\":%d,\"light\":%d,\"autoRun\":%d,\"ota\":%lu,"
@@ -400,7 +402,7 @@ void state(int code){
     "\"le\":%d,\"ls\":%u,\"lt\":%u,\"ld\":%u,\"pc\":%u}",
     (unsigned long)k,(unsigned long)stamp,why,dir,int(PyramidSpeed::legacyLevel(speed)),speed,(unsigned long)steps,(unsigned long)total,
     int(autoRun||s.freeRun),int(!autoRun&&s.restart),int(s.armed),left,unsigned(autoRun?0:s.deg),int(fault),int(resetFault),
-    (unsigned long)bootStatus.reason,int(bootStatus.requested),int(bootStatus.result),int(bootStatus.seenLow),
+    (unsigned long)bootStatus.reason,int(bootStatus.requested),int(bootStatus.result),int(bootStatus.seenLow),int(s.armed&&s.extraResume),int(evidence),
     net.lan().c_str(),int(s.sta),int(net.ap()),int(directConnection()),ssid,reconfig?5:net.status(),
     apname,current,int(s.openAP),int(s.openControls),int(secureSetup()),int(net.maintenance()),
     (unsigned long)glitches,flashDown,(unsigned long)deviceClock.utc(),deviceClock.source(),int(lightState),
@@ -575,6 +577,12 @@ void command(){
       state(400);return;
     }
     if(s.restart&&guestControl()){state(403);return;}
+    s.extraResume=false;
+    if(server.hasArg("extraResume") && !flagArg("extraResume",s.extraResume)){state(400);return;}
+    if(s.extraResume){
+      if(!s.restart || deg!=0 || server.arg("confirmPower")!="yes"){state(400);return;}
+      if(!PowerMarker::install()){state(409);return;}
+    }
     s.armed=s.restart; s.deg=deg; s.wheel100=wheel100;s.dir=server.arg("dir")=="1"?1:-1;
     if(!saveSettings(s)){state(409);return;}
     bool ok=runMotor(false);
@@ -712,6 +720,7 @@ void setup(){
   timer1_isr_init();timer1_attachInterrupt(timerStep);
   waiting=false;
   bootStatus=ResumeStatus{};
+  evidence=PowerMarker::NONE;
   bootStatus.reason=ESP.getResetInfoPtr()->reason;
   fault=!InstallProfile::boot(store,resetFault);
   bootStatus.requested=store.cfg.armed;
@@ -724,7 +733,19 @@ void setup(){
   const Settings& s=store.cfg;
   motor.speed=s.wheel100;motor.dir=s.dir;
   if(s.armed){
-    if(!fault && outputsReady && s.freeRun && s.restart && bootStatus.reason==REASON_DEFAULT_RST){
+    bool eligible=bootStatus.reason==REASON_DEFAULT_RST;
+    if(s.extraResume && s.freeRun && s.restart && !s.deg){
+      // Ein externer Reset reicht allein nie als Freigabe.
+      if(bootStatus.reason==6){
+        evidence=PowerMarker::inspect();
+        eligible=evidence==PowerMarker::LOST;
+      }
+      if(eligible && !PowerMarker::install()){
+        evidence=PowerMarker::ERROR_RTC;
+        eligible=false;
+      }
+    }
+    if(!fault && outputsReady && s.freeRun && s.restart && eligible){
       waiting=true;
       bootStatus.result=ResumeStatus::PENDING;
       bootStatus.sample(micros(),!(GPI&1U));
@@ -773,9 +794,9 @@ void setup(){
   server.onNotFound([](){server.send(404,"text/plain","CM StepControl");});
   server.begin();
   waitStart=millis();
-  if(!s.configured)Serial.println(F("CM StepControl 1.10.3 Profil auswaehlen"));
-  else if(motor.uln)Serial.println(F("CM StepControl 1.10.3 28BYJ-48 ULN2003"));
-  else Serial.println(F("CM StepControl 1.10.3 NEMA 17 TMC2209"));
+  if(!s.configured)Serial.println(F("CM StepControl 1.10.4 Profil auswaehlen"));
+  else if(motor.uln)Serial.println(F("CM StepControl 1.10.4 28BYJ-48 ULN2003"));
+  else Serial.println(F("CM StepControl 1.10.4 NEMA 17 TMC2209"));
 }
 void loop(){
   serviceMotor();

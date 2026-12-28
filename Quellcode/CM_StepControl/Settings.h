@@ -12,6 +12,7 @@
 struct Settings {
   char apkey[64], ssid[33], psk[64];
   bool sta, freeRun, restart, armed;
+  bool extraResume=false;
   int8_t dir;
   uint16_t wheel100;
   uint16_t deg;
@@ -184,6 +185,7 @@ private:
     }
     if(p.version>=7){
       const auto& g=r.gear;
+      s.extraResume=g.reserved==0x5ca7;
       s.gear.motor10=g.motor10; s.gear.wheel10=g.wheel10;
       s.gear.ratio1000=g.ratio1000; s.gear.mode=g.mode; s.gear.limit=g.limit;
       s.wheel100|=uint16_t(g.wheelHigh)<<8;
@@ -208,14 +210,14 @@ private:
     unpack(r,s);
     if(p.version<7){
       if(!PyramidSpeed::validLegacy(s.wheel100) || !PyramidSpeed::validLegacy(s.plan.wheel100)) return Broken;
-    }else if(r.gear.reserved) return Broken;
+    }else if(r.gear.reserved && (!s.extraResume || !s.armed || s.deg)) return Broken;
     if(!valid(s)) return Broken;
     return end.retired==openMark ? Active : Old;
   }
   static bool same(const Settings& a,const Settings& b) {
     return a.driver==b.driver && a.ledOn==b.ledOn && a.ledPct==b.ledPct && a.configured==b.configured &&
       a.sta==b.sta && a.freeRun==b.freeRun && a.restart==b.restart &&
-      a.armed==b.armed && a.dir==b.dir && a.wheel100==b.wheel100 && a.deg==b.deg &&
+      a.armed==b.armed && a.extraResume==b.extraResume && a.dir==b.dir && a.wheel100==b.wheel100 && a.deg==b.deg &&
       a.openAP==b.openAP && a.openControls==b.openControls && a.irProfile==b.irProfile &&
       a.sceneI==b.sceneI && a.sceneC==b.sceneC && sameProgram(a.plan,b.plan) &&
       PyramidSpeed::sameGear(a.gear,b.gear) &&
@@ -296,7 +298,7 @@ public:
       t.motor.days,t.light.days,uint8_t((t.motor.enabled?1:0)|(t.light.enabled?2:0)),
       uint8_t(t.wheel100),uint8_t(t.dir>0),t.color,{uint8_t(s.driver|(s.ledOn?4:0)|(s.configured?8:0)),s.ledPct}};
     r.gear=SavedGear{s.gear.motor10,s.gear.wheel10,s.gear.ratio1000,s.gear.mode,s.gear.limit,
-      uint8_t(s.wheel100>>8),uint8_t(t.wheel100>>8),0};
+      uint8_t(s.wheel100>>8),uint8_t(t.wheel100>>8),uint16_t(s.extraResume && s.armed && !s.deg ? 0x5ca7 : 0)};
     r.end.check=crc32(&r,offsetof(Record,end));
     r.end.commit=sealed; r.end.retired=openMark;
     if(current>=0 && !retire(current,version)) return false;
